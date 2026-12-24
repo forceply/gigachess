@@ -11,6 +11,9 @@ read_npm() {
 # A bounded wait, with each registry call also bounded. Stop immediately if
 # the immutable release exists but differs from the built archive.
 deadline=$((SECONDS+600))
+actual=
+actual_integrity=
+latest=
 while (( SECONDS < deadline )); do
   actual=$(read_npm "gigachess@$version" version)
   actual_integrity=$(read_npm "gigachess@$version" dist.integrity)

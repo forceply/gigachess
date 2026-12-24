@@ -96,7 +96,7 @@ jobs:
           lookup=$(mktemp)
           trap 'rm -f "$lookup"' EXIT
           # Existing versions are immutable. Reruns may verify but cannot overwrite them.
-          if npm view "gigachess@$VERSION" dist.integrity --registry=https://registry.npmjs.org --prefer-online --fetch-retries=0 >"$lookup" 2>&1; then
+          if npm view "gigachess@$VERSION" dist.integrity --registry=https://registry.npmjs.org --prefer-online --fetch-retries=0 --fetch-timeout=10000 >"$lookup" 2>&1; then
             actual=$(cat "$lookup")
             if [[ "$actual" != "$INTEGRITY" ]]; then
               echo "::error::Registry already has this version with different integrity or an empty result"
