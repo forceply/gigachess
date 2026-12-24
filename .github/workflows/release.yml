@@ -66,40 +66,55 @@ jobs:
       - name: Official quick benchmark gates
         run: node --expose-gc bench/bench-real.mjs --quick
 
-      - name: Publish to npm
-        run: npm publish --access public
+      - name: Pack immutable release archive
+        id: archive
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/gigachess-release"
+          npm pack --json --pack-destination "$RUNNER_TEMP/gigachess-release" > "$RUNNER_TEMP/gigachess-release/pack.json"
+          node --input-type=module <<'JS'
+          import { createHash } from 'node:crypto';
+          import { readFileSync, appendFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          import assert from 'node:assert/strict';
+          const dir=join(process.env.RUNNER_TEMP,'gigachess-release');
+          const [pkg]=JSON.parse(readFileSync(join(dir,'pack.json'),'utf8'));
+          const path=join(dir,pkg.filename);
+          const integrity='sha512-'+createHash('sha512').update(readFileSync(path)).digest('base64');
+          assert.equal(pkg.integrity,integrity);
+          appendFileSync(process.env.GITHUB_OUTPUT,`path=${path}\nintegrity=${integrity}\n`);
+          JS
+
+      - name: Publish the verified archive to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ steps.version.outputs.VERSION }}
+          ARCHIVE: ${{ steps.archive.outputs.path }}
+          INTEGRITY: ${{ steps.archive.outputs.integrity }}
+        run: |
+          set -euo pipefail
+          lookup=$(mktemp)
+          trap 'rm -f "$lookup"' EXIT
+          # Existing versions are immutable. Reruns may verify but cannot overwrite them.
+          if npm view "gigachess@$VERSION" dist.integrity --registry=https://registry.npmjs.org --prefer-online --fetch-retries=0 --fetch-timeout=10000 >"$lookup" 2>&1; then
+            actual=$(cat "$lookup")
+            if [[ "$actual" != "$INTEGRITY" ]]; then
+              echo "::error::Registry already has this version with different integrity or an empty result"
+              exit 1
+            fi
+            echo "Exact archive already published; skipping publication"
+          elif grep -Eq 'code E404|E404 Not Found' "$lookup"; then
+            npm publish "$ARCHIVE" --access public
+          else
+            echo "::error::Cannot establish registry state; refusing to publish"
+            exit 1
+          fi
 
       - name: Verify public npm registry and installed package
         env:
           VERSION: ${{ steps.version.outputs.VERSION }}
-        run: |
-          set -euo pipefail
-          for attempt in {1..12}; do
-            actual=$(npm view "gigachess@$VERSION" version --registry=https://registry.npmjs.org --prefer-online 2>/dev/null || true)
-            latest=$(npm view gigachess dist-tags.latest --registry=https://registry.npmjs.org --prefer-online 2>/dev/null || true)
-            if [[ "$actual" == "$VERSION" && "$latest" == "$VERSION" ]]; then break; fi
-            sleep 5
-          done
-          test "$actual" = "$VERSION"
-          test "$latest" = "$VERSION"
-          tmp=$(mktemp -d)
-          cd "$tmp"
-          npm install --ignore-scripts --no-audit --no-fund "gigachess@$VERSION" --registry=https://registry.npmjs.org
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict';
-          for(const name of ['gigachess','gigachess/fast']){
-            const m=await import(name);
-            const cold=m.Board.fromFen();
-            assert.equal(cold.legalMoves().length,20);
-            await Promise.all([m.ensureMagicTablesLoaded(),m.ensureZobristLoaded()]);
-            const b=m.Board.fromFen();
-            assert.equal(b.perft(3),8902);
-            assert.equal(b.zobristHex(),'463b96181691fc9c');
-          }
-          console.log('Verified installed public npm package, root and fast entries');
-          JS
+          INTEGRITY: ${{ steps.archive.outputs.integrity }}
+        run: bash scripts/verify-public-release.sh "$VERSION" "$INTEGRITY"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
