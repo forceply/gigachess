@@ -1,21 +1,23 @@
 <p align="center">
-  <img src="./assets/logo.png" width="220" alt="GigaChess Logo" />
+  <img src="https://raw.githubusercontent.com/forceply/gigachess/main/assets/logo.png" width="220" alt="GigaChess logo" />
 </p>
 
 <h1 align="center">GigaChess</h1>
 
 <p align="center">
-  <strong>One of the fastest pure JavaScript/TypeScript chess libraries.</strong>
-  <br>Native Board96 · Rust interoperability · high-throughput checked and trusted replay.<br>
-  Full chess rules. Zero runtime dependencies. No WebAssembly.
+  <strong>One of the fastest tested pure JavaScript/TypeScript chess libraries.</strong><br />
+  Native Board96 · moves2 · legal moves · high-throughput checked and trusted replay. Zero runtime dependencies. No WebAssembly.
 </p>
 
 <p align="center">
-  <a href="https://github.com/itshak/gigachess/actions/workflows/ci.yml"><img src="https://github.com/itshak/gigachess/actions/workflows/ci.yml/badge.svg" alt="CI Status"></a>
+  <a href="https://github.com/forceply/gigachess/actions/workflows/ci.yml"><img src="https://github.com/forceply/gigachess/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://www.npmjs.com/package/gigachess"><img src="https://img.shields.io/npm/v/gigachess?style=flat-square&color=blue" alt="npm version"></a>
-  <a href="https://bundlephobia.com/package/gigachess"><img src="https://img.shields.io/bundlephobia/minzip/gigachess?style=flat-square&color=emerald" alt="bundle size"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square" alt="License: MIT"></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-Strict-blue?style=flat-square" alt="TypeScript"></a>
+  <a href="https://bundlephobia.com/package/gigachess"><img src="https://img.shields.io/bundlephobia/minzip/gigachess?style=flat-square" alt="Bundle size"></a>
+  <a href="https://github.com/forceply/gigachess/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://forceply.com/libraries/gigachess"><strong>Project website</strong></a> · <a href="https://forceply.com/developers">Developer recipes</a> · <a href="https://forceply.com/benchmarks">Benchmarks</a>
 </p>
 
 ---
@@ -271,20 +273,16 @@ const safeBoard = Board.fromMoves2Checked(moves);
 
 ---
 
-## Related chess libraries
+## ForcePly ecosystem
 
-Building a full-stack chess application? Run GigaChess locally in the browser for responsive interaction, use the Rust implementation for backend replay and processing, and add the React board or native database reader when needed.
+Build the rest of your chess app around the rules engine.
 
-| Project | Use it for |
-|---|---|
-| **GigaChess JS/TS (this library)** | Pure JavaScript/TypeScript chess rules, move generation and game replay in browsers or Node.js |
-| [GigaChess Rust](https://github.com/itshak/gigachess-rs) | Native chess rules, legal move generation and high-throughput game replay |
-| [GigaBoard](https://github.com/itshak/gigaboard) | Accessible, high-performance React chessboard UI |
-| [CBVault](https://github.com/itshak/cbvault) | Read ChessBase databases and opening books, search games and export PGN |
+- [GigaChess Rust](https://github.com/forceply/gigachess-rs) — The native Rust sibling with the shared Board96 and moves2 wire format.
+- [GigaBoard](https://github.com/forceply/gigaboard) — React chessboard UI using GigaChess for synchronous rules and moves.
 
-Board96 v1 is a canonical 96-byte little-endian position format shared by GigaChess JS/TS and Rust, alongside the 16-bit `moves2` encoding. A web or desktop frontend and a Rust backend can exchange compatible positions using the checked binary codecs instead of repeatedly formatting and parsing FEN. This is a wire-format contract, not a guarantee about JavaScript object size, native memory layout, network latency or compatibility with older releases.
+The JS/TS and Rust engines are separate implementations; neither requires the other. Board96 is a checked wire format, not a promise about native object memory layout.
 
-All four projects are MIT-licensed and separately distributed. You do not need to adopt the entire stack; each package brings only its own dependencies.
+[Explore ForcePly](https://forceply.com/libraries) · [Architecture and compatibility](https://forceply.com/developers#compatibility)
 
 ## Contributing
 
@@ -292,13 +290,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development and testing. Bug reports 
 
 ## 📜 License
 
-MIT © [Itshak](https://github.com/itshak) & [GigaChess Contributors](https://github.com/itshak/gigachess/graphs/contributors).
+MIT © [Itshak](https://github.com/itshak) & [GigaChess Contributors](https://github.com/forceply/gigachess/graphs/contributors).
 
 ---
 
 ## Cross-language correctness and maintenance
 
-The pure-TypeScript engine and [gigachess-rs](https://github.com/itshak/gigachess-rs)
+The pure-TypeScript engine and [gigachess-rs](https://github.com/forceply/gigachess-rs)
 are separate implementations. JavaScript has **no WebAssembly startup or
 runtime dependency**. Both share the canonical 96-byte Board96 v1 binary format and 16-bit moves2, king-to-rook
 castling, null sentinel `0xffff`, Polyglot vectors and Chess960 rook-file hash
@@ -309,15 +307,3 @@ Benchmark numbers above describe specific workloads on specific hardware; they
 are not a universal ranking across every JavaScript/WASM chess engine. For an
 apples-to-apples pure TypeScript comparison and planned performance experiments,
 see the [maintenance research](docs/research/superseded-openspec/dual-engine-hardening-20261123/research.md).
-
-## ForcePly ecosystem
-
-[ForcePly](https://github.com/forceply) develops interoperable chess infrastructure:
-[GigaChess Rust](https://github.com/itshak/gigachess-rs) and
-[TypeScript](https://github.com/itshak/gigachess) provide chess rules and compact board representations;
-[ChessDB](https://github.com/forceply/chessdb) defines shared database contracts;
-[CBVault](https://github.com/itshak/cbvault), [PlyByte](https://github.com/forceply/plybyte)
-and [ScidVault](https://github.com/forceply/scidvault) provide native database implementations
-at their respective published or development stages.
-[PlyBridge](https://github.com/itshak/plybridge) is a conversion application in development.
-Each project has independent release and qualification criteria.
