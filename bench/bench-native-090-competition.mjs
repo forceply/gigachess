@@ -20,7 +20,7 @@ const fenNorm=(f,ep)=>{const a=f.split(' ');if(!ep)a[3]='-';return a.join(' ');}
 const uciOps=m=>square(m.from)+square(m.to)+(m.promotion?{knight:'n',bishop:'b',rook:'r',queen:'q'}[m.promotion]:'');
 const castlingUci=(u,role)=>role==='king'&&['e1a1','e1h1','e8a8','e8h8'].includes(u)?u.slice(0,2)+(u[2]==='a'?'c':'g')+u[3]:u;
 function prepare(kind,api){
- if(kind==='native'){
+ if(kind==='native'||kind==='candidate'){
   const B=api.Board;const fen=p=>fenNorm(p.toFen(),p.hasLegalEp());const uci=(p,w)=>castlingUci(p.toUci(w),p.roleAt(w&63)===5?'king':'');
   return {new:f=>B.fromFen(f),fen,turn:p=>p.turn?'w':'b',list:p=>sorted(Array.from(p.legalMoves(),w=>uci(p,w))),dests:(p,o)=>{const a=new Uint16Array(256),n=p.legalMovesFromInto(o,a);return sorted([...new Set(Array.from(a.subarray(0,n),w=>uci(p,w).slice(2,4)))])},sanList:p=>sorted(Array.from(p.legalMoves(),w=>p.toSan(w))),sanParse:(p,s)=>{const w=p.parseSan(s);return w===null?null:uci(p,w)},sanRender:(p,u)=>p.toSan(p.parseUci(u)),playSAN:(p,s)=>{const w=p.parseSan(s);assert(w!==null&&p.play(w));},playUCI:(p,u)=>{const w=p.parseUci(u);assert(w!==null&&p.play(w));},clone:p=>p.clone(),undo:(p,u)=>{const prior=p.clone();const w=p.parseUci(u);assert(w!==null);p.makeMove(w,prior);p.unmakeMove(prior);return fen(p);},status:p=>[p.inCheck(),p.isCheckmate(),p.isStalemate(),p.isInsufficientMaterial()],count:p=>p.countLegalMoves(),perft:(p,d)=>p.perft(d),projection:p=>{const out=[];for(let s=0;s<64;s++){const q=p.pieceAt(s);out.push(q?(q.color?'PNBRQK':'pnbrqk')[q.role]:'.')}return out.join('')}};
  }
@@ -35,6 +35,7 @@ function prepare(kind,api){
  return {allDests:p=>[...p.allDests()].map(([o,ds])=>[square(o),sorted([...ds].map(to=>castlingUci(square(o)+square(to),p.board.get(o)?.role).slice(2,4)))]).sort((a,b)=>coord(a[0])-coord(b[0])),new:f=>Chess.fromSetup(F.parseFen(f).unwrap()).unwrap(),fen,turn:p=>p.turn==='white'?'w':'b',list:p=>sorted(all(p).map(m=>uci(p,m))),dests:(p,o)=>sorted([...new Set([...p.dests(o)].map(to=>castlingUci(square(o)+square(to),p.board.get(o)?.role).slice(2,4)))]),sanList:p=>sorted(all(p).map(m=>S.makeSan(p,m))),sanParse:(p,s)=>{const m=S.parseSan(p,s);return m?uci(p,m):null},sanRender:(p,u)=>S.makeSan(p,cm(p,u)),playSAN:(p,s)=>{const m=S.parseSan(p,s);assert(m&&p.isLegal(m));p.play(m)},playUCI:(p,u)=>{const m=cm(p,u);assert(p.isLegal(m));p.play(m)},clone:p=>p.clone(),undo:(p,u)=>{const q=p.clone(),m=cm(q,u);assert(q.isLegal(m));q.play(m);return fen(p)},status:p=>[p.isCheck(),p.isCheckmate(),p.isStalemate(),p.isInsufficientMaterial()],count:p=>all(p).length,perft:(p,d)=>D.perft(p,d),projection:p=>{const a=[];for(let s=0;s<64;s++){const q=p.board.get(s);const c=q?{pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q',king:'k'}[q.role]:'.';a.push(q?.color==='white'?c.toUpperCase():c)}return a.join('')}};
 }
 async function load(kind){
+ if(kind==='candidate')return import(pathToFileURL(resolve(process.env.NATIVE_CANDIDATE_DIST,'index.js')).href);
  if(kind==='native')return pkg('gigachess/dist/index.js');
  if(kind==='chessjs')return pkg('chess.js/dist/esm/chess.js');
  return {Chess:(await pkg('chessops/dist/chess.js')).Chess,fen:await pkg('chessops/dist/fen.js'),san:await pkg('chessops/dist/san.js'),debug:await pkg('chessops/dist/debug.js')};
@@ -73,7 +74,7 @@ if(process.argv[2]==='worker'){
   let last,sink=0;const c=process.cpuUsage(),t=performance.now();for(let i=0;i<n;i++){last=l[3](a,state,i);sink+=typeof last==='string'||Array.isArray(last)?last.length:typeof last==='number'?last:1;}const ms=performance.now()-t;const cpu=process.cpuUsage(c);process.send({ms,cpuMs:(cpu.user+cpu.system)/1000,sink,lastDigest:digest(last),memory:process.memoryUsage(),peakRssKiB:process.resourceUsage().maxRSS});
  });
 }else{
- const arms=['native','chessjs','chessops'],blocks=9,quick=process.env.NATIVE_QUICK==='1',report=process.env.NATIVE_REPORT??'tmp/native-evidence/native.json';
+ const arms=['native','chessjs','chessops',...(process.env.NATIVE_CANDIDATE_DIST?['candidate']:[])],blocks=9,quick=process.env.NATIVE_QUICK==='1',report=process.env.NATIVE_REPORT??'tmp/native-evidence/native.json';
  const R=(await load('chessjs')).Chess;
  const corpus=readFileSync(new URL('./compact-core/real-256.pgn',import.meta.url),'utf8');
  const games=corpus.split(/(?=^\[Event ")/m).filter(t=>t.trim()).slice(0,quick?16:256).map(text=>{const p=new R();p.loadPgn(text);return p.history()}).filter(g=>g.length);
@@ -83,7 +84,7 @@ if(process.argv[2]==='worker'){
  const ci=(a,b)=>{const x=a.map((v,i)=>Math.log(v/b[i])),m=x.reduce((s,v)=>s+v,0)/x.length,sd=Math.sqrt(x.reduce((s,v)=>s+(v-m)**2,0)/(x.length-1)),h=2.306*sd/Math.sqrt(x.length);return {ratio:Math.exp(m),low:Math.exp(m-h),high:Math.exp(m+h)}};
  let seed=0x123abc;function rnd(n){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)%n}
  try{
-  for(let i=0;i<(quick?1:blocks);i++)for(let k=0;k<3;k++){const j=(i+k)%3,[p,m]=await startWorker(arms[j]);cold[arms[j]].push(m);if(i===0)workers[j]=p;else p.send({stop:true});}
+  for(let i=0;i<(quick?1:blocks);i++)for(let k=0;k<arms.length;k++){const j=(i+k)%arms.length,[p,m]=await startWorker(arms[j]);cold[arms[j]].push(m);if(i===0)workers[j]=p;else p.send({stop:true});}
   assert.equal(new Set(arms.map(a=>cold[a][0].first)).size,1);
   for(const [name,work] of lanes){
    if(process.env.NATIVE_LANES&&!process.env.NATIVE_LANES.split(',').includes(name))continue;
@@ -92,17 +93,18 @@ if(process.argv[2]==='worker'){
    if(new Set(parity.map(x=>x.digest)).size!==1){result.push({name,work,status:'parity-mismatch',parity});console.log(name,'PARITY MISMATCH');continue}
    const raw=Object.fromEntries(arms.map(a=>[a,[]])),orders=[];
    let base=[];
-   for(let i=-3;i<blocks;i++){
-    const rot=(i+3)%3;if(rot===0){base=[0,1,2];for(let j=2;j>0;j--){const k=rnd(j+1);[base[j],base[k]]=[base[k],base[j]]}}
-    const order=base.map((_,j)=>base[(j+rot)%3]);if(i>=0)orders.push(order.map(j=>arms[j]));
+   for(let i=-arms.length;i<blocks;i++){
+    const rot=(i+arms.length)%arms.length;if(rot===0){base=arms.map((_,j)=>j);for(let j=base.length-1;j>0;j--){const k=rnd(j+1);[base[j],base[k]]=[base[k],base[j]]}}
+    const order=base.map((_,j)=>base[(j+rot)%arms.length]);if(i>=0)orders.push(order.map(j=>arms[j]));
     const outputs=[];for(const j of order){const v=await receive(workers[j],{sample:true});outputs.push(v);if(i>=0)raw[arms[j]].push(v);}
     assert.equal(new Set(outputs.map(x=>x.lastDigest+':'+x.sink)).size,1,name+' timed output');
    }
-   const ratios=Object.fromEntries(arms.slice(1).map(a=>[a,ci(raw[a].map(x=>x.ms),raw.native.map(x=>x.ms))]));
+   const ratios=Object.fromEntries(arms.slice(1).filter(a=>a!=='candidate').map(a=>[a,ci(raw[a].map(x=>x.ms),raw.native.map(x=>x.ms))]));
+   if(raw.candidate)ratios.candidate_vs_published=ci(raw.native.map(x=>x.ms),raw.candidate.map(x=>x.ms));
    result.push({name,work,status:'matched',parityDigest:parity[0].digest,n,orders,raw,ratios});console.log(name,...Object.values(ratios).map(x=>x.ratio.toFixed(2)));
   }
  }finally{for(const p of workers)if(p?.connected)p.send({stop:true})}
- const r={scope:'standard chess common logical outputs; native-specific raw binary/packed APIs excluded; chess.js SAN conversion/clone and chessops clone-restore represent use-case not identical API; shared-process memory excluded; each arm separate process, memory peaks cumulative across lanes',packageVersions:{native:'0.9.0',chessjs:'1.4.0',chessops:'0.15.2'},node:process.version,arch:process.arch,platform:process.platform,quick,blocks,corpusSha256:sha(corpus),realGames:games.length,realPlies:games.reduce((s,g)=>s+g.length,0),cold,result};
+ const r={scope:'standard chess common logical outputs; native-specific raw binary/packed APIs excluded; chess.js SAN conversion/clone and chessops clone-restore represent use-case not identical API; shared-process memory excluded; each arm separate process, memory peaks cumulative across lanes',packageVersions:{native:'0.9.0',chessjs:'1.4.0',chessops:'0.15.2',...(process.env.NATIVE_CANDIDATE_DIST?{candidate:'source candidate, old API guard'}:{})},node:process.version,arch:process.arch,platform:process.platform,quick,blocks,corpusSha256:sha(corpus),realGames:games.length,realPlies:games.reduce((s,g)=>s+g.length,0),cold,result};
  writeFileSync(report,JSON.stringify(r,null,2)+'\n');
  if(result.some(x=>x.status!=='matched'))process.exitCode=1;
 }

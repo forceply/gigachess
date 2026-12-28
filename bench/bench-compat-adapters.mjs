@@ -20,7 +20,7 @@ const referenceDir=process.env.CHESSOPS_REFERENCE_DIST;
 const referenceModule=async name=>import(pathToFileURL(resolve(referenceDir,name+".js")));
 const ref=referenceDir?{js:RefJs,ops:(await referenceModule("chess")).Chess,fen:await referenceModule("fen"),san:await referenceModule("san"),debug:await referenceModule("debug"),set:(await referenceModule("squareSet")).SquareSet}:{js:RefJs,ops:RefOps,fen:RefFen,san:RefSan,debug:RefDebug,set:RefSet};
 const old=await load(base),candidate=await load(process.env.CANDIDATE_DIST??"./dist");
-const variants=[ref,old,candidate], labels=["reference","published080","candidate"];
+const variants=[ref,old,candidate], labels=["reference",process.env.BASELINE_LABEL??"published080","candidate"];
 const start="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const fens=[start,"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1","8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1","4k3/P7/8/8/8/8/7p/4K3 w - - 0 1","4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1","4k3/8/8/8/4r3/8/4R3/4K3 w - - 0 1"];
 const sanMoves=["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","Nf6"];
@@ -86,5 +86,5 @@ for(const l of lanes){
  const row={name:l.name,api:l.api,status:"matched",oldParity,digest,n,raw:Object.fromEntries(labels.map((k,i)=>[k,raw[i]])),cpu_ms:Object.fromEntries(labels.map((k,i)=>[k,cpu[i]])),process_memory_after_block:Object.fromEntries(labels.map((k,i)=>[k,memory[i]])),median_ms:Object.fromEntries(labels.map((k,i)=>[k,med(raw[i])])),old_vs_ref:oldParity?ratioCI(raw[0],raw[1]):null,candidate_vs_ref:ratioCI(raw[0],raw[2]),candidate_vs_old:oldParity?ratioCI(raw[1],raw[2]):null};
  result.push(row);console.log(l.name,"published/ref",row.old_vs_ref?.ratio.toFixed(2)??"N/A parity","candidate/ref",row.candidate_vs_ref.ratio.toFixed(2),"candidate/old",row.candidate_vs_old?.ratio.toFixed(2)??"N/A parity");
 }
-const report={memory_scope:"Shared process snapshots, not isolated per-library RSS. Timing excludes sampling.",resource_usage:process.resourceUsage(),node:process.version,arch:process.arch,platform:process.platform,blocks,sink,versions:{gigachess:"0.8.0",chessjs:"1.4.0",chessops:referenceDir?"0.15.2":"0.15.1"},result};
+const report={memory_scope:"Shared process snapshots, not isolated per-library RSS. Timing excludes sampling.",resource_usage:process.resourceUsage(),node:process.version,arch:process.arch,platform:process.platform,blocks,sink,versions:{gigachess:process.env.BASELINE_VERSION??"0.8.0",chessjs:"1.4.0",chessops:referenceDir?"0.15.2":"0.15.1"},result};
 writeFileSync(process.env.COMPAT_REPORT??"/tmp/gigachess-compat-results.json",JSON.stringify(report,null,2)+"\n");

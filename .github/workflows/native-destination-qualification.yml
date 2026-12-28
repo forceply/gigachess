@@ -1,0 +1,79 @@
+name: Native destination projection qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/optimize-native-destination-projections]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: macos-15, node: '24'}
+          - {os: windows-latest, node: '24'}
+          - {os: windows-11-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact published package archives
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/destination-evidence
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/destination-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          cp tmp/native-pack/package-lock.json tmp/destination-evidence/registry-lock.json
+          git rev-parse HEAD > tmp/destination-evidence/commit.txt
+      - name: Build and full correctness
+        shell: bash
+        run: |
+          npm test
+          npm run test:board96
+          node tests/final-shared-boundaries.mjs
+          node tests/native-destination-projection.mjs
+      - name: Four-arm destination parity and performance
+        env:
+          DEST_REPORT: tmp/destination-evidence/destination.json
+        run: node bench/bench-destination-projection.mjs
+      - name: Native original-API paired guard (20 workloads)
+        env:
+          NATIVE_REPORT: tmp/destination-evidence/native-guard.json
+          NATIVE_CANDIDATE_DIST: dist
+        run: node bench/bench-native-090-competition.mjs
+      - name: Compatibility paired guard, both reference versions
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/native-pack/node_modules/gigachess/dist
+          BASELINE_LABEL: published090
+          BASELINE_VERSION: '0.9.0'
+          COMPAT_REPORT: tmp/destination-evidence/adapters-0151.json
+        run: |
+          node bench/bench-compat-adapters.mjs
+          node -e 'const r=require("./tmp/destination-evidence/adapters-0151.json");if(r.result.some(x=>x.status!=="matched"))process.exit(1)'
+          COMPAT_PREFIX=chessops/ CHESSOPS_REFERENCE_DIST=tmp/native-pack/node_modules/chessops/dist COMPAT_REPORT=tmp/destination-evidence/adapters-0152.json node bench/bench-compat-adapters.mjs
+          node -e 'const r=require("./tmp/destination-evidence/adapters-0152.json");if(r.result.some(x=>x.status!=="matched"))process.exit(1)'
+      - name: Isolated adapter primitives and cold entrypoints
+        shell: bash
+        run: |
+          SQUARE_REPORT=tmp/destination-evidence/square-set.json node bench/bench-adapter-square-set-isolated.mjs
+          STARTUP_REPORT=tmp/destination-evidence/startup.json node bench/bench-native-startup-entrypoints.mjs
+      - name: Existing 24 benchmark gates
+        shell: bash
+        env: {BENCH_ALLOW_NODE: '1'}
+        run: node --expose-gc bench/bench-real.mjs --quick | tee tmp/destination-evidence/bench-real.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-destinations-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/destination-evidence
+          if-no-files-found: error
