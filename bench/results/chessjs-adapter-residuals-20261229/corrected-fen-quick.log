@@ -1,0 +1,17 @@
+bench-real — GigaChess vs chessops@0.15.1 + chess.js@1.4.0 baselines (Node v24.13.0, mode=quick)
+suites: fen-san-uci
+
+=== suite: fen-san-uci (1,202 FENs incl. 3 Chess960/X-FEN samples) ===
+  corpus: lichess_db_standard_rated_2013-01.pgn.zst (first 1000 games, sha256-pinned)
+  FEN round-trip: 1202 compared, makeFen byte-identical (failures: 0)
+  SAN make: 8689/8689 identical | SAN parse: 8689/8689 | UCI (ADR-013 normalized): 8689/8689
+  parse agreement: 1202/1202 (gigachess rejects 0 FENs chessops accepts)
+  FEN parse+make throughput: gigachess 99,283/s vs chessops 29,726/s → 234.0% (median of 20, 3 warmups excluded)
+
+========================================================================
+GATE SUMMARY (quick mode)
+  fen-san-uci      PASS
+    ✓ fen-san-uci parity ≥99% with failures enumerated — got FEN 100.00%, SAN 100.00%, parse 100.00%, UCI 100.00% (want ≥99% each (FEN/SAN make/SAN parse/UCI))
+    ✓ FEN parse+make ≥20% faster than chessops — got 3.340x (want ≥1.20x)
+
+2/2 gates passed — all gates met.
