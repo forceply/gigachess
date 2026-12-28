@@ -49,7 +49,9 @@ const protoTail=`
 // Shared intrinsic Iterator prototype (works with or without new helpers).
 Object.setPrototypeOf(DescendingIterator.prototype,Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]())));
 `;
-let symbolIterator=iterator;
+const iteratorClassStart=iterator.indexOf("class DescendingIterator implements");
+const iteratorPrefix=iterator.slice(0,iteratorClassStart);
+let symbolIterator=iterator.slice(iteratorClassStart);
 const fields=["source","hi","lo","closed","running"];
 for(const field of fields){
   symbolIterator=symbolIterator.replaceAll("this."+field,"this[reverse"+field[0].toUpperCase()+field.slice(1)+"]");
@@ -57,13 +59,13 @@ for(const field of fields){
 }
 symbolIterator=symbolIterator.replace("class DescendingIterator implements",fields.map(f=>"const reverse"+f[0].toUpperCase()+f.slice(1)+"=Symbol();").join("\n")+"\nclass DescendingIterator implements");
 symbolIterator=symbolIterator.replaceAll("if(this[reverseRunning])throw","if(this[reverseClosed]===undefined||this[reverseRunning])throw");
-symbolIterator+=protoTail;
-let privateIterator=iterator;
+symbolIterator=iteratorPrefix+symbolIterator+protoTail;
+let privateIterator=iterator.slice(iteratorClassStart);
 for(const field of fields){
   privateIterator=privateIterator.replaceAll("this."+field,"this.#"+field);
   privateIterator=privateIterator.replace("private "+field,"#"+field);
 }
-privateIterator+=protoTail;
+privateIterator=iteratorPrefix+privateIterator+protoTail;
 const ownedBoard=replace(replace(base[board],"export class Board implements", "// Internal projection-only constructor; the facade still owns its wrapper.\nexport const ownedBoardSnapshot=Symbol(\"gigachess.chessops.ownedBoardSnapshot\");\nexport class Board implements"),"  static empty(): Board {","  static [ownedBoardSnapshot](b:engine.BoardLike):Board { return new Board(b); }\n  static empty(): Board {");
 const ownedFen=replace(replace(base[fen],'import { Board } from "./board.js";','import { Board, ownedBoardSnapshot } from "./board.js";'), 'const n=Board96.fromFen(fen),board=Board.empty();board._b=nativeBoardProjection(n);','const n=Board96.fromFen(fen),board=Board[ownedBoardSnapshot](nativeBoardProjection(n));');
 const ownedConvert=replace(replace(base[convert],'import { Board } from "./board.js";','import { Board, ownedBoardSnapshot } from "./board.js";'), '  const facade = Board.empty();\n  facade._b = b; // engine boards are already unsigned-normalized\n  return facade;','  return Board[ownedBoardSnapshot](b);');
