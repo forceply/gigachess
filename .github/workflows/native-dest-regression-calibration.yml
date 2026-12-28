@@ -1,0 +1,47 @@
+name: Isolated native destination regression calibration
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/calibrate-native-dest-regression]
+permissions:
+  contents: read
+jobs:
+  calibrate:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Exact A/A and class-replacement controls
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/calibration/A2 tmp/calibration/C tmp/calibration-evidence
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/calibration-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          cp -a tmp/native-pack/node_modules/gigachess/dist/. tmp/calibration/A2/
+          cp -a dist/. tmp/calibration/C/
+          cp tmp/native-pack/node_modules/gigachess/dist/nativeBoard96.js tmp/calibration/C/nativeBoard96.js
+          git rev-parse HEAD > tmp/calibration-evidence/commit.txt
+          cp tmp/native-pack/package-lock.json tmp/calibration-evidence/registry-lock.json
+      - name: Isolated A/A vs B/C
+        env:
+          CALIBRATION_REPORT: tmp/calibration-evidence/calibration.json
+        run: node bench/calibrate-native-dest-regression.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calibration-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/calibration-evidence
+          if-no-files-found: error
