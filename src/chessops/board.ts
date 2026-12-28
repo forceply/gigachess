@@ -10,6 +10,18 @@ import type { ByColor, ByRole, Color, Piece, Role, Square } from "./types.js";
 
 const COLORS: Color[] = ["white", "black"];
 const ROLES: Role[] = ["pawn", "knight", "bishop", "rook", "queen", "king"];
+// Same immutable snapshot representation that Board.clone already shares.
+// Freeze the canonical template so a direct internal-field write cannot
+// accidentally alter every future default position. Setters replace it.
+let startTemplate:engine.BoardLike|undefined;
+function initialBoard():engine.BoardLike {
+  if(!startTemplate){
+    const value=engineBoardFromPlacement(INITIAL_FEN.split(" ")[0]);
+    for(const v of Object.values(value))if(v&&typeof v==="object")Object.freeze(v);
+    startTemplate=Object.freeze(value);
+  }
+  return startTemplate;
+}
 
 export class Board implements Iterable<[Square, Piece]>, ByRole<SquareSet>, ByColor<SquareSet> {
   /** Internal engine (immutable) board. Mutating methods replace it wholesale. */
@@ -26,10 +38,12 @@ export class Board implements Iterable<[Square, Piece]>, ByRole<SquareSet>, ByCo
     return new Board(engine.emptyBoard());
   }
   static default(): Board {
-    return new Board(engineBoardFromPlacement(INITIAL_FEN.split(" ")[0]));
+    return new Board(initialBoard());
   }
+  /** @internal Snapshot identity, not a mutable global game cache. */
+  isDefaultSnapshot():boolean { return this._b===initialBoard(); }
   reset(): void {
-    this._b = Board.default()._b;
+    this._b = initialBoard();
   }
   clear(): void {
     this._b = engine.emptyBoard();

@@ -11,7 +11,7 @@ import { boardToEngine } from "./convert.js";
 import { isDrop } from "./types.js";
 import type { ByCastlingSide, ByColor, CastlingSide, Color, Move, Rules, Square } from "./types.js";
 import { Board96, type Variant } from "../nativeBoard96.js";
-import { nativeFromSetup, nativeBoardProjection, nativeRights, nativeWord, nativePosition } from "./nativeBridge.js";
+import { nativeFromSetup, nativeBoardProjection, nativeWord, nativePosition } from "./nativeBridge.js";
 
 export enum IllegalSetup {
   Empty = "ERR_EMPTY",
@@ -40,7 +40,13 @@ const toFacadeSet = (s: { lo: number; hi: number }): SquareSet => new SquareSet(
 // Internal synchronous scratch; only numeric copies escape into an owned
 // generation projection, and no user callbacks run while filling it.
 const destinationScratch = new Uint16Array(256);
-type NativeSnapshot = { board: Board["_b"]; rights: SquareSet; turn: Color; ep: Square|undefined; half: number; full: number; position: Board96|null; destinations?:Int32Array };
+let initialDestinations:Int32Array|undefined;
+function projectDestinations(native:Board96):Int32Array{
+  const dest=new Int32Array(128),n=native.legalMovesInto(destinationScratch);
+  for(let i=0;i<n;i++){const w=destinationScratch[i],from=w&63,to=(w>>>6)&63;dest[(from<<1)+(to>>>5)]|=1<<(to&31);}
+  return dest;
+}
+type NativeSnapshot = { board: Board["_b"]; rights: SquareSet; turn: Color; ep: Square|undefined; half: number; full: number; position: Board96|null; destinations?:Int32Array;validatedWord?:number };
 
 
 export class Castles {
@@ -48,26 +54,27 @@ export class Castles {
   path: ByColor<ByCastlingSide<SquareSet>>;
   rook: ByColor<ByCastlingSide<Square | undefined>>;
 
-  private constructor(castlingRights: SquareSet) {
-    this.castlingRights = castlingRights;
-    this.path = {
-      white: { a: SquareSet.empty(), h: SquareSet.empty() },
-      black: { a: SquareSet.empty(), h: SquareSet.empty() },
-    };
-    this.rook = {
-      white: { a: undefined, h: undefined },
-      black: { a: undefined, h: undefined },
-    };
+  private constructor(castlingRights: SquareSet, path?:ByColor<ByCastlingSide<SquareSet>>, rook?:ByColor<ByCastlingSide<Square|undefined>>) {
+    this.castlingRights=castlingRights;
+    this.path=path??{white:{a:SquareSet.empty(),h:SquareSet.empty()},black:{a:SquareSet.empty(),h:SquareSet.empty()}};
+    this.rook=rook??{white:{a:undefined,h:undefined},black:{a:undefined,h:undefined}};
   }
 
   static default(): Castles {
-    const c = new Castles(new SquareSet(0x81, 0x81000000)); // a1, h1, a8, h8
-    c.rook = { white: { a: 0, h: 7 }, black: { a: 56, h: 63 } };
-    c.path = {
-      white: { a: between(4, 0), h: between(4, 7) }, // b1c1d1 / f1g1
-      black: { a: between(60, 56), h: between(60, 63) }, // b8c8d8 / f8g8
-    };
-    return c;
+    return new Castles(new SquareSet(0x81,0x81000000),
+      {white:{a:between(4,0),h:between(4,7)},black:{a:between(60,56),h:between(60,63)}},
+      {white:{a:0,h:7},black:{a:56,h:63}});
+  }
+  /** Reconstitute public castling metadata from the authoritative native rights. */
+  static fromNative(native:Board96):Castles {
+    const c=Castles.empty();let lo=0,hi=0;
+    for(let i=0;i<4;i++){
+      const sq=native.castleRookSquare(i);if(sq===undefined)continue;
+      const white=i<2,color=white?"white":"black",side=i%2?"a":"h";
+      if(sq<32)lo|=1<<sq;else hi|=1<<(sq-32);
+      c.rook[color][side]=sq;c.path[color][side]=between(native.kingSquare(white?1:0),sq);
+    }
+    c.castlingRights=new SquareSet(lo,hi);return c;
   }
 
   static empty(): Castles {
@@ -136,9 +143,9 @@ export abstract class Position {
   private _native: NativeSnapshot|undefined;
   private _context: {board:Board["_b"];turn:Color;king:Square|undefined;blockersLo:number;blockersHi:number;checkersLo:number;checkersHi:number}|undefined;
 
-  protected constructor(rules: Rules, initial?: Board96) {
+  protected constructor(rules: Rules, initial = false) {
     this.rules = rules;
-    this.board = initial ? Board.fromOwnedProjection(nativeBoardProjection(initial)) : Board.empty();
+    this.board = initial ? Board.default() : Board.empty();
     this.pockets = undefined;
     this.turn = "white";
     this.castles = initial ? Castles.default() : Castles.empty();
@@ -146,7 +153,6 @@ export abstract class Position {
     this.remainingChecks = undefined;
     this.halfmoves = 0;
     this.fullmoves = 1;
-    if(initial)this.rememberNative(initial);
   }
 
   reset(): void {
@@ -196,14 +202,17 @@ export abstract class Position {
     this._native={board:this.board._b,rights:this.castles.castlingRights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position};
   }
 
+  private isCanonicalStart():boolean {
+    return this.board.isDefaultSnapshot()&&this.turn==="white"&&this.epSquare===undefined&&this.halfmoves===0&&this.fullmoves===1&&
+      (this.variantIdentity===undefined||this.variantIdentity==="standard")&&this.castles.castlingRights.lo===0x81&&this.castles.castlingRights.hi===(0x81000000|0);
+  }
   private destinationProjection():Int32Array|undefined {
-    const native=this[nativePosition]();
-    if(!native)return undefined;
+    // Canonical start is the only shared immutable position projection.
+    // Any board/rights/clock/turn edit uses normal generation ownership.
+    if(this.isCanonicalStart())return initialDestinations??=projectDestinations(Board96.fromFen());
+    const native=this[nativePosition]();if(!native)return undefined;
     const generation=this._native!;
-    if(generation.destinations)return generation.destinations;
-    const dest=new Int32Array(128),n=native.legalMovesInto(destinationScratch);
-    for(let i=0;i<n;i++){const w=destinationScratch[i],from=w&63,to=(w>>>6)&63;dest[(from<<1)+(to>>>5)]|=1<<(to&31);}
-    return generation.destinations=dest;
+    return generation.destinations??=projectDestinations(native);
   }
 
   /** Internal playable native projection. Public facade setters replace
@@ -212,7 +221,7 @@ export abstract class Position {
     const prev=this._native;
     const board=this.board._b,rights=this.castles.castlingRights;
     if(prev&&prev.board===board&&prev.rights===rights&&prev.turn===this.turn&&prev.ep===this.epSquare&&prev.half===this.halfmoves&&prev.full===this.fullmoves)return prev.position;
-    const position=nativeFromSetup(this.toSetupRaw());
+    const position=this.isCanonicalStart()?Board96.fromFen():nativeFromSetup(this.toSetupRaw());
     if(position?.isChess960)this.variantIdentity="chess960";
     this._native={board,rights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position};
     return position;
@@ -347,7 +356,7 @@ export abstract class Position {
 
   isLegal(move: Move, _ctx?: Context): boolean {
     if (isDrop(move)) return false;
-    const native=this[nativePosition]();if(native)return native.isLegal(nativeWord(move));
+    const native=this[nativePosition]();if(native){const word=nativeWord(move);if(word===this._native!.validatedWord)return true;const legal=native.isLegal(word);if(legal)this._native!.validatedWord=word;return legal;}
     return false;
   }
 
@@ -387,12 +396,12 @@ export abstract class Position {
   play(move: Move): void {
     if (isDrop(move)) throw new Error("Drops are not supported in standard chess");
     const native=this[nativePosition](),word=nativeWord(move);
-    if(native&&native.isLegal(word)){
+    if(native&&(this._native!.validatedWord===word||native.isLegal(word))){
       native.playTrusted(word);
-      this.board._b=nativeBoardProjection(native);
+      this.board._b=nativeBoardProjection(native,this.board._b);
       this.turn=native.turn?"white":"black";
       this.epSquare=native.epSquare??undefined;this.halfmoves=native.halfmove;this.fullmoves=native.fullmove;
-      this.castles=Castles.fromSetup({...this.toSetupRaw(),castlingRights:nativeRights(native)});
+      this.castles=Castles.fromNative(native);
       this.invalidate();
       this.rememberNative(native);
       return;
@@ -402,12 +411,12 @@ export abstract class Position {
 }
 
 export class Chess extends Position {
-  private constructor(initial?:Board96) {
+  private constructor(initial = false) {
     super("chess",initial);
   }
 
   static default(): Chess {
-    return new Chess(Board96.fromFen());
+    return new Chess(true);
   }
 
   static fromSetup(setup: Setup): Result<Chess, PositionError> {

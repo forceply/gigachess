@@ -4,10 +4,10 @@
 import { Board96 } from "../nativeBoard96.js";
 import type { BoardLike } from "../setupBoard.js";
 const projectionScratch = new Uint32Array(16);
-export function nativeBoardProjection(b:Board96):BoardLike{
+export function nativeBoardProjection(b:Board96,prior?:BoardLike):BoardLike{
  const w=projectionScratch;b.readBitboardsInto(w);
- const mask=(i:number)=>({lo:w[i],hi:w[i+1]});
- return {pawn:mask(0),knight:mask(2),bishop:mask(4),rook:mask(6),queen:mask(8),king:mask(10),black:mask(12),white:mask(14),occupied:{lo:(w[12]|w[14])>>>0,hi:(w[13]|w[15])>>>0},promoted:{lo:0,hi:0},kingSq:[b.kingSquare(1),b.kingSquare(0)]};
+ const mask=(i:number,p?:{lo:number;hi:number})=>p&&p.lo===w[i]&&p.hi===w[i+1]?p:{lo:w[i],hi:w[i+1]};
+ return {pawn:mask(0,prior?.pawn),knight:mask(2,prior?.knight),bishop:mask(4,prior?.bishop),rook:mask(6,prior?.rook),queen:mask(8,prior?.queen),king:mask(10,prior?.king),black:mask(12,prior?.black),white:mask(14,prior?.white),occupied:{lo:(w[12]|w[14])>>>0,hi:(w[13]|w[15])>>>0},promoted:{lo:0,hi:0},kingSq:[b.kingSquare(1),b.kingSquare(0)]};
 }
 import type { Setup } from "./setup.js";
 import type { NormalMove } from "./types.js";
