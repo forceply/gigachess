@@ -34,7 +34,7 @@ jobs:
           npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
           node bench/verify-native-090-pack.mjs
           cp tmp/native-pack/package-lock.json tmp/notation-evidence/registry-lock.json
-          git archive 384cdfa945c8807d2060da83f5e6728300d18a42 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          git archive ddb212b36f241b950e774382faef6e72d928e907 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
           npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
           npx --no-install esbuild tmp/parent-src/dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/parent-src/dist/fast --entry-names=index --chunk-names=[name]-[hash]
           git rev-parse HEAD > tmp/notation-evidence/commit.txt
@@ -89,7 +89,7 @@ jobs:
           npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
           node bench/verify-native-090-pack.mjs
           npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
-          git archive 384cdfa945c8807d2060da83f5e6728300d18a42 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          git archive ddb212b36f241b950e774382faef6e72d928e907 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
           npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
           npx --no-install esbuild tmp/parent-src/dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/parent-src/dist/fast --entry-names=index --chunk-names=[name]-[hash]
           tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}

@@ -1,4 +1,4 @@
-name: Native destination projection qualification
+name: Consolidated native projection startup notation qualification
 on:
   workflow_dispatch:
   push:
@@ -18,9 +18,10 @@ jobs:
           - {os: windows-latest, node: '24'}
           - {os: windows-11-arm, node: '24'}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with: {node-version: '${{ matrix.node }}', cache: npm}
       - run: npm ci --no-audit --no-fund
@@ -42,6 +43,7 @@ jobs:
           node tests/final-shared-boundaries.mjs
           node tests/native-destination-projection.mjs
           node tests/adapter-square-set-size.mjs
+          node tests/native-startup-san-fen.mjs
       - name: Four-arm destination parity and performance
         env:
           DEST_REPORT: tmp/destination-evidence/destination.json
@@ -68,6 +70,21 @@ jobs:
         run: |
           SQUARE_REPORT=tmp/destination-evidence/square-set.json node bench/bench-adapter-square-set-isolated.mjs
           STARTUP_REPORT=tmp/destination-evidence/startup.json node bench/bench-native-startup-entrypoints.mjs
+      - name: Independently paired startup and notation
+        shell: bash
+        run: |
+          mkdir -p tmp/parent-src
+          git archive ddb212b36f241b950e774382faef6e72d928e907 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          npx --no-install esbuild tmp/parent-src/dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/parent-src/dist/fast --entry-names=index --chunk-names=[name]-[hash]
+          NOTATION_REPORT=tmp/destination-evidence/startup-notation.json node bench/bench-native-startup-notation.mjs
+      - name: Isolated A/A and B/B duplicate-artifact calibration
+        shell: bash
+        run: |
+          mkdir -p tmp/calibration/A2 tmp/calibration/C
+          cp -a tmp/native-pack/node_modules/gigachess/dist/. tmp/calibration/A2/
+          cp -a dist/. tmp/calibration/C/
+          CALIBRATION_CONTROL=duplicate-candidate CALIBRATION_REPORT=tmp/destination-evidence/calibration.json node bench/calibrate-native-dest-regression.mjs
       - name: Existing 24 benchmark gates
         shell: bash
         env: {BENCH_ALLOW_NODE: '1'}
@@ -77,4 +94,51 @@ jobs:
         with:
           name: native-destinations-${{ matrix.os }}-node-${{ matrix.node }}
           path: tmp/destination-evidence
+          if-no-files-found: error
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Prepare browser and exact release
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/notation-evidence tmp/browser-tools tmp/parent-src
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/notation-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
+          git archive ddb212b36f241b950e774382faef6e72d928e907 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          npx --no-install esbuild tmp/parent-src/dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/parent-src/dist/fast --entry-names=index --chunk-names=[name]-[hash]
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - name: Fresh browser actual package startup
+        env:
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          BROWSER: ${{ matrix.browser }}
+          BROWSER_STARTUP_REPORT: tmp/notation-evidence/browser-startup.json
+        run: node bench/bench-native-browser-startup.mjs
+      - name: Browser public API parity and warm paths
+        env:
+          BASELINE_DIST: tmp/native-pack/node_modules/gigachess/dist
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          BROWSER: ${{ matrix.browser }}
+          BROWSER_REPORT: tmp/notation-evidence/browser.json
+        run: node bench/compat-adapter-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-notation-browser-${{ matrix.browser }}
+          path: tmp/notation-evidence
           if-no-files-found: error
