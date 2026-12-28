@@ -1,0 +1,111 @@
+name: Native SAN token resolution qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/optimize-native-san-token-resolution]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: macos-15, node: '24'}
+          - {os: windows-latest, node: '24'}
+          - {os: windows-11-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact release archive and parent source
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/san-token-evidence tmp/parent-src
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/san-token-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          cp tmp/native-pack/package-lock.json tmp/san-token-evidence/registry-lock.json
+          git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          npx --no-install esbuild tmp/parent-src/dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/parent-src/dist/fast --entry-names=index --chunk-names=[name]-[hash]
+          git rev-parse HEAD > tmp/san-token-evidence/commit.txt
+      - name: Full correctness and focused tests
+        shell: bash
+        run: |
+          npm test
+          npm run test:board96
+          node tests/final-shared-boundaries.mjs
+          node tests/native-destination-projection.mjs
+          node tests/adapter-square-set-size.mjs
+          node tests/native-startup-san-fen.mjs
+          node tests/native-existence-verbose.mjs
+      - name: Matched real-corpus SAN A/A/B matrix
+        env:
+          SAN_REPORT: tmp/san-token-evidence/san-token.json
+          PARENT_DIST: tmp/parent-src/dist
+          CANDIDATE_DIST: dist
+        run: node bench/bench-native-san-token.mjs
+      - name: Native original API paired guard
+        env:
+          NATIVE_REPORT: tmp/san-token-evidence/native-guard.json
+          NATIVE_CANDIDATE_DIST: dist
+        run: node bench/bench-native-090-competition.mjs
+      - name: Quick 24 gates
+        shell: bash
+        env: {BENCH_ALLOW_NODE: '1'}
+        run: node --expose-gc bench/bench-real.mjs --quick | tee tmp/san-token-evidence/bench-real.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-token-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/san-token-evidence
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Prepare browser and exact release
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/san-token-evidence tmp/browser-tools tmp/parent-src
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/san-token-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
+          git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          npx --no-install esbuild tmp/parent-src/dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/parent-src/dist/fast --entry-names=index --chunk-names=[name]-[hash]
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - name: Browser public API parity and warm paths
+        env:
+          BASELINE_DIST: tmp/native-pack/node_modules/gigachess/dist
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          BROWSER: ${{ matrix.browser }}
+          BROWSER_REPORT: tmp/san-token-evidence/browser.json
+        run: node bench/compat-adapter-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-token-browser-${{ matrix.browser }}
+          path: tmp/san-token-evidence
+          if-no-files-found: error
