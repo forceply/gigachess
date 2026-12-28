@@ -140,6 +140,6 @@ for(const l of lanes){
  if(spec){ratios.native_vs_reference=ratioCI(times("reference"),times("native"));ratios.native_vs_adapter=ratioCI(times("adapter"),times("native"));}
  result.push({name:l.name,api:l.api,status:"matched",nativeApplicable:!!spec,nativeDisposition:spec?.description??NA[l.name],digest,n,orders,raw,ratios});console.log(l.name,JSON.stringify(ratios));
 }
-const report={scope:"Exact same 34/24 prior workflow fixtures, complete equal logical output normalization timed for all arms; native public APIs and explicit native compositions (not identical facade feature contract); cold separately; shared-process snapshots are not isolated RSS",node:process.version,arch:process.arch,platform:process.platform,blocks,sink,versions:{candidate:"f55b55d source",chessjs:"1.4.0",chessops:referenceDir?"0.15.2":"0.15.1"},result};
+const report={scope:"Exact same 34/24 prior workflow fixtures, complete equal logical output normalization timed for all arms; native public APIs and explicit native compositions (not identical facade feature contract); cold separately; shared-process snapshots are not isolated RSS",node:process.version,arch:process.arch,platform:process.platform,blocks,sink,versions:{candidate:process.env.CANDIDATE_LABEL??"source candidate",chessjs:"1.4.0",chessops:referenceDir?"0.15.2":"0.15.1"},result};
 writeFileSync(process.env.COMPAT_REPORT??"tmp/native-adapter-identical.json",JSON.stringify(report,null,2)+"\n");
 if(result.some(x=>x.status!=="matched"))process.exitCode=1;
