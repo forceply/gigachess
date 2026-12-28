@@ -112,7 +112,7 @@ nLane("chessops/san-parse","Board.parseSan + unpackMove; no promotion in this ex
 nLane("chessops/checked-replay","Board.fromFen + packMove/isLegal/playTrusted + legal EP FEN",retain,()=>{const p=startN();for(const m of normalMoves){const w=word(m);assert(p.isLegal(w));p.playTrusted(w)}return fenN(p)});
 const ns=()=>Array.from({length:64},(_,i)=>({lo:(0x9e3779b9*(i+1))>>>0,hi:(0x811c9dc5*(i+3))>>>0}));
 nLane("chessops/set-size","Public native size(split32)",ns,(s,i)=>N.size(s[i%64]));
-nLane("chessops/set-reversed","Public native iter + full array reverse; equivalent complete array, not native descending iterator",ns,(s,i)=>[...N.iter(s[i%64])].reverse());
+nLane("chessops/set-reversed",N.toArrayDescending?"Public native toArrayDescending; same complete independently owned descending numeric array":"Public native iter + complete array reverse (legacy baseline)",ns,(s,i)=>N.toArrayDescending?N.toArrayDescending(s[i%64]):[...N.iter(s[i%64])].reverse());
 const NA={"chessjs/moves-verbose":"No native chess.js VerboseMove DTO contract (flags/LAN/before/after); recreating facade is not native API","chessops/set-rbit":"No public native 64-bit bit-reversal primitive","chessops/set-minus":"No public native unsigned 64-bit arithmetic subtraction; native minus is set difference"};
 function med(a){const x=[...a].sort((a,b)=>a-b);return x[Math.floor(x.length/2)]}
 function ratioCI(a,b){const x=a.map((y,i)=>Math.log(y/b[i])),m=x.reduce((s,v)=>s+v,0)/x.length,sd=Math.sqrt(x.reduce((s,v)=>s+(v-m)**2,0)/(x.length-1));const t=x.length===9?2.306:2.262;return {ratio:Math.exp(m),low:Math.exp(m-t*sd/Math.sqrt(x.length)),high:Math.exp(m+t*sd/Math.sqrt(x.length))}}

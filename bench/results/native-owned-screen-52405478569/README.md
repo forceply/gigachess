@@ -1,0 +1,10 @@
+# Native owned projections: bounded independent screen
+
+[Hosted run 52405478569](https://github.com/forceply/gigachess/actions/runs/52405478569), ten of ten jobs pass, exact selected source 6d3c2ab466c0fbaca8e42a355341020e81cc4ea6, x64 Node 22.24 and ARM64 Node 24. Five controlled variants per platform, 13 workloads, 12 randomized paired blocks per workload; exact 384-result parity digest, all timed sinks/last-result digests match. Raw gzip reports and scratch patches are immutable alongside independently recomputed ratios.
+
+The selected scalar iterator and new public complete descending array are independent, with no Board96 constructor changes. Old iter+reverse improves 1.269–1.276×; direct complete descending array improves 8.545–8.574× over the same prior complete result, and 5.885–6.029× over actual chessops 0.15.2. This is equal useful output, not a count-only shortcut. The standard 34/24 workflow table uses the new public API on selected sources, and the old output composition remains separately timed in the independent guard and historical receipts.
+
+All four constructor alternatives rejected: copy-set and typed adoption have no material cross-platform gain, slice is consistently adverse on ARM, buffer adoption regresses ARM creation and both architectures' first mutation/replay despite faster x64 allocation. Selected independent clone/default+first-play remain 2.80–4.32× reference in this screen, but clone/default-only and default+dest-count remain slower than the lazy reference representation. Do not claim every workload wins. No COW, no ownership tradeoff. One x64 size apparent regression has duplicate candidate B/B2 ratio 1.490 and second cross-pair neutral; ARM size unchanged. All other selected duplicate-arm guards show no material repeated regression. Full original all-platform matrix still mandatory.
+
+The aggregate uses paired natural log ratios of geometric mean of two candidate processes vs two identical baseline processes, t=2.201 for n=12; reports also retain each cross-pair and A/A+B/B. Raw SHA256 and compressed SHA256 manifest included.
+

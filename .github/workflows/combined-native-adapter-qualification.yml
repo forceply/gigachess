@@ -28,7 +28,7 @@ jobs:
       - name: Frozen source, actual release archives and exact f55 parent
         shell: bash
         run: |
-          mkdir -p tmp/native-pack tmp/combined-evidence tmp/parent-src tmp/candidate-pack
+          mkdir -p tmp/native-pack tmp/combined-evidence tmp/parent-src tmp/candidate-pack tmp/frozen-v1-src
           git rev-parse HEAD > tmp/combined-evidence/commit.txt
           git rev-parse HEAD:src > tmp/combined-evidence/runtime-tree.txt
           test "$(cat bench/combined-candidate-runtime-tree.txt)" = "$(cat tmp/combined-evidence/runtime-tree.txt)"
@@ -40,6 +40,8 @@ jobs:
           cp tmp/native-pack/package-lock.json tmp/combined-evidence/registry-lock.json
           git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
           npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          git archive f6fc07fb9439701516d53bbaa7145505479cadd3 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/frozen-v1-src
+          npx --no-install tsc -p tmp/frozen-v1-src/tsconfig.build.json
           npx --no-install esbuild tmp/parent-src/dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/parent-src/dist/fast --entry-names=index --chunk-names=[name]-[hash]
           node -e 'const p=require("./package-lock.json").packages;for(const k of ["node_modules/chess.js","node_modules/chessops"]){const q=p[k];console.log(k,q.version,q.integrity);if(q.version!==({"node_modules/chess.js":"1.4.0","node_modules/chessops":"0.15.1"})[k])process.exit(1)}' > tmp/combined-evidence/locked-reference.txt
           node -p 'JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpu:require("os").cpus()[0].model},null,2)' > tmp/combined-evidence/environment.json
@@ -49,7 +51,7 @@ jobs:
           npm test | tee tmp/combined-evidence/npm-test.txt
           npm run test:board96 | tee tmp/combined-evidence/board96.txt
           node scripts/generate-canonical-start.mjs --check
-          for test in final-shared-boundaries native-destination-projection adapter-square-set-size native-startup-san-fen native-existence-verbose san-token-grammar chessjs-fen-history-ownership adapter-square-set-low-level cold-node-entrypoints cold-readonly-attackers; do
+          for test in final-shared-boundaries native-destination-projection adapter-square-set-size native-startup-san-fen native-existence-verbose san-token-grammar chessjs-fen-history-ownership adapter-square-set-low-level cold-node-entrypoints cold-readonly-attackers native-square-iteration native-owned-state explicit-variant; do
             node "tests/$test.mjs"
           done | tee tmp/combined-evidence/targeted-tests.txt
           BASELINE_DIST=tmp/parent-src/dist CANDIDATE_DIST=dist node bench/check-chess960-sp000.mjs > tmp/combined-evidence/sp000.jsonl
@@ -103,6 +105,18 @@ jobs:
         run: |
           COMPAT_REPORT=tmp/combined-evidence/isolated-0151.json node bench/bench-compat-adapters-duplicate-controls.mjs
           CHESSOPS_REFERENCE_DIST=tmp/native-pack/node_modules/chessops/dist COMPAT_PREFIX=chessops/ COMPAT_REPORT=tmp/combined-evidence/isolated-0152.json node bench/bench-compat-adapters-duplicate-controls.mjs
+      - name: Raw FEN-predecessor and normalized default/destination residuals
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/parent-src/dist
+          CANDIDATE_DIST: tmp/candidate-pack/consumer/node_modules/gigachess/dist
+          CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
+          BLOCKS: '12'
+          ORDER_SEED: '713724'
+          COMPAT_EXTRA_CTOR: '1'
+        run: |
+          TIMED_NORMALIZED=0 MINIMUM_MS=45 MAXIMUM_ITERATIONS=200000 COMPAT_LANES=chessops/fen-start,chessops/fen-mixed,chessops/default-dest-count,chessops/default,diagnostic/default-occupied-count,chessops/dests-hot-e2,chessops/dests-mixed,chessops/all-dests,chessops/set-size COMPAT_REPORT=tmp/combined-evidence/default-dest-raw-predecessor.json node bench/bench-compat-adapters-duplicate-controls.mjs
+          TIMED_NORMALIZED=1 MINIMUM_MS=40 MAXIMUM_ITERATIONS=2000000 COMPAT_LANES=chessops/default-dest-count,chessops/default,diagnostic/default-occupied-count,chessops/dests-hot-e2,chessops/dests-mixed,chessops/all-dests,chessops/set-size COMPAT_REPORT=tmp/combined-evidence/default-dest-normalized.json node bench/bench-compat-adapters-duplicate-controls.mjs
       - name: Node22 hot e2 mixed and lone duplicate controls (raw and same useful result)
         if: matrix.os == 'ubuntu-latest' && matrix.node == '22'
         shell: bash
@@ -127,6 +141,12 @@ jobs:
           SAN_REPORT=tmp/combined-evidence/san-token.json node bench/bench-native-san-token.mjs
           COMPAT_REPORT=tmp/combined-evidence/chessjs-residual.json node bench/bench-chessjs-residuals.mjs
           CALIBRATION_ARMS='{"A":"tmp/parent-src/dist","A2":"tmp/parent-src/dist","B":"tmp/candidate-pack/consumer/node_modules/gigachess/dist","C":"tmp/candidate-pack/consumer/node_modules/gigachess/dist"}' CALIBRATION_CONTROL=duplicate-candidate CALIBRATION_REPORT=tmp/combined-evidence/calibration.json node bench/calibrate-native-dest-regression.mjs
+      - name: Native owned output and independent clone/mutation, f6fc duplicate controls
+        shell: bash
+        env:
+          NATIVE_OWNED_ARMS: '{"A":"tmp/frozen-v1-src/dist","A2":"tmp/frozen-v1-src/dist","B":"tmp/candidate-pack/consumer/node_modules/gigachess/dist","B2":"tmp/candidate-pack/consumer/node_modules/gigachess/dist"}'
+          NATIVE_OWNED_REPORT: tmp/combined-evidence/native-owned-v1.json
+        run: node bench/bench-native-owned-projection.mjs
       - name: Actual package cold/ready, same-binary warm guards
         shell: bash
         env:
