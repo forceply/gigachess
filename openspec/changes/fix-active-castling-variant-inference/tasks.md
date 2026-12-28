@@ -1,0 +1,4 @@
+- [x] Reproduce inactive-king inference defect on exact combined baseline.
+- [x] Remove redundant inference; correct shared expected vectors and add both-color active-right/no-rights and explicit variant/bytes/hash/castling tests.
+- [ ] Coordinate identical shared fixtures across JS/Rust and qualify full cross-platform original correctness/compatibility matrix.
+- [ ] Independent review and owner disposition; no release action.
