@@ -756,6 +756,13 @@ export class Board96 {
     const w=this.words,m=this.words,side=this.turn;
     return nativeMovesInto(w,out);
   }
+  /** Caller-owned packed list for a single origin, using the same legal
+   * generator as legalMovesInto (including castling, EP and promotions). */
+  legalMovesFromInto(from:number,out:Uint16Array):number{
+    if(out.length<256)throw Error("Board96 move buffer requires 256 words");
+    if(!Number.isInteger(from)||from<0||from>=64)return 0;
+    return nativeMovesInto(this.words,out,from);
+  }
   countLegalMoves():number{return nativeMovesInto(this.words,null);}
   /** Caller owns a reusable prior state; no Undo allocation. */
   makeMove(word:number,prior:Board96):void{

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {Chess as Peer} from "chessops/chess";
 import {parseFen as peerFen} from "chessops/fen";
+import {Board96} from "../dist/nativeBoard96.js";
 import {Chess,parseFen,SquareSet} from "../dist/chessops/index.js";
 const norm=m=>[...m].map(([k,v])=>[k,[...v]]).sort((a,b)=>a[0]-b[0]);
 function check(a,b){
@@ -28,6 +29,12 @@ const fens=[
 for(const fen of fens){
  const a=Chess.fromSetup(parseFen(fen).unwrap()).unwrap(),b=Peer.fromSetup(peerFen(fen).unwrap()).unwrap();
  check(a,b);check(a.clone(),b.clone());
+ const native=Board96.fromFen(fen),all=[...native.legalMoves()],buf=new Uint16Array(256);
+ for(let from=0;from<64;from++){
+    const n=native.legalMovesFromInto(from,buf);
+    assert.deepEqual([...buf.subarray(0,n)],all.filter(w=>(w&63)===from));
+    assert.deepEqual([...a.clone().dests(from)],[...b.dests(from)]);
+ }
  for(const [f,d] of b.allDests())for(const t of d){
    const m={from:f,to:t,...(b.board.get(f).role==="pawn"&&(t<8||t>=56)?{promotion:"queen"}:{})};
    const aa=a.clone(),bb=b.clone(),stale=aa.ctx(); aa.play(m);bb.play(m);

@@ -72,10 +72,12 @@ function emitPromotion(out: Uint16Array | Uint32Array | null, count: number, fro
     }
     return count;
 }
-export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | null):number {
+export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | null, onlyFrom?:number):number {
     const meta=w;
     const side=((meta[(70)>>>2]>>>(((70)&3)*8))&255),us=(1-side) as Color,own=12+side*2,enemy=12+(1-side)*2;
     const ownLo=w[own],ownHi=w[own+1],enemyLo=w[enemy],enemyHi=w[enemy+1],occ={lo:ownLo|enemyLo,hi:ownHi|enemyHi};
+    const genLo=onlyFrom===undefined?ownLo:ownLo&bitLo[onlyFrom],genHi=onlyFrom===undefined?ownHi:ownHi&bitHi[onlyFrom];
+    if(onlyFrom!==undefined&&!(genLo|genHi))return 0;
     const ks=((meta[(64+side)>>>2]>>>(((64+side)&3)*8))&255),ep0=((meta[(72)>>>2]>>>(((72)&3)*8))&255),ep=ep0===255?-1:ep0,step=us?-8:8,cap=ep-step;
     const m: AttackMasks = { pLo: enemyLo & w[0], pHi: enemyHi & w[1], nLo: enemyLo & w[2], nHi: enemyHi & w[3],
         kLo: enemyLo & w[10], kHi: enemyHi & w[11], bLo: enemyLo & (w[4] | w[8]), bHi: enemyHi & (w[5] | w[9]),
@@ -103,6 +105,8 @@ export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | n
             }
         }
     }
+    let count=0;
+    if(onlyFrom===undefined||onlyFrom===ks){
     const ko = { lo: occ.lo & ~bitLo[ks], hi: occ.hi & ~bitHi[ks] };
     let kl = KLO[ks] & ~ownLo, kh = KHI[ks] & ~ownHi;
     for (let h = 0; h < 2; h++) {
@@ -125,7 +129,9 @@ export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | n
             if(castleLegal(w,w,side,ks,to,i)){kl|=bitLo[to];kh|=bitHi[to];}
         }
     }
-    let count = emit(out, 0, ks, kl, kh);
+    count = emit(out, 0, ks, kl, kh);
+    }
+    if(onlyFrom===ks)return count;
     let maskLo = ~ownLo, maskHi = ~ownHi;
     if ((cl | ch) !== 0) {
         if ((cl !== 0 && ch !== 0) || ((cl | ch) & ((cl | ch) - 1)) !== 0)
@@ -137,7 +143,7 @@ export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | n
     // Count-only pawn batches. EP has an exceptional two-pawn removal
     // legality rule; retain the individual path for that position. Ordinary
     // pinned pawns also retain exact line masking and promotion semantics.
-    const batchPawns=!out&&ep<0;
+    const batchPawns=!out&&ep<0&&onlyFrom===undefined;
     if(batchPawns){
         const l=w[0]&ownLo&~pinLo,h=w[1]&ownHi&~pinHi;
         const westL=l&~0x01010101,westH=h&~0x01010101,eastL=l&~0x80808080,eastH=h&~0x80808080;
@@ -160,7 +166,7 @@ export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | n
         if(!side&&(l&0xff00))count+=3*(popcountParts(oneL&255,0)+popcountParts(leftL&255,0)+popcountParts(rightL&255,0));
     }
     for (let h = 0; h < 2; h++) {
-        let bits = (h === 0 ? w[0] & ownLo : w[1] & ownHi);
+        let bits = (h === 0 ? w[0] & genLo : w[1] & genHi);
         if(batchPawns)bits&=h===0?pinLo:pinHi;
         while (bits) {
             const bit = bits & -bits, from = h * 32 + 31 - Math.clz32(bit);
@@ -199,7 +205,7 @@ export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | n
     {
         const roleIndex = 2;
         for (let h = 0; h < 2; h++) {
-            let bits = h === 0 ? w[roleIndex] & ownLo : w[roleIndex+1] & ownHi;
+            let bits = h === 0 ? w[roleIndex] & genLo : w[roleIndex+1] & genHi;
             while (bits) {
                 const bit = bits & -bits, from = h * 32 + 31 - Math.clz32(bit);
                 bits &= bits - 1;
@@ -216,7 +222,7 @@ export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | n
     {
         const roleIndex = 4;
         for (let h = 0; h < 2; h++) {
-            let bits = h === 0 ? w[roleIndex] & ownLo : w[roleIndex+1] & ownHi;
+            let bits = h === 0 ? w[roleIndex] & genLo : w[roleIndex+1] & genHi;
             while (bits) {
                 const bit = bits & -bits, from = h * 32 + 31 - Math.clz32(bit);
                 bits &= bits - 1;
@@ -234,7 +240,7 @@ export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | n
     {
         const roleIndex = 6;
         for (let h = 0; h < 2; h++) {
-            let bits = h === 0 ? w[roleIndex] & ownLo : w[roleIndex+1] & ownHi;
+            let bits = h === 0 ? w[roleIndex] & genLo : w[roleIndex+1] & genHi;
             while (bits) {
                 const bit = bits & -bits, from = h * 32 + 31 - Math.clz32(bit);
                 bits &= bits - 1;
@@ -252,7 +258,7 @@ export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | n
     {
         const roleIndex = 8;
         for (let h = 0; h < 2; h++) {
-            let bits = h === 0 ? w[roleIndex] & ownLo : w[roleIndex+1] & ownHi;
+            let bits = h === 0 ? w[roleIndex] & genLo : w[roleIndex+1] & genHi;
             while (bits) {
                 const bit = bits & -bits, from = h * 32 + 31 - Math.clz32(bit);
                 bits &= bits - 1;

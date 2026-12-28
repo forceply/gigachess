@@ -46,7 +46,7 @@ function projectDestinations(native:Board96):Int32Array{
   for(let i=0;i<n;i++){const w=destinationScratch[i],from=w&63,to=(w>>>6)&63;dest[(from<<1)+(to>>>5)]|=1<<(to&31);}
   return dest;
 }
-type NativeSnapshot = { board: Board["_b"]; rights: SquareSet; turn: Color; ep: Square|undefined; half: number; full: number; position: Board96|null; destinations?:Int32Array;validatedWord?:number };
+type NativeSnapshot = { board: Board["_b"]; rights: SquareSet; turn: Color; ep: Square|undefined; half: number; full: number; position: Board96|null; destinations?:Int32Array;firstFrom?:number;firstLo?:number;firstHi?:number };
 
 
 export class Castles {
@@ -199,7 +199,7 @@ export abstract class Position {
   }
 
   private rememberNative(position: Board96):void {
-    this._native={board:this.board._b,rights:this.castles.castlingRights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position,destinations:undefined,validatedWord:undefined};
+    this._native={board:this.board._b,rights:this.castles.castlingRights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position,destinations:undefined,firstFrom:undefined,firstLo:undefined,firstHi:undefined};
   }
 
   private isCanonicalStart():boolean {
@@ -223,7 +223,7 @@ export abstract class Position {
     if(prev&&prev.board===board&&prev.rights===rights&&prev.turn===this.turn&&prev.ep===this.epSquare&&prev.half===this.halfmoves&&prev.full===this.fullmoves)return prev.position;
     const position=this.isCanonicalStart()?Board96.fromFen():nativeFromSetup(this.toSetupRaw());
     if(position?.isChess960)this.variantIdentity="chess960";
-    this._native={board,rights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position,destinations:undefined,validatedWord:undefined};
+    this._native={board,rights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position,destinations:undefined,firstFrom:undefined,firstLo:undefined,firstHi:undefined};
     return position;
   }
 
@@ -315,8 +315,23 @@ export abstract class Position {
 
   dests(square: Square, _ctx?: Context): SquareSet {
     if(!Number.isInteger(square)||square<0||square>=64)return SquareSet.empty();
-    const dest=this.destinationProjection();
-    return dest?new SquareSet(dest[square<<1],dest[(square<<1)+1]):SquareSet.empty();
+    const own=this.board._b[this.turn],bit=1<<(square&31);
+    if(!((square<32?own.lo:own.hi)&bit))return SquareSet.empty();
+    if(this.isCanonicalStart()){
+      const dest=initialDestinations??=projectDestinations(Board96.fromFen());
+      return new SquareSet(dest[square<<1],dest[(square<<1)+1]);
+    }
+    const native=this[nativePosition]();if(!native)return SquareSet.empty();
+    const g=this._native!;
+    if(g.destinations)return new SquareSet(g.destinations[square<<1],g.destinations[(square<<1)+1]);
+    if(g.firstFrom===square)return new SquareSet(g.firstLo!,g.firstHi!);
+    // One-shot interaction after a move: generate only the requested origin.
+    // A second different origin makes a full projection worthwhile.
+    if(g.firstFrom!==undefined){const dest=g.destinations=projectDestinations(native);return new SquareSet(dest[square<<1],dest[(square<<1)+1]);}
+    let lo=0,hi=0;const n=native.legalMovesFromInto(square,destinationScratch);
+    for(let i=0;i<n;i++){const to=(destinationScratch[i]>>>6)&63;if(to<32)lo|=1<<to;else hi|=1<<(to-32);}
+    g.firstFrom=square;g.firstLo=lo;g.firstHi=hi;
+    return new SquareSet(lo,hi);
   }
 
   isVariantEnd(): boolean {
@@ -356,7 +371,7 @@ export abstract class Position {
 
   isLegal(move: Move, _ctx?: Context): boolean {
     if (isDrop(move)) return false;
-    const native=this[nativePosition]();if(native){const word=nativeWord(move);if(word===this._native!.validatedWord)return true;const legal=native.isLegal(word);if(legal)this._native!.validatedWord=word;return legal;}
+    const native=this[nativePosition]();if(native)return native.isLegal(nativeWord(move));
     return false;
   }
 
@@ -396,7 +411,7 @@ export abstract class Position {
   play(move: Move): void {
     if (isDrop(move)) throw new Error("Drops are not supported in standard chess");
     const native=this[nativePosition](),word=nativeWord(move);
-    if(native&&(this._native!.validatedWord===word||native.isLegal(word))){
+    if(native&&native.isLegal(word)){
       native.playTrusted(word);
       this.board._b=nativeBoardProjection(native,this.board._b);
       this.turn=native.turn?"white":"black";
