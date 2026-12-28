@@ -1,0 +1,390 @@
+[
+  {
+    "lane": "fen-mixed",
+    "samples": 2790,
+    "totalSampleMicros": 3136873,
+    "top": [
+      {
+        "function": "Chess",
+        "module": "nativeChess.js",
+        "micros": 795001,
+        "percent": 25.343742000393384
+      },
+      {
+        "function": "(garbage collector)",
+        "module": "",
+        "micros": 653495,
+        "percent": 20.832689114286744
+      },
+      {
+        "function": "Board96",
+        "module": "nativeBoard96.js",
+        "micros": 359012,
+        "percent": 11.444900702068589
+      },
+      {
+        "function": "fromFen",
+        "module": "nativeBoard96.js",
+        "micros": 308367,
+        "percent": 9.830394791245931
+      },
+      {
+        "function": "toFenWithLegalEp",
+        "module": "nativeBoard96.js",
+        "micros": 248408,
+        "percent": 7.918968985993376
+      },
+      {
+        "function": "formatFen",
+        "module": "nativeBoard96.js",
+        "micros": 233662,
+        "percent": 7.4488830118401355
+      },
+      {
+        "function": "attackers",
+        "module": "nativeBoard96.js",
+        "micros": 72292,
+        "percent": 2.3045880403828907
+      },
+      {
+        "function": "",
+        "module": "bench-chessjs-residuals.mjs",
+        "micros": 66551,
+        "percent": 2.1215713865368473
+      },
+      {
+        "function": "__classPrivateFieldSet",
+        "module": "nativeChess.js",
+        "micros": 66280,
+        "percent": 2.112932209879074
+      },
+      {
+        "function": "now",
+        "module": "",
+        "micros": 50132,
+        "percent": 1.5981520450461335
+      },
+      {
+        "function": "validate",
+        "module": "nativeBoard96.js",
+        "micros": 45186,
+        "percent": 1.4404791013216027
+      },
+      {
+        "function": "(program)",
+        "module": "",
+        "micros": 34656,
+        "percent": 1.104794488014019
+      },
+      {
+        "function": "RegExp: [^!-~ ]",
+        "module": "",
+        "micros": 21324,
+        "percent": 0.679785251108349
+      },
+      {
+        "function": "compileSourceTextModule",
+        "module": "utils",
+        "micros": 20458,
+        "percent": 0.6521781404602609
+      },
+      {
+        "function": "legal",
+        "module": "nativeBoard96.js",
+        "micros": 15946,
+        "percent": 0.5083406309404301
+      }
+    ]
+  },
+  {
+    "lane": "moves-verbose",
+    "samples": 2900,
+    "totalSampleMicros": 3119107,
+    "top": [
+      {
+        "function": "",
+        "module": "bench-chessjs-residuals.mjs",
+        "micros": 1918128,
+        "percent": 61.496062815414795
+      },
+      {
+        "function": "formatFen",
+        "module": "nativeBoard96.js",
+        "micros": 261231,
+        "percent": 8.375185589978157
+      },
+      {
+        "function": "toFenWithLegalEp",
+        "module": "nativeBoard96.js",
+        "micros": 219602,
+        "percent": 7.0405407701627425
+      },
+      {
+        "function": "sortedMoves",
+        "module": "bench-chessjs-residuals.mjs",
+        "micros": 97226,
+        "percent": 3.117110121582876
+      },
+      {
+        "function": "moves",
+        "module": "nativeChess.js",
+        "micros": 68075,
+        "percent": 2.1825157008079556
+      },
+      {
+        "function": "(garbage collector)",
+        "module": "",
+        "micros": 68002,
+        "percent": 2.180175287349873
+      },
+      {
+        "function": "describe",
+        "module": "nativeChess.js",
+        "micros": 63892,
+        "percent": 2.0484068036139833
+      },
+      {
+        "function": "transition",
+        "module": "nativeBoard96.js",
+        "micros": 47965,
+        "percent": 1.5377798837936627
+      },
+      {
+        "function": "Board96",
+        "module": "nativeBoard96.js",
+        "micros": 40349,
+        "percent": 1.2936074331531429
+      },
+      {
+        "function": "nativeMovesInto",
+        "module": "nativeMovegen96.js",
+        "micros": 39397,
+        "percent": 1.263085876823078
+      },
+      {
+        "function": "sanBody",
+        "module": "nativeBoard96.js",
+        "micros": 24532,
+        "percent": 0.7865071637491116
+      },
+      {
+        "function": "attackers",
+        "module": "nativeBoard96.js",
+        "micros": 24413,
+        "percent": 0.7826919692078534
+      },
+      {
+        "function": "compileSourceTextModule",
+        "module": "utils",
+        "micros": 23317,
+        "percent": 0.7475537068782828
+      },
+      {
+        "function": "legalMoves",
+        "module": "nativeBoard96.js",
+        "micros": 22374,
+        "percent": 0.7173206946731869
+      },
+      {
+        "function": "(program)",
+        "module": "",
+        "micros": 21473,
+        "percent": 0.6884342217179469
+      }
+    ]
+  },
+  {
+    "lane": "san-replay",
+    "samples": 2758,
+    "totalSampleMicros": 3131768,
+    "top": [
+      {
+        "function": "(garbage collector)",
+        "module": "",
+        "micros": 1096510,
+        "percent": 35.01249134674088
+      },
+      {
+        "function": "formatFen",
+        "module": "nativeBoard96.js",
+        "micros": 367345,
+        "percent": 11.729636422621343
+      },
+      {
+        "function": "Board96",
+        "module": "nativeBoard96.js",
+        "micros": 296930,
+        "percent": 9.481225940107953
+      },
+      {
+        "function": "resolveSan",
+        "module": "nativeBoard96.js",
+        "micros": 252693,
+        "percent": 8.068701129841035
+      },
+      {
+        "function": "describe",
+        "module": "nativeChess.js",
+        "micros": 200361,
+        "percent": 6.397696125638936
+      },
+      {
+        "function": "toFenWithLegalEp",
+        "module": "nativeBoard96.js",
+        "micros": 188563,
+        "percent": 6.020976010994429
+      },
+      {
+        "function": "Chess",
+        "module": "nativeChess.js",
+        "micros": 111251,
+        "percent": 3.552338487397534
+      },
+      {
+        "function": "_Chess_apply",
+        "module": "nativeChess.js",
+        "micros": 77470,
+        "percent": 2.473682597178335
+      },
+      {
+        "function": "legal",
+        "module": "nativeBoard96.js",
+        "micros": 47914,
+        "percent": 1.529934528994485
+      },
+      {
+        "function": "",
+        "module": "bench-chessjs-residuals.mjs",
+        "micros": 47361,
+        "percent": 1.512276771459444
+      },
+      {
+        "function": "attackers",
+        "module": "nativeBoard96.js",
+        "micros": 42591,
+        "percent": 1.3599666386526716
+      },
+      {
+        "function": "transition",
+        "module": "nativeBoard96.js",
+        "micros": 37789,
+        "percent": 1.2066347187914304
+      },
+      {
+        "function": "RegExp: ^([NBRQK])?([a-h])?([1-8])?(x)?([a-h])([1-8])(?:=?([NBRQ]))?$",
+        "module": "",
+        "micros": 36250,
+        "percent": 1.1574931476405659
+      },
+      {
+        "function": "fromFen",
+        "module": "nativeBoard96.js",
+        "micros": 35115,
+        "percent": 1.1212516380523716
+      },
+      {
+        "function": "__classPrivateFieldSet",
+        "module": "nativeChess.js",
+        "micros": 27655,
+        "percent": 0.8830475309793062
+      }
+    ]
+  },
+  {
+    "lane": "square-san",
+    "samples": 2829,
+    "totalSampleMicros": 3121123,
+    "top": [
+      {
+        "function": "nativeMovesInto",
+        "module": "nativeMovegen96.js",
+        "micros": 606044,
+        "percent": 19.417498124873642
+      },
+      {
+        "function": "Board96",
+        "module": "nativeBoard96.js",
+        "micros": 556786,
+        "percent": 17.839284129462378
+      },
+      {
+        "function": "moves",
+        "module": "nativeChess.js",
+        "micros": 261329,
+        "percent": 8.372915774226136
+      },
+      {
+        "function": "sortedMoves",
+        "module": "bench-chessjs-residuals.mjs",
+        "micros": 217518,
+        "percent": 6.969222295949247
+      },
+      {
+        "function": "legalMoves",
+        "module": "nativeBoard96.js",
+        "micros": 205906,
+        "percent": 6.597176721327548
+      },
+      {
+        "function": "",
+        "module": "bench-chessjs-residuals.mjs",
+        "micros": 173204,
+        "percent": 5.549412823525379
+      },
+      {
+        "function": "coldSliding",
+        "module": "attacks.js",
+        "micros": 158296,
+        "percent": 5.071764233578747
+      },
+      {
+        "function": "bishopAttacks",
+        "module": "attacks.js",
+        "micros": 131287,
+        "percent": 4.206402631360572
+      },
+      {
+        "function": "toSan",
+        "module": "nativeBoard96.js",
+        "micros": 97590,
+        "percent": 3.126759182512192
+      },
+      {
+        "function": "(garbage collector)",
+        "module": "",
+        "micros": 94204,
+        "percent": 3.0182725897056923
+      },
+      {
+        "function": "queenAttacks",
+        "module": "attacks.js",
+        "micros": 81131,
+        "percent": 2.599416940633227
+      },
+      {
+        "function": "castleLegal",
+        "module": "nativeBoard96.js",
+        "micros": 67394,
+        "percent": 2.1592868976967585
+      },
+      {
+        "function": "now",
+        "module": "",
+        "micros": 61822,
+        "percent": 1.9807614118379826
+      },
+      {
+        "function": "sanBody",
+        "module": "nativeBoard96.js",
+        "micros": 54433,
+        "percent": 1.744019700601354
+      },
+      {
+        "function": "transition",
+        "module": "nativeBoard96.js",
+        "micros": 51143,
+        "percent": 1.6386089237751924
+      }
+    ]
+  }
+]
