@@ -1,0 +1,69 @@
+name: Native and adapter identical workflow comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/f55-native-adapter-identical-workflows]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: macos-15, node: '24'}
+          - {os: windows-latest, node: '24'}
+          - {os: windows-11-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact published package archives
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/identical-evidence
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/identical-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          cp tmp/native-pack/package-lock.json tmp/identical-evidence/registry-lock.json
+          git rev-parse HEAD > tmp/identical-evidence/commit.txt
+          git diff --exit-code f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 HEAD -- src package.json package-lock.json tsconfig.json tsconfig.build.json
+          git rev-parse HEAD:src > tmp/identical-evidence/runtime-tree.txt
+          node -e 'const p=require("./package-lock.json").packages;for(const k of ["node_modules/chess.js","node_modules/chessops"]){const q=p[k];console.log(k,q.version,q.integrity);if(q.version!==({"node_modules/chess.js":"1.4.0","node_modules/chessops":"0.15.1"})[k])process.exit(1)}' > tmp/identical-evidence/locked-reference.txt
+      - name: Build exact candidate
+        run: npm run build
+      - name: Three-way identical workflows (34 prior rows including explicit N/A)
+        shell: bash
+        env:
+          COMPAT_REPORT: tmp/identical-evidence/matched-0151.json
+        run: |
+          node bench/bench-native-adapter-identical.mjs
+          node -e 'const r=require("./tmp/identical-evidence/matched-0151.json").result;if(r.length!==34||r.filter(x=>x.nativeApplicable).length!==31||r.some(x=>x.status!=="matched"))process.exit(1)'
+      - name: Latest chessops identical workflows (24 rows including explicit N/A)
+        shell: bash
+        env:
+          CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
+          COMPAT_PREFIX: chessops/
+          COMPAT_REPORT: tmp/identical-evidence/matched-0152.json
+        run: |
+          node bench/bench-native-adapter-identical.mjs
+          node -e 'const r=require("./tmp/identical-evidence/matched-0152.json").result;if(r.length!==24||r.filter(x=>x.nativeApplicable).length!==22||r.some(x=>x.status!=="matched"))process.exit(1)'
+      - name: Three-way cold first useful output
+        shell: bash
+        run: |
+          COLD_REPORT=tmp/identical-evidence/cold-0151.json node bench/bench-native-adapter-identical-cold.mjs
+          CHESSOPS_REFERENCE_DIST=tmp/native-pack/node_modules/chessops/dist COLD_OPS_ONLY=1 COLD_REPORT=tmp/identical-evidence/cold-0152.json node bench/bench-native-adapter-identical-cold.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: identical-workflows-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/identical-evidence
+          if-no-files-found: error
