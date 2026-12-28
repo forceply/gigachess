@@ -1,3 +1,10 @@
+# Current published GigaChess 0.9.0 evidence
+
+- [Native public-API qualification](BENCHMARKS-v0.9.0.md) — six Linux, Windows and macOS Node 22/24 configurations, 120 matched output cells.
+- [Compatibility adapter qualification](COMPATIBILITY-ADAPTER-QUALIFICATION.md) — separate same-public-API matrix.
+
+The following v0.6/v0.7 historical results remain version-specific.
+
 # v0.7.0 candidate evidence
 
 The historical v0.6.0 figures below remain pinned historical evidence.
