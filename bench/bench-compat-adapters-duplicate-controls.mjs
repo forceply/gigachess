@@ -75,6 +75,7 @@ function ratioCI(a,b){const x=a.map((y,i)=>Math.log(y/b[i])),m=x.reduce((s,v)=>s
 // the conventional default lane normalizes occupied size only for parity,
 // while this variant times construction and the occupied count together.
 if(process.env.COMPAT_EXTRA_CTOR==="1")lane("diagnostic/default-occupied-count","default + occupied.size (timed)",retain,v=>v.ops.default().board.occupied.size());
+if(process.env.COMPAT_EXTRA_SPARSE==="1")lane("diagnostic/set-size-sparse","SquareSet.size sparse two/three bits",v=>Array.from({length:64},(_,i)=>new v.set((1<<(i&31))|(1<<((i+11)&31)),i%2?1<<((i+19)&31):0)),(_v,s,i)=>s[i%64].size());
 const armNames=['reference','f55','candidate','duplicate-f55','duplicate-candidate'];
 const arms=[ref,old,candidate,old,candidate];
 const timedNormalized=process.env.TIMED_NORMALIZED==='1';

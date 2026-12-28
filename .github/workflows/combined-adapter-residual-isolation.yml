@@ -1,0 +1,54 @@
+name: Combined adapter residual isolation
+on:
+  push:
+    branches: [feat/qualify-combined-adapter-residuals]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolate:
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Build exact f55 parent and use latest pinned reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tmp/parent-src tmp/native-pack tmp/adapter-residual
+          git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/adapter-residual/pack.json
+          cp tmp/adapter-residual/pack.json tmp/native-pack/pack.json
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          cp tmp/native-pack/package-lock.json tmp/adapter-residual/registry-lock.json
+          git rev-parse HEAD > tmp/adapter-residual/commit.txt
+          git rev-parse HEAD:src > tmp/adapter-residual/runtime-tree.txt
+          node -p 'JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpu:require("os").cpus()[0].model},null,2)' > tmp/adapter-residual/environment.json
+      - name: Independent one-axis exact-output timings with duplicate controls
+        env:
+          BASELINE_DIST: tmp/parent-src/dist
+          CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
+          RESIDUAL_OUTPUT: tmp/adapter-residual
+        run: node bench/qualify-combined-adapter-residuals.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: residuals-${{ matrix.os }}-node-${{ matrix.node }}
+          path: |
+            tmp/adapter-residual/*.json
+            tmp/adapter-residual/*.patch
+            tmp/adapter-residual/*.txt
+          if-no-files-found: error
+
