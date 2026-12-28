@@ -7,7 +7,7 @@ import * as a from "./attacks.js";
 import * as z from "./zobrist.js";
 import { Color } from "./types.js";
 import { popcountParts, type SquareSet } from "./squareSet.js";
-import { CASTLE_PATH_LO, CASTLE_PATH_HI } from "./castling.js";
+import { CASTLE_PATH_LO, CASTLE_PATH_HI } from "./castlingClearance.js";
 import { nativeMovesInto } from "./nativeMovegen96.js";
 import { compactPerft96 } from "./perftCompact.js";
 
