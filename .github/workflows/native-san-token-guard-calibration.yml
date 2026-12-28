@@ -1,0 +1,47 @@
+name: Native SAN token residual guard calibration
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/calibrate-native-san-token-guards]
+permissions:
+  contents: read
+jobs:
+  calibrate:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: windows-latest, node: '24'}
+          - {os: windows-11-arm, node: '24'}
+          - {os: macos-15, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Exact same-source control
+        shell: bash
+        run: |
+          mkdir -p tmp/parent-src tmp/guard-evidence
+          git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          test "$(git rev-parse HEAD:src)" = "$(git rev-parse cecdf4b8f34af39006b80b3e510c23f2093b3205:src)"
+      - name: Original public workloads isolated A/A/B
+        env:
+          PARENT_DIST: tmp/parent-src/dist
+          CANDIDATE_DIST: dist
+          GUARD_REPORT: tmp/guard-evidence/guards.json
+        run: node bench/calibrate-native-san-token-guards.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-token-guards-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/guard-evidence
+          if-no-files-found: error
