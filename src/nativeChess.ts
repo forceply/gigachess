@@ -54,34 +54,35 @@ function describe(b:Board96,word:number,after:Board96,san:string,preFen?:string)
  return result;
 }
 export class Chess {
- // A single private state record keeps the related snapshot, its canonical
- // FEN, history and lazily allocated move buffer owned by this facade.
- #state:{board:Board96;history:HistoryEntry[];startFen:string;fen:string;moveScratch:Uint16Array|undefined};
+ // Keep the frequently read board directly accessible, and group its
+ // canonical FEN, history and lazy move buffer into one private record.
+ #board:Board96;
+ #state:{history:HistoryEntry[];startFen:string;fen:string;moveScratch:Uint16Array|undefined};
  constructor(fen=INITIAL_FEN,variant?:Variant){
   const board=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);
   const canonical=fen===INITIAL_FEN?INITIAL_FEN:fenOf(board);
-  this.#state={board,history:[],startFen:canonical,fen:canonical,moveScratch:undefined};
+  this.#board=board;this.#state={history:[],startFen:canonical,fen:canonical,moveScratch:undefined};
   this.#state.startFen=this.fen();
  }
  load(fen:string,variant?:Variant):void{
   const board=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant),s=this.#state;
   const canonical=fen===INITIAL_FEN?INITIAL_FEN:fenOf(board);
-  s.board=board;s.history=[];s.fen=canonical;s.startFen=this.fen();
+  this.#board=board;s.history=[];s.fen=canonical;s.startFen=this.fen();
  }
  reset():void{this.load(INITIAL_FEN);}
  fen():string{return this.#state.fen;}
- turn():ColorName{return this.#state.board.turn?"w":"b";}
- moveNumber():number{return this.#state.board.fullmove;}
- get boardInstance():Board96{return this.#state.board.clone();}
+ turn():ColorName{return this.#board.turn?"w":"b";}
+ moveNumber():number{return this.#board.fullmove;}
+ get boardInstance():Board96{return this.#board.clone();}
  get startFen():string{return this.#state.startFen;}
  get historyEntries():readonly HistoryEntry[]{return this.#state.history.map(h=>({...h,before:h.before.clone(),after:h.after.clone(),verbose:{...h.verbose}}));}
  #apply(word:number):VerboseMove{
-  const s=this.#state,before=s.board,after=before.clone(),san=after.playWithSanTrusted(word);
-  const verbose=describe(before,word,after,san,s.fen);s.fen=verbose.after;s.history.push({before,after,word,san,verbose});s.board=after;
+  const s=this.#state,before=this.#board,after=before.clone(),san=after.playWithSanTrusted(word);
+  const verbose=describe(before,word,after,san,s.fen);s.fen=verbose.after;s.history.push({before,after,word,san,verbose});this.#board=after;
   return {...verbose};
  }
  move(input:string|{from:string;to:string;promotion?:string}):VerboseMove|null{
-  const b=this.#state.board;let word:number|null=null;
+  const b=this.#board;let word:number|null=null;
   if(typeof input==="string"){const token=input.trim();word=b.parseSan(token,false)??b.parseUci(token);}
   else {
    const f=parseSquare(input.from),t=parseSquare(input.to);if(f===undefined||t===undefined)return null;
@@ -93,7 +94,7 @@ export class Chess {
  moves(options:{square?:string;verbose:true}):VerboseMove[];
  moves(options?:{square?:string;verbose?:false}):string[];
  moves(options?:{square?:string;verbose?:boolean}):string[]|VerboseMove[]{
-  const s=this.#state,b=s.board,before=s.fen,f=options?.square===undefined?undefined:parseSquare(options.square);
+  const s=this.#state,b=this.#board,before=s.fen,f=options?.square===undefined?undefined:parseSquare(options.square);
   if(options?.square!==undefined&&f===undefined)return [];
   const verbose=options?.verbose; // Resolve caller getters before borrowing scratch.
   // Reuse only an instance-private buffer, never returned to callers.
@@ -111,48 +112,48 @@ export class Chess {
  history(options:{verbose:true}):VerboseMove[];
  history(options?:{verbose?:false}):string[];
  history(options?:{verbose?:boolean}):string[]|VerboseMove[]{return options?.verbose?this.#state.history.map(h=>({...h.verbose})):this.#state.history.map(h=>h.san);}
- undo():VerboseMove|null{const s=this.#state,h=s.history.pop();if(!h)return null;s.board=h.before;s.fen=h.verbose.before;return {...h.verbose};}
- isCheck():boolean{return this.#state.board.inCheck();}
+ undo():VerboseMove|null{const s=this.#state,h=s.history.pop();if(!h)return null;this.#board=h.before;s.fen=h.verbose.before;return {...h.verbose};}
+ isCheck():boolean{return this.#board.inCheck();}
  inCheck():boolean{return this.isCheck();}
- isCheckmate():boolean{return this.#state.board.isCheckmate();}
- isStalemate():boolean{return this.#state.board.isStalemate();}
- isDrawByFiftyMoves():boolean{return this.#state.board.isFiftyMoveDraw();}
- isInsufficientMaterial():boolean{return this.#state.board.isInsufficientMaterial();}
- isThreefoldRepetition():boolean{const s=this.#state;let n=1;for(const h of s.history)if(s.board.equalsForRepetition(h.before)&&++n>=3)return true;return false;}
+ isCheckmate():boolean{return this.#board.isCheckmate();}
+ isStalemate():boolean{return this.#board.isStalemate();}
+ isDrawByFiftyMoves():boolean{return this.#board.isFiftyMoveDraw();}
+ isInsufficientMaterial():boolean{return this.#board.isInsufficientMaterial();}
+ isThreefoldRepetition():boolean{const history=this.#state.history;if(history.length<2)return false;const b=this.#board;let n=1;for(const h of history)if(b.equalsForRepetition(h.before)&&++n>=3)return true;return false;}
  isDraw():boolean{return this.isStalemate()||this.isDrawByFiftyMoves()||this.isInsufficientMaterial()||this.isThreefoldRepetition();}
  isGameOver():boolean{return this.isCheckmate()||this.isDraw();}
- get(square:string):{type:PieceChar;color:ColorName}|undefined{const i=parseSquare(square);if(i===undefined)return;const p=this.#state.board.pieceAt(i);return p?{type:ROLE_CHARS[p.role],color:p.color?"w":"b"}:undefined;}
+ get(square:string):{type:PieceChar;color:ColorName}|undefined{const i=parseSquare(square);if(i===undefined)return;const p=this.#board.pieceAt(i);return p?{type:ROLE_CHARS[p.role],color:p.color?"w":"b"}:undefined;}
  board():({square:string;type:PieceChar;color:ColorName}|null)[][]{
-  const bytes=new Uint8Array(64);this.#state.board.readPieces(bytes);
+  const bytes=new Uint8Array(64);this.#board.readPieces(bytes);
   return Array.from({length:8},(_,r)=>Array.from({length:8},(_,f)=>{const i=(7-r)*8+f,p=bytes[i];return p?{square:squareName(i),type:ROLE_CHARS[(p-1)%6],color:p<=6?"w":"b"}:null;}));
  }
  squareColor(square:string):"light"|"dark"|undefined{const s=parseSquare(square);return s===undefined?undefined:((s&7)+(s>>>3))&1?"light":"dark";}
- perft(depth:number):number{return this.#state.board.perft(depth);}
- dests(square:string|number):SquareSet{const f=typeof square==="number"?square:parseSquare(square);let lo=0,hi=0;for(const w of this.#state.board.legalMoves())if((w&63)===f){const t=(w>>>6)&63;if(t<32)lo|=1<<t;else hi|=1<<(t-32);}return {lo:lo>>>0,hi:hi>>>0};}
- allDests():Map<number,SquareSet>{const out=new Map<number,SquareSet>();for(const w of this.#state.board.legalMoves()){const f=w&63,t=(w>>>6)&63,d=out.get(f)??{lo:0,hi:0};out.set(f,{lo:(d.lo|(t<32?1<<t:0))>>>0,hi:(d.hi|(t>=32?1<<(t-32):0))>>>0});}return out;}
- isLegal(move:Move):boolean{return Number.isInteger(move.from)&&Number.isInteger(move.to)&&move.from>=0&&move.from<64&&move.to>=0&&move.to<64&&(move.promotion==null||[1,2,3,4].includes(move.promotion))&&this.#state.board.isLegal(packOf(move));}
+ perft(depth:number):number{return this.#board.perft(depth);}
+ dests(square:string|number):SquareSet{const f=typeof square==="number"?square:parseSquare(square);let lo=0,hi=0;for(const w of this.#board.legalMoves())if((w&63)===f){const t=(w>>>6)&63;if(t<32)lo|=1<<t;else hi|=1<<(t-32);}return {lo:lo>>>0,hi:hi>>>0};}
+ allDests():Map<number,SquareSet>{const out=new Map<number,SquareSet>();for(const w of this.#board.legalMoves()){const f=w&63,t=(w>>>6)&63,d=out.get(f)??{lo:0,hi:0};out.set(f,{lo:(d.lo|(t<32?1<<t:0))>>>0,hi:(d.hi|(t>=32?1<<(t-32):0))>>>0});}return out;}
+ isLegal(move:Move):boolean{return Number.isInteger(move.from)&&Number.isInteger(move.to)&&move.from>=0&&move.from<64&&move.to>=0&&move.to<64&&(move.promotion==null||[1,2,3,4].includes(move.promotion))&&this.#board.isLegal(packOf(move));}
  play(move:Move):this{if(!this.isLegal(move))throw Error("Illegal move");this.#apply(packOf(move));return this;}
- zobrist():ZobristKey{return zobristTablesLoaded()?this.#state.board.zobrist():{lo:0,hi:0};}
- zobristHex():string{return zobristTablesLoaded()?this.#state.board.zobristHex():"0000000000000000";}
+ zobrist():ZobristKey{return zobristTablesLoaded()?this.#board.zobrist():{lo:0,hi:0};}
+ zobristHex():string{return zobristTablesLoaded()?this.#board.zobristHex():"0000000000000000";}
  toMoves2():Uint16Array{return Uint16Array.from(this.#state.history.map(h=>h.word));}
  loadMoves2(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):void{
   const candidate=new Chess(fen,variant);
   assertStableMoves2(input);
   const view=input instanceof Uint8Array?new DataView(input.buffer,input.byteOffset,input.byteLength):undefined;
   const count=input.byteLength/2;
-  for(let i=0;i<count;i++){const w=view?view.getUint16(i*2,true):input[i];if(!candidate.#state.board.isLegal(w))throw Error("moves2: illegal ply "+(i+1));candidate.#apply(w);}
-  this.#state=candidate.#state;
+  for(let i=0;i<count;i++){const w=view?view.getUint16(i*2,true):input[i];if(!candidate.#board.isLegal(w))throw Error("moves2: illegal ply "+(i+1));candidate.#apply(w);}
+  this.#board=candidate.#board;this.#state=candidate.#state;
  }
  static fromMoves2(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):Chess{const c=new Chess(fen,variant);c.loadMoves2(input,fen,variant);return c;}
  static default():Chess{return new Chess();}
  pgn():string{
   const tags=[["Event","?"],["Site","?"],["Date","????.??.??"],["Round","?"],["White","?"],["Black","?"],["Result","*"]];
   if(this.#state.startFen!==INITIAL_FEN)tags.push(["SetUp","1"],["FEN",this.#state.startFen]);
-  if(this.#state.board.variant==="chess960")tags.push(["Variant","Chess960"]);
+  if(this.#board.variant==="chess960")tags.push(["Variant","Chess960"]);
   let n=Number(this.#state.startFen.split(" ")[5]),white=this.#state.startFen.split(" ")[1]==="w",text="";
   for(let i=0;i<this.#state.history.length;i++){if(white)text+=n+". ";else if(i===0)text+=n+"... ";text+=this.#state.history[i].san+" ";if(!white)n++;white=!white;}
   return tags.map(([k,v])=>'['+k+' "'+v+'"]').join("\n")+"\n\n"+text+"*";
  }
- toTree():TreeWrapper{const root:TreeNode={id:"",ply:0,fen:this.#state.startFen,uci:"",children:[],...(this.#state.board.isChess960?{variant:this.#state.board.variant}:{})};let node=root,ply=0;for(const h of this.#state.history){const child:TreeNode={id:"AA",ply:++ply,fen:h.after.toFen(),san:h.san,uci:h.before.toUci(h.word),children:[]};node.children.push(child);node=child;}return buildTreeWrapper(root);}
+ toTree():TreeWrapper{const root:TreeNode={id:"",ply:0,fen:this.#state.startFen,uci:"",children:[],...(this.#board.isChess960?{variant:this.#board.variant}:{})};let node=root,ply=0;for(const h of this.#state.history){const child:TreeNode={id:"AA",ply:++ply,fen:h.after.toFen(),san:h.san,uci:h.before.toUci(h.word),children:[]};node.children.push(child);node=child;}return buildTreeWrapper(root);}
  loadTree(pgn:string):TreeWrapper{const data=pgnImportData(pgn),root=data.treeParts[0];this.load(root?.fen??INITIAL_FEN,root&&data.game.variant.key==="chess960"?"chess960":undefined);let node=root?.children[0];while(node){if(node.san)this.move(node.san);node=node.children[0];}return buildTreeWrapper(root??{id:"",ply:0,fen:INITIAL_FEN,uci:"",children:[]});}
 }
