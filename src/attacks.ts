@@ -263,42 +263,31 @@ function rookAttacksNaive(sqIdx: number, occ: SquareSet): SquareSet {
 export const _naive = { bishopAttacksNaive, rookAttacksNaive };
 
 // ---------- ray / between (precomputed 64x64 flat tables) ----------
-function rayNaive(from: number, to: number): SquareSet {
-  const ff = squareFile(from), rf = squareRank(from);
-  const tf = squareFile(to), rt = squareRank(to);
-  const df = tf - ff, dr = rt - rf;
-  // check aligned: rank, file, diagonal
-  if (df !== 0 && dr !== 0 && Math.abs(df) !== Math.abs(dr)) return sq.empty();
-  const stepF = df === 0 ? 0 : df > 0 ? 1 : -1;
-  const stepR = dr === 0 ? 0 : dr > 0 ? 1 : -1;
-  let lo = 0, hi = 0;
-  let f = ff, r = rf;
-  while (true) {
-    const ns = r * 8 + f;
-    if (ns < 32) lo |= (1 << ns) >>> 0;
-    else hi |= (1 << (ns - 32)) >>> 0;
-    if (f === tf && r === rt) break;
-    f += stepF; r += stepR;
-    if (f < 0 || f >= 8 || r < 0 || r >= 8) break;
-  }
-  return { lo: lo >>> 0, hi: hi >>> 0 };
-}
-
 const RAY_LO = new Uint32Array(4096);
 const RAY_HI = new Uint32Array(4096);
 const BETWEEN_LO = new Uint32Array(4096);
 const BETWEEN_HI = new Uint32Array(4096);
+export const LINE_RAY_LO = new Uint32Array(4096);
+export const LINE_RAY_HI = new Uint32Array(4096);
 
-for (let i = 0; i < 64; i++) {
-  for (let j = 0; j < 64; j++) {
-    const idx = (i << 6) | j;
-    const r = rayNaive(i, j);
-    RAY_LO[idx] = r.lo;
-    RAY_HI[idx] = r.hi;
-    if (r.lo !== 0 || r.hi !== 0) {
-      const b = sq.minus(sq.minus(r, sq.singleton(i)), sq.singleton(j));
-      BETWEEN_LO[idx] = b.lo;
-      BETWEEN_HI[idx] = b.hi;
+// Each directed ray is visited exactly once, expanding the segment one
+// square at a time. Reuse the already initialized opposite cold rays for
+// the complete line. Non-collinear entries remain zero, as does line(i,i).
+for (let from=0;from<64;from++) {
+  const base=from<<6,originLo=from<32?1<<from:0,originHi=from>=32?1<<(from-32):0;
+  RAY_LO[base|from]=originLo;RAY_HI[base|from]=originHi;
+  for(let d=0;d<8;d++) {
+    const [df,dr]=COLD_DIRS[d],forward=(d<<6)|from,backward=(((d+4)&7)<<6)|from;
+    const lineLo=COLD_LO[forward]|COLD_LO[backward]|originLo;
+    const lineHi=COLD_HI[forward]|COLD_HI[backward]|originHi;
+    let l=0,h=0,f=(from&7)+df,r=(from>>>3)+dr;
+    while(f>=0&&f<8&&r>=0&&r<8){
+      const to=(r<<3)|f,idx=base|to;
+      BETWEEN_LO[idx]=l;BETWEEN_HI[idx]=h;
+      if(to<32)l|=1<<to;else h|=1<<(to-32);
+      RAY_LO[idx]=l|originLo;RAY_HI[idx]=h|originHi;
+      LINE_RAY_LO[idx]=lineLo;LINE_RAY_HI[idx]=lineHi;
+      f+=df;r+=dr;
     }
   }
 }
@@ -311,39 +300,6 @@ export function ray(from: number, to: number): SquareSet {
 export function between(from: number, to: number): SquareSet {
   const idx = ((from & 63) << 6) | (to & 63);
   return { lo: BETWEEN_LO[idx], hi: BETWEEN_HI[idx] };
-}
-
-export const LINE_RAY_LO = new Uint32Array(4096);
-export const LINE_RAY_HI = new Uint32Array(4096);
-
-for (let i = 0; i < 64; i++) {
-  const f1 = i & 7, r1 = i >> 3;
-  for (let j = 0; j < 64; j++) {
-    if (i === j) continue;
-    const f2 = j & 7, r2 = j >> 3;
-    const df = f2 - f1, dr = r2 - r1;
-    if (df !== 0 && dr !== 0 && Math.abs(df) !== Math.abs(dr)) continue;
-    const stepF = df === 0 ? 0 : df > 0 ? 1 : -1;
-    const stepR = dr === 0 ? 0 : dr > 0 ? 1 : -1;
-    let lo = 0, hi = 0;
-    let f = f1, r = r1;
-    while (f >= 0 && f < 8 && r >= 0 && r < 8) {
-      const s = (r << 3) | f;
-      if (s < 32) lo |= (1 << s) >>> 0;
-      else hi |= (1 << (s - 32)) >>> 0;
-      f += stepF; r += stepR;
-    }
-    f = f1 - stepF; r = r1 - stepR;
-    while (f >= 0 && f < 8 && r >= 0 && r < 8) {
-      const s = (r << 3) | f;
-      if (s < 32) lo |= (1 << s) >>> 0;
-      else hi |= (1 << (s - 32)) >>> 0;
-      f -= stepF; r -= stepR;
-    }
-    const idx = (i << 6) | j;
-    LINE_RAY_LO[idx] = lo >>> 0;
-    LINE_RAY_HI[idx] = hi >>> 0;
-  }
 }
 
 export function lineRay(from: number, to: number): SquareSet {

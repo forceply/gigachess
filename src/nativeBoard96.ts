@@ -298,7 +298,11 @@ export class Board96 {
    * FEN alone cannot retain a castling-free Chess960 identity.
    */
   static fromFenWithVariant(fen:string, variant:Variant):Board96{
-    return Board96.fromFen(fen).withVariant(variant);
+    const b=Board96.fromFen(fen);
+    if(variant!=="standard"&&variant!=="chess960")throw Error("Board96 Variant");
+    if(b.variant===variant)return b;
+    setByte(b.words,78,variant==="chess960"?1:0);
+    b.validate(false,true);return b;
   }
   /** Return an independently owned, validated board with explicit variant.
    * No hash, moves2 or Board96 layout changes. Standard rejects incompatible
@@ -871,23 +875,25 @@ export class Board96 {
     if(child.inCheck())san+=child.countLegalMoves()?"+" : "#";
     return san;
   }
-  parseSanCandidates(san:string,strictCapture=true):Uint16Array{
+  // The common unique query never materializes candidate arrays. The same
+  // grammar and legality loop can collect all ordered candidates for diagnostics.
+  private resolveSan(san:string,strictCapture:boolean,matches?:number[]):number{
     const token=san.trim().replace(/0/g,"O").replace(/[!?+#]+$/,"");
-    if(token==="--"||token==="ZO")return this.isLegal(65535)?Uint16Array.of(65535):new Uint16Array(0);
+    if(token==="--"||token==="ZO"){if(!this.isLegal(65535))return -1;matches?.push(65535);return 65535;}
     const w=this.words,side=this.turn,own=O+2*side,rights=byte(w,71);
     if(token==="O-O"||token==="O-O-O"){
       const i=(side?0:2)+(token==="O-O-O"?1:0);
-      if(!(rights&(1<<i)))return new Uint16Array(0);
+      if(!(rights&(1<<i)))return -1;
       const word=byte(w,64+side)|(byte(w,66+i)<<6);
-      return legal(w,w,word)?Uint16Array.of(word):new Uint16Array(0);
+      if(!legal(w,w,word))return -1;matches?.push(word);return word;
     }
     const match=/^([NBRQK])?([a-h])?([1-8])?(x)?([a-h])([1-8])(?:=?([NBRQ]))?$/.exec(token);
-    if(!match)return new Uint16Array(0);
+    if(!match)return -1;
     const [,piece,file,rank,capture,dFile,dRank,prom]=match,role=piece?"PNBRQK".indexOf(piece):0,promo=prom?" NBRQ".indexOf(prom):0;
-    if(role!==0&&promo||role===0&&rank||role===0&&!!file!==!!capture)return new Uint16Array(0);
+    if(role!==0&&promo||role===0&&rank||role===0&&!!file!==!!capture)return -1;
     const to=(dRank.charCodeAt(0)-49)*8+dFile.charCodeAt(0)-97,ep=byte(w,72);
     const opp=O+2*(1-side),actualCapture=!!((w[opp]&lo[to])|(w[opp+1]&hi[to]))||(role===0&&to===ep&&!!file);
-    if(strictCapture&&!!capture!==actualCapture)return new Uint16Array(0);
+    if(strictCapture&&!!capture!==actualCapture)return -1;
     const o=occ(w);
     // The SAN file hint is not a direction constraint in tolerant mode.
     // Include both reverse pawn attacks and possible straight origins;
@@ -895,19 +901,24 @@ export class Board96 {
     const step=side?8:-8,f1=to-step,f2=to-2*step;
     const pawnRay=role===0?a.pawnAttacks(side as Color,to):undefined;
     const at=pawnRay?{lo:pawnRay.lo|(lo[f1]||0)|(lo[f2]||0),hi:pawnRay.hi|(hi[f1]||0)|(hi[f2]||0)}:role===1?a.knightAttacks(to):role===2?a.bishopAttacks(to,o):role===3?a.rookAttacks(to,o):role===4?a.queenAttacks(to,o):a.kingAttacks(to);
-    const matches:number[]=[];
+    let unique=-1;
     for(let h=0;h<2;h++){
       let bits=w[role*2+h]&w[own+h]&(h?at.hi:at.lo);
       while(bits){
         const from=h*32+31-Math.clz32(bits&-bits);bits&=bits-1;
         if(file&&(from&7)!==file.charCodeAt(0)-97||rank&&(from>>>3)!==rank.charCodeAt(0)-49)continue;
         const word=from|(to<<6)|(promo<<12);
-        if(legal(w,w,word,role))matches.push(word);
+        if(legal(w,w,word,role)){
+          if(matches)matches.push(word);
+          else if(unique!==-1)return -1;
+          unique=word;
+        }
       }
     }
-    return Uint16Array.from(matches);
+    return unique;
   }
-  parseSan(san:string,strictCapture=true):number|null{const candidates=this.parseSanCandidates(san,strictCapture);return candidates.length===1?candidates[0]:null;}
+  parseSanCandidates(san:string,strictCapture=true):Uint16Array{const matches:number[]=[];this.resolveSan(san,strictCapture,matches);return Uint16Array.from(matches);}
+  parseSan(san:string,strictCapture=true):number|null{const word=this.resolveSan(san,strictCapture);return word<0?null:word;}
   parseSanResult(san:string):{ok:true;moveWord:number}|{ok:false;code:"san/ambiguous"|"san/noLegalMove";candidates:Uint16Array}{
     const candidates=this.parseSanCandidates(san);
     return candidates.length===1?{ok:true,moveWord:candidates[0]}:{ok:false,code:candidates.length?"san/ambiguous":"san/noLegalMove",candidates};
@@ -929,7 +940,10 @@ export class Board96 {
     const i=z.IDX_EP+(ep&7),l=(w[H]^z.keyLo![i])>>>0,h=(w[H+1]^z.keyHi![i])>>>0;
     return h.toString(16).padStart(8,"0")+l.toString(16).padStart(8,"0");
   }
-  toFen():string{
+  toFen():string{return this.formatFen(false);}
+  /** FEN using the notation convention that records only a legal EP capture. */
+  toFenWithLegalEp():string{return this.formatFen(true);}
+  private formatFen(legalEp:boolean):string{
     const w=this.words;let s="";
     for(let rank=7;rank>=0;rank--){
       const h=rank>>>2,shift=(rank&3)*8,occupied=w[O+h]|w[O+2+h],white=w[O+2+h];
@@ -949,7 +963,7 @@ export class Board96 {
       const outer=i%2?31-Math.clz32(rankRooks&-rankRooks):31-Math.clz32(rankRooks);
       castle+=outer!==(rook&7)?String.fromCharCode((c?65:97)+(rook&7)):"KQkq"[i];
     }
-    const alg=ep===255?"-":String.fromCharCode(97+(ep&7),49+(ep>>>3));
+    const alg=ep===255||(legalEp&&!this.hasLegalEp())?"-":String.fromCharCode(97+(ep&7),49+(ep>>>3));
     return s+" "+(this.turn?"w":"b")+" "+(castle||"-")+" "+alg+" "+this.halfmove+" "+this.fullmove;
   }
 }
