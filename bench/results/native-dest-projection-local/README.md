@@ -12,3 +12,17 @@ raw JSON. Fresh repeat and six-host qualification remain pending.
 Original-style control reconstructs the prior materialization approach,
 not an exact replay of its harness; the historical original 20-lane
 benchmark is separately retained and is also rerun as paired old-API guard.
+
+Second four-arm and old-API guard quick results retained. All second
+target lanes beat chessops with matching coordinate-output digests;
+one mixed-origin new API loss versus efficient published scratch is
+disclosed. Old-API local 20/20 parity, no conclusive regression.
+Initial full npm test, Board96/final shared boundary suite and 24/24
+bench-real quick passed for destination-only revision.
+Adapter isolated unchanged controls and size experiment distinguish actual
+instance materialization vs noise. Combined SWAR experiment wins 1.58x
+vs published and ties chessops; adapter-local source adoption included
+in subsequent exact candidate. Default-path constants rejected (no measured
+gain). Startup entrypoint results measure first useful native FEN+movegen
+after import, not shifted cost. Full combined hosted qualification remains
+open; no release claim.

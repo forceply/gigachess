@@ -26,4 +26,4 @@ None; existing public runtime and wire contracts remain binding.
 
 ## Impact
 Native Board96 additive methods, tests, qualification harness and documentation.
-No changes to either compatibility adapter or native state representation.
+One independently screened adapter-only SquareSet.size optimization; no native state representation change.

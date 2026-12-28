@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import {performance} from 'node:perf_hooks';import {fork} from 'node:child_process';import {pathToFileURL,fileURLToPath} from 'node:url';import {resolve} from 'node:path';import {writeFileSync} from 'node:fs';
 const root=resolve(process.env.NATIVE_PACK_DIR??'tmp/native-pack/node_modules'),pub=resolve(root,'gigachess/dist/chessops/squareSet.js'),ref=resolve(root,'chessops/dist/squareSet.js'),cand=resolve(process.env.CANDIDATE_DIST??'dist','chessops/squareSet.js');
-const paths={published:pub,candidate:cand,chessops:ref},arms=Object.keys(paths),lanes=['size','minus64','rbit64','reversed'];
+const paths={published:pub,candidate:cand,chessops:ref},arms=Object.keys(paths),lanes=process.env.SQUARE_LANES?.split(',')??['size','minus64','rbit64','reversed'];
 function ci(a,b){const v=a.map((x,i)=>Math.log(x.ms/b[i].ms)),m=v.reduce((s,x)=>s+x,0)/v.length,h=2.201*Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1))/Math.sqrt(v.length);return {ratio:Math.exp(m),low:Math.exp(m-h),high:Math.exp(m+h)}}
 if(process.argv[2]==='worker'){
  const {SquareSet}=await import(pathToFileURL(paths[process.argv[3]]).href);

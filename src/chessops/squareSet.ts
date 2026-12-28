@@ -2,7 +2,6 @@
 // the engine's {lo,hi} bitboards (ADR-014). Same bit layout: square s is
 // `lo` bit s for s < 32, `hi` bit s-32 otherwise; iteration is ascending.
 import type { Color, Square } from "./types.js";
-import {popcountParts} from "../squareSet.js";
 
 function reverse32(v:number):number {
   v=((v>>>1)&0x55555555)|((v&0x55555555)<<1);
@@ -113,7 +112,16 @@ export class SquareSet implements Iterable<Square> {
   equals(other: SquareSet): boolean {
     return this.lo === other.lo && this.hi === other.hi;
   }
-  size(): number { return popcountParts(this.lo,this.hi); }
+  size(): number {
+    // Count both 32-bit halves in parallel, combine their nibble
+    // counts, then one multiply horizontally sums the byte counts.
+    // Each combined byte is <=16 and the final count <=64.
+    // Keep this adapter-local; the native hot path remains unchanged.
+    let l=this.lo,h=this.hi;
+    l-=((l>>>1)&0x55555555);h-=((h>>>1)&0x55555555);
+    l=(l&0x33333333)+((l>>>2)&0x33333333);h=(h&0x33333333)+((h>>>2)&0x33333333);
+    return Math.imul(((l+(l>>>4))&0x0f0f0f0f)+((h+(h>>>4))&0x0f0f0f0f),0x01010101)>>>24;
+  }
   isEmpty(): boolean {
     return this.lo === 0 && this.hi === 0;
   }

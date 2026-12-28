@@ -55,3 +55,47 @@ native callers if it reduces end-to-end time without hiding first-use
 work. Only change initialization if independently proven to preserve
 exact rule behavior, startup/memory and warmed throughput. No claim of
 universal fastest; disclose outstanding adapter and startup nonwins.
+
+## Adapter weak spots and bounded experiments
+Published 0.9.0 hosted adapter matrix against chessops 0.15.2 (run
+52336820416) reported six nominal size, minus64 and reversed nonwins,
+one default construction loss on Linux Node22 and two rbit nonwins.
+Independent isolated 12-pair Linux Node24 tests with identical released
+and source-control SquareSet code reproduce size deficit (0.61x vs
+chessops, conclusive), while minus64 and rbit64 are inconclusive:
+0.98–1.06x candidate/published control intervals overlap parity.
+Reversed traversal is generator/materialization dominated; source control
+0.90x vs chessops with interval crossing 1, released 0.83x with interval below
+1. No semantics-changing iterator rewrite admitted.
+
+Combined two-half SWAR popcount, derived from arithmetic over the
+project's existing population count, uses one exact integer multiplication
+after adding nibble counts (combined byte <=16, total <=64). Adapter-local
+change avoids altering native hot-path popcount. Experimental one-million
+random 64-bit pairs matched; isolated 12-pair improvement 1.58x [1.39,1.79]
+vs published and 1.00x [.89,1.13] vs chessops. Admit with explicit
+correctness test (1,000,081 edge/random pairs) and combined candidate
+qualification. No comparator implementation inspected/copied.
+
+Default construction builds mutable per-instance Castles containers and
+independent board handles from the immutable canonical template. Replacing
+four deterministic default path lookups with equivalent mask constants
+was tested, exact path parity, but no improvement vs published
+0.966x [.911,1.023]; reject. Local fresh-process Node24 control beats
+chessops 2.13x [2.02,2.25]; prior Node22 nonwin remains a platform-specific
+qualification item rather than proof a mutable-state cache should be added.
+
+Second four-arm destination run confirms all five coordinate-output
+wins vs chessops. Efficient published packed-scratch control mixed-origin
+0.79x [.63,.98] vs new API (candidate allocates owned value); remaining
+four inconclusive, preserve that tradeoff rather than claim engine speedup.
+Local old-API 20-lane paired smoke has identical all-lane outputs and
+no confirmed candidate regression; performance estimates wide on shared host.
+
+Fresh rotated 12-process published root/core/fast entry sample end-to-end
+import + initial FEN + all 20 legal moves: root 34.24ms, core 30.93ms,
+fast 18.83ms median; first useful work 1.75/1.71/2.09ms. Existing /fast
+opt-in reduces full cold time despite slightly higher first-use time.
+Root exports additional PGN/tree features and shares native module
+identity with /core; rebundling or lazily removing synchronous exports
+would alter existing API/identity. No speculative startup change.
