@@ -2,7 +2,6 @@
 // the engine's {lo,hi} bitboards (ADR-014). Same bit layout: square s is
 // `lo` bit s for s < 32, `hi` bit s-32 otherwise; iteration is ascending.
 import type { Color, Square } from "./types.js";
-import {popcountParts} from "../squareSet.js";
 
 function reverse32(v:number):number {
   v=((v>>>1)&0x55555555)|((v&0x55555555)<<1);
@@ -105,15 +104,18 @@ export class SquareSet implements Iterable<Square> {
     return new SquareSet(reverse32(this.hi),reverse32(this.lo));
   }
   minus64(other: SquareSet): SquareSet {
-    // The halves are signed representations of unsigned words. Borrow is
-    // determined by unsigned comparison, including the sign-bit boundary.
-    const lo=this.lo>>>0,sub=other.lo>>>0;
-    return new SquareSet(lo-sub,this.hi-other.hi-(lo<sub?1:0));
+    // Word subtraction modulo 2^32. The high bit of the borrow generate/
+    // propagate expression records the unsigned borrow without a branch.
+    // For each bit, (~a & b) generates borrow, (~a | b) propagates it;
+    // the corresponding result bit identifies the incoming borrow.
+    const a=this.lo|0,b=other.lo|0,lo=(a-b)|0;
+    const borrow=((~a&b)|((~a|b)&lo))>>>31;
+    return new SquareSet(lo,(this.hi-other.hi-borrow)|0);
   }
   equals(other: SquareSet): boolean {
     return this.lo === other.lo && this.hi === other.hi;
   }
-  size(): number { return popcountParts(this.lo,this.hi); }
+  size(): number { return countSignedHalves(this.lo,this.hi); }
   isEmpty(): boolean {
     return this.lo === 0 && this.hi === 0;
   }
@@ -181,3 +183,17 @@ export class SquareSet implements Iterable<Square> {
   }
 }
 
+// The public adapter stores signed int32 halves, so retain that domain
+// rather than materializing unsigned Number values. After pair and nibble
+// counting each nibble contains at most four bits per half. Combine the
+// two halves while nibble counts are at most eight (no inter-nibble carry),
+// then sum the byte counts and horizontally reduce with one int32 multiply.
+function countSignedHalves(lo:number,hi:number): number {
+  lo|=0; hi|=0;
+  lo=(lo-((lo>>>1)&0x55555555))|0;
+  hi=(hi-((hi>>>1)&0x55555555))|0;
+  lo=(lo&0x33333333)+((lo>>>2)&0x33333333);
+  hi=(hi&0x33333333)+((hi>>>2)&0x33333333);
+  const both=(lo+hi)|0;
+  return Math.imul((both&0x0f0f0f0f)+((both>>>4)&0x0f0f0f0f),0x01010101)>>>24;
+}
