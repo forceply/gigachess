@@ -1,0 +1,52 @@
+name: v2 adapter residual isolation
+on:
+  push:
+    branches: [feat/qualify-v2-adapter-residuals]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolate:
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Build exact v2 baseline and public pinned reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tmp/parent-src tmp/native-pack tmp/v2-adapter-residual
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          npm pack chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/v2-adapter-residual/pack.json
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          cp tmp/native-pack/package-lock.json tmp/v2-adapter-residual/registry-lock.json
+          git rev-parse HEAD > tmp/v2-adapter-residual/commit.txt
+          git rev-parse HEAD:src > tmp/v2-adapter-residual/runtime-tree.txt
+          node -p 'JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpu:require("os").cpus()[0].model},null,2)' > tmp/v2-adapter-residual/environment.json
+      - name: Independent exact-output adapter timings
+        env:
+          BASELINE_DIST: tmp/parent-src/dist
+          CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
+        run: node bench/qualify-v2-adapter-residuals.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-residuals-${{ matrix.os }}-node-${{ matrix.node }}
+          path: |
+            tmp/v2-adapter-residual/*.json
+            tmp/v2-adapter-residual/*.patch
+            tmp/v2-adapter-residual/*.txt
+          if-no-files-found: error
+
