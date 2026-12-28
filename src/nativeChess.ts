@@ -37,8 +37,8 @@ export type HistoryEntry={readonly before:Board96;readonly after:Board96;readonl
 function fenOf(b:Board96):string{
   return b.toFenWithLegalEp();
 }
-function describe(b:Board96,word:number,after:Board96,san:string):VerboseMove{
- const color=b.turn?"w":"b",before=fenOf(b),end=fenOf(after);
+function describe(b:Board96,word:number,after:Board96,san:string,preFen?:string):VerboseMove{
+ const color=b.turn?"w":"b",before=preFen??fenOf(b),end=fenOf(after);
  if(word===65535)return {color,from:"",to:"",flags:"",san,lan:"0000",before,after:end};
  const from=word&63,to=(word>>>6)&63,promo=word>>>12,role=b.roleAt(from),target=b.roleAt(to);
  let castling=-1;
@@ -85,9 +85,16 @@ export class Chess {
  moves(options?:{square?:string;verbose?:boolean}):string[]|VerboseMove[]{
   const b=this.#board,f=options?.square===undefined?undefined:parseSquare(options.square);
   if(options?.square!==undefined&&f===undefined)return [];
-  const out:(string|VerboseMove)[]=[];
-  for(const w of b.legalMoves()){if(f!==undefined&&(w&63)!==f)continue;if(options?.verbose){const c=b.clone(),san=c.playWithSanTrusted(w);out.push(describe(b,w,c,san));}else out.push(b.toSan(w));}
-  return out as string[]|VerboseMove[];
+  if(!options?.verbose){
+   const out:string[]=[];for(const w of b.legalMoves()){if(f!==undefined&&(w&63)!==f)continue;out.push(b.toSan(w));}return out;
+  }
+  const words=f===undefined?b.legalMoves():new Uint16Array(256);
+  const n=f===undefined?words.length:b.legalMovesFromInto(f,words);
+  const out:VerboseMove[]=[];if(!n)return out;
+  // One local scratch board and one pre-move FEN, never exposed to callers.
+  const c=b.clone(),before=fenOf(b);
+  for(let i=0;i<n;i++){if(i)b.copyInto(c);const w=words[i],san=c.playWithSanTrusted(w);out.push(describe(b,w,c,san,before));}
+  return out;
  }
  history(options:{verbose:true}):VerboseMove[];
  history(options?:{verbose?:false}):string[];
