@@ -9,7 +9,7 @@ function git(...args){return execFileSync("git",args,{encoding:"utf8"});}
 assert.equal(git("rev-parse","HEAD:src").trim(),"7af11d75af608bcd9730a3a86712033f4a9b5049");
 const square="src/chessops/squareSet.ts",board="src/chessops/board.ts",chess="src/chessops/chess.ts",fen="src/chessops/fen.ts",convert="src/chessops/convert.ts",bridge="src/chessops/nativeBridge.ts";
 const paths=[square,board,chess,fen,convert,bridge];
-const base=Object.fromEntries(paths.map(p=>[p,readFileSync(p,"utf8")]));
+const base=Object.fromEntries(paths.map(p=>[p,readFileSync(p,"utf8").replace(/\r\n/g,"\n")]));
 function replace(s,a,b){assert.equal(s.split(a).length,2,a.slice(0,80));return s.replace(a,b);}
 function part(s,a,b){return s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));}
 const oldReverse=part(base[square],"  *reversed():","\n}\n\n// The public");
