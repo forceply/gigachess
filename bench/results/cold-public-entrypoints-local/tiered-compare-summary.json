@@ -1,0 +1,381 @@
+{
+  "method": "fresh node process, rotated order, import and equivalent useful output plus optional async table readiness separate; same result hashes required",
+  "blocks": 20,
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v24.13.0",
+  "results": {
+    "chessjs.js": {
+      "summary": {
+        "baseline": {
+          "importMs": 22.223286,
+          "usefulMs": 5.466553999999995,
+          "totalMs": 27.888703,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 53.4140625
+        },
+        "candidate": {
+          "importMs": 17.422358499999998,
+          "usefulMs": 4.904929499999998,
+          "totalMs": 22.089999999999996,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 53.130859375
+        },
+        "nodeShared": {
+          "importMs": 14.413528999999997,
+          "usefulMs": 4.854079999999996,
+          "totalMs": 19.348044499999997,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 53.021484375
+        },
+        "chessjs140": {
+          "importMs": 18.159621,
+          "usefulMs": 6.778909000000002,
+          "totalMs": 25.0010485,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 64.482421875
+        }
+      },
+      "paired": {
+        "baseline": {
+          "importMs": {
+            "speedup": 1.247770934968646,
+            "low": 1.1595513354737153,
+            "high": 1.3427023526444137
+          },
+          "usefulMs": {
+            "speedup": 1.0884142541416462,
+            "low": 1.025934705245605,
+            "high": 1.154698815199079
+          },
+          "totalMs": {
+            "speedup": 1.212060581151964,
+            "low": 1.1325525365557132,
+            "high": 1.2971502910144852
+          },
+          "rssMiB": {
+            "speedup": 1.003093058635383,
+            "low": 0.9993589662718714,
+            "high": 1.0068411033886264
+          }
+        },
+        "nodeShared": {
+          "importMs": {
+            "speedup": 0.856302574375979,
+            "low": 0.7955834624477537,
+            "high": 0.921655782822512
+          },
+          "usefulMs": {
+            "speedup": 0.9877428833222014,
+            "low": 0.9471643054995859,
+            "high": 1.030059935629703
+          },
+          "totalMs": {
+            "speedup": 0.8859146356780679,
+            "low": 0.8326502323071641,
+            "high": 0.9425863480922866
+          },
+          "rssMiB": {
+            "speedup": 0.997427450304035,
+            "low": 0.9958100473857555,
+            "high": 0.9990474802215167
+          }
+        },
+        "chessjs140": {
+          "importMs": {
+            "speedup": 1.1102488135494215,
+            "low": 1.0289514361559804,
+            "high": 1.197969490759366
+          },
+          "usefulMs": {
+            "speedup": 1.4733176380580648,
+            "low": 1.37680684468544,
+            "high": 1.5765936020669102
+          },
+          "totalMs": {
+            "speedup": 1.191774713940221,
+            "low": 1.1099786428077771,
+            "high": 1.279598466142077
+          },
+          "rssMiB": {
+            "speedup": 1.2133294735410045,
+            "low": 1.2092146369706027,
+            "high": 1.2174583124890515
+          }
+        }
+      }
+    },
+    "chessops/chess.js": {
+      "summary": {
+        "baseline": {
+          "importMs": 20.4298475,
+          "usefulMs": 4.759691499999999,
+          "totalMs": 25.2585065,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 53.353515625
+        },
+        "candidate": {
+          "importMs": 17.0851865,
+          "usefulMs": 4.227370499999999,
+          "totalMs": 21.3261815,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 53.2578125
+        },
+        "nodeShared": {
+          "importMs": 17.122654999999998,
+          "usefulMs": 4.205735000000001,
+          "totalMs": 21.340985,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 53.091796875
+        },
+        "chessops151": {
+          "importMs": 12.896180999999999,
+          "usefulMs": 2.476378499999999,
+          "totalMs": 15.3609555,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 53.68359375
+        },
+        "chessops152": {
+          "importMs": 12.015154000000003,
+          "usefulMs": 3.2392695000000025,
+          "totalMs": 15.162849000000001,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 53.794921875
+        }
+      },
+      "paired": {
+        "baseline": {
+          "importMs": {
+            "speedup": 1.2552644939177051,
+            "low": 1.207891475714814,
+            "high": 1.3044954628543932
+          },
+          "usefulMs": {
+            "speedup": 1.1355060586206893,
+            "low": 1.0739251741654003,
+            "high": 1.200618106532727
+          },
+          "totalMs": {
+            "speedup": 1.2292214850525285,
+            "low": 1.1868798724637,
+            "high": 1.2730736230097763
+          },
+          "rssMiB": {
+            "speedup": 1.0027773742847026,
+            "low": 1.0013835207016184,
+            "high": 1.0041731680113688
+          }
+        },
+        "nodeShared": {
+          "importMs": {
+            "speedup": 0.9957233856836516,
+            "low": 0.9272979409098986,
+            "high": 1.069197953598875
+          },
+          "usefulMs": {
+            "speedup": 1.0084690397895453,
+            "low": 0.927051169388712,
+            "high": 1.097037399655785
+          },
+          "totalMs": {
+            "speedup": 0.9980698376328021,
+            "low": 0.9323786986706901,
+            "high": 1.068389273813943
+          },
+          "rssMiB": {
+            "speedup": 0.9989425022261028,
+            "low": 0.9947403643293999,
+            "high": 1.0031623914512287
+          }
+        },
+        "chessops151": {
+          "importMs": {
+            "speedup": 0.7887278838708671,
+            "low": 0.7552875804688159,
+            "high": 0.8236487543053157
+          },
+          "usefulMs": {
+            "speedup": 0.5947193250511784,
+            "low": 0.5581543387689472,
+            "high": 0.6336797029463613
+          },
+          "totalMs": {
+            "speedup": 0.7479174933719088,
+            "low": 0.7182888982794746,
+            "high": 0.778768234106931
+          },
+          "rssMiB": {
+            "speedup": 1.0069216282211697,
+            "low": 0.999836932304262,
+            "high": 1.0140565252404907
+          }
+        },
+        "chessops152": {
+          "importMs": {
+            "speedup": 0.74737633008924,
+            "low": 0.7124862936933738,
+            "high": 0.7839749111272698
+          },
+          "usefulMs": {
+            "speedup": 0.7452193920249709,
+            "low": 0.7005217393023131,
+            "high": 0.7927690335537221
+          },
+          "totalMs": {
+            "speedup": 0.7467300547674933,
+            "low": 0.7176432752615113,
+            "high": 0.7769957497196228
+          },
+          "rssMiB": {
+            "speedup": 1.012265025206021,
+            "low": 1.0083453688623727,
+            "high": 1.0161999181008814
+          }
+        }
+      }
+    },
+    "chessops/squareSet.js": {
+      "summary": {
+        "baseline": {
+          "importMs": 2.1218354999999995,
+          "usefulMs": 0.3461154999999998,
+          "totalMs": 2.4758984999999996,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 51.017578125
+        },
+        "candidate": {
+          "importMs": 0.7656340000000021,
+          "usefulMs": 1.0055700000000023,
+          "totalMs": 1.7743605000000002,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 50.90625
+        },
+        "nodeShared": {
+          "importMs": 2.5864635000000007,
+          "usefulMs": 0.3315104999999967,
+          "totalMs": 2.9311859999999967,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 50.8515625
+        },
+        "chessops151": {
+          "importMs": 1.536607,
+          "usefulMs": 0.36106949999999927,
+          "totalMs": 1.8980685000000008,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 50.896484375
+        },
+        "chessops152": {
+          "importMs": 1.5454655000000024,
+          "usefulMs": 0.36231850000000065,
+          "totalMs": 1.9097785000000016,
+          "initMs": null,
+          "readyTotalMs": null,
+          "rssMiB": 50.828125
+        }
+      },
+      "paired": {
+        "baseline": {
+          "importMs": {
+            "speedup": 2.9155465418734616,
+            "low": 2.681614213138257,
+            "high": 3.169886106727628
+          },
+          "usefulMs": {
+            "speedup": 0.3532941190341542,
+            "low": 0.33708746763253683,
+            "high": 0.3702799615207984
+          },
+          "totalMs": {
+            "speedup": 1.469921537631391,
+            "low": 1.3531415269759863,
+            "high": 1.5967799995180973
+          },
+          "rssMiB": {
+            "speedup": 1.0017263401212737,
+            "low": 1.0003454159711922,
+            "high": 1.0031091705643995
+          }
+        },
+        "nodeShared": {
+          "importMs": {
+            "speedup": 3.423734822403601,
+            "low": 3.2571522645251276,
+            "high": 3.598837015330017
+          },
+          "usefulMs": {
+            "speedup": 0.3348678544749943,
+            "low": 0.32065785856040696,
+            "high": 0.34970756826020893
+          },
+          "totalMs": {
+            "speedup": 1.677215194615685,
+            "low": 1.6050365135400244,
+            "high": 1.752639759481448
+          },
+          "rssMiB": {
+            "speedup": 0.9984978086032436,
+            "low": 0.9944191157354051,
+            "high": 1.0025932305697558
+          }
+        },
+        "chessops151": {
+          "importMs": {
+            "speedup": 2.025671560912173,
+            "low": 1.9384924602900762,
+            "high": 2.1167713348105237
+          },
+          "usefulMs": {
+            "speedup": 0.3636685887238527,
+            "low": 0.3521401730427764,
+            "high": 0.37557442333718916
+          },
+          "totalMs": {
+            "speedup": 1.0857499831007364,
+            "low": 1.0478642331834631,
+            "high": 1.125005500208587
+          },
+          "rssMiB": {
+            "speedup": 0.9974898693758192,
+            "low": 0.9929427435924635,
+            "high": 1.0020578184674906
+          }
+        },
+        "chessops152": {
+          "importMs": {
+            "speedup": 2.0061966879406734,
+            "low": 1.9196488941225265,
+            "high": 2.0966465081333947
+          },
+          "usefulMs": {
+            "speedup": 0.3711005471449814,
+            "low": 0.3458597301705242,
+            "high": 0.39818343703502185
+          },
+          "totalMs": {
+            "speedup": 1.082354646939223,
+            "low": 1.0363228636329294,
+            "high": 1.1304310875127792
+          },
+          "rssMiB": {
+            "speedup": 0.9957528193279316,
+            "low": 0.9896300459512796,
+            "high": 1.0019134738845006
+          }
+        }
+      }
+    }
+  }
+}

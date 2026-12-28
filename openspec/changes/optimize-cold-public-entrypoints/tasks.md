@@ -1,0 +1,6 @@
+- [x] Inspect own module graph and profile import/useful/preload; screen grouping and direct decoding against f55 and verified released 0.9.0, record local evidence and rejected attempts.
+- [x] Implement direct stream decoding and typed array ownership-preserving constructor; generated native canonical start-only adapter data, validate initial local exact parity and mutation tests.
+- [x] Prepare actual Node public export/shared runtime and lightweight subpaths; preserve browser/default and /fast; test local external package and no Response dependency.
+- [x] Replace fabricated legacy bundle-size metric with actual static/dynamic build measurement and explicit `--ci` historical target result; no synthetic passing.
+- [ ] Qualify exact final source and packed public exports on Node22/24 architecture/OS and Chromium/WebKit; first useful/ready cold paired matrix including current peers and isolated SquareSet, original 24 quick gates, warm same-binary/native and adapter guards; resolve adverse material cells or keep fallback.
+- [ ] Reviewer disposition of package byte costs, any remaining cold/warm losses, final combined runtime and package identity. No tag/publish/merge without owner decision.

@@ -49,7 +49,10 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": {
+        "node": "./dist/node/index.js",
+        "default": "./dist/index.js"
+      }
     },
     "./fast": {
       "types": "./dist/fast.d.ts",
@@ -57,63 +60,108 @@
     },
     "./core": {
       "types": "./dist/core.d.ts",
-      "import": "./dist/core.js"
+      "import": {
+        "node": "./dist/node/core.js",
+        "default": "./dist/core.js"
+      }
     },
     "./pgn": {
       "types": "./dist/pgn.d.ts",
-      "import": "./dist/pgn.js"
+      "import": {
+        "node": "./dist/node/pgn.js",
+        "default": "./dist/pgn.js"
+      }
     },
     "./chess960": {
       "types": "./dist/chess960.d.ts",
-      "import": "./dist/chess960.js"
+      "import": {
+        "node": "./dist/node/chess960.js",
+        "default": "./dist/chess960.js"
+      }
     },
     "./chessops": {
       "types": "./dist/chessops/index.d.ts",
-      "import": "./dist/chessops/index.js"
+      "import": {
+        "node": "./dist/node/chessops/index.js",
+        "default": "./dist/chessops/index.js"
+      }
     },
     "./chessjs": {
       "types": "./dist/chessjs.d.ts",
-      "import": "./dist/chessjs.js"
+      "import": {
+        "node": "./dist/node/chessjs.js",
+        "default": "./dist/chessjs.js"
+      }
     },
     "./chessops/board": {
       "types": "./dist/chessops/board.d.ts",
-      "import": "./dist/chessops/board.js"
+      "import": {
+        "node": "./dist/node/chessops/board.js",
+        "default": "./dist/chessops/board.js"
+      }
     },
     "./chessops/chess": {
       "types": "./dist/chessops/chess.d.ts",
-      "import": "./dist/chessops/chess.js"
+      "import": {
+        "node": "./dist/node/chessops/chess.js",
+        "default": "./dist/chessops/chess.js"
+      }
     },
     "./chessops/debug": {
       "types": "./dist/chessops/debug.d.ts",
-      "import": "./dist/chessops/debug.js"
+      "import": {
+        "node": "./dist/node/chessops/debug.js",
+        "default": "./dist/chessops/debug.js"
+      }
     },
     "./chessops/fen": {
       "types": "./dist/chessops/fen.d.ts",
-      "import": "./dist/chessops/fen.js"
+      "import": {
+        "node": "./dist/node/chessops/fen.js",
+        "default": "./dist/chessops/fen.js"
+      }
     },
     "./chessops/san": {
       "types": "./dist/chessops/san.d.ts",
-      "import": "./dist/chessops/san.js"
+      "import": {
+        "node": "./dist/node/chessops/san.js",
+        "default": "./dist/chessops/san.js"
+      }
     },
     "./chessops/setup": {
       "types": "./dist/chessops/setup.d.ts",
-      "import": "./dist/chessops/setup.js"
+      "import": {
+        "node": "./dist/node/chessops/setup.js",
+        "default": "./dist/chessops/setup.js"
+      }
     },
     "./chessops/squareSet": {
       "types": "./dist/chessops/squareSet.d.ts",
-      "import": "./dist/chessops/squareSet.js"
+      "import": {
+        "node": "./dist/node/chessops/squareSet.js",
+        "default": "./dist/chessops/squareSet.js"
+      }
     },
     "./chessops/types": {
       "types": "./dist/chessops/types.d.ts",
-      "import": "./dist/chessops/types.js"
+      "import": {
+        "node": "./dist/node/chessops/types.js",
+        "default": "./dist/chessops/types.js"
+      }
     },
     "./chessops/util": {
       "types": "./dist/chessops/util.d.ts",
-      "import": "./dist/chessops/util.js"
+      "import": {
+        "node": "./dist/node/chessops/util.js",
+        "default": "./dist/chessops/util.js"
+      }
     },
     "./chesstree": {
       "types": "./dist/chesstree.d.ts",
-      "import": "./dist/chesstree.js"
+      "import": {
+        "node": "./dist/node/chesstree.js",
+        "default": "./dist/chesstree.js"
+      }
     }
   },
   "engines": {
@@ -132,13 +180,14 @@
     "bench:ci": "node bench/bench-ci.mjs",
     "bench:real": "node --expose-gc bench/bench-real.mjs",
     "bench:real:ci": "node --expose-gc bench/bench-real.mjs --ci",
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && npm run bundle:fast",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && npm run bundle:fast && npm run bundle:node",
     "test:parity": "npm run build && node tests/parity.mjs",
     "test:perft": "npm run build && node tests/perft.mjs",
     "bundle:fast": "node -e \"require('fs').rmSync('dist/fast', { recursive: true, force: true })\" && esbuild dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=dist/fast --entry-names=index --chunk-names=[name]-[hash] && esbuild dist/reference/legacyFast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=dist/legacy-fast --entry-names=index --chunk-names=[name]-[hash]",
     "test:perft:extended": "npm run build && node tests/perft-leaf-random.mjs && node tests/perft-compact-differential.mjs",
     "test:movegen:extended": "npm run build && node tests/standard-movegen-differential.mjs",
-    "test:board96": "npm run build && node tests/board96-native.mjs && node tests/board96-960.mjs && node tests/chessops-board96.mjs && node tests/chessjs-board96.mjs && node tests/explicit-variant.mjs"
+    "test:board96": "npm run build && node tests/board96-native.mjs && node tests/board96-960.mjs && node tests/chessops-board96.mjs && node tests/chessjs-board96.mjs && node tests/explicit-variant.mjs",
+    "bundle:node": "node scripts/bundle-node-entries.mjs"
   },
   "devDependencies": {
     "@itshak/chesstree": "^2.0.0",
