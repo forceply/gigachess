@@ -1,31 +1,31 @@
-# Identical native / adapter / reference workflow comparison — INTERIM (5 hosted configurations)
+# Identical native / adapter / reference workflow comparison — FINAL (6 hosted configurations)
 
-[Run 52394402677](https://github.com/forceply/gigachess/actions/runs/52394402677). macOS has not completed; do not report 6 configurations.
+[Run 52394402677](https://github.com/forceply/gigachess/actions/runs/52394402677), all six passed including macOS. [Previous five-platform interim evidence](https://github.com/forceply/gigachess/tree/5d453df3aff2713463dd84abcf7fd3749ccad909/bench/results/f55-identical-workflows) remains immutable.
 
-Exact runtime source tree: `b7abe3e4b8d0c0b191d39d73a77170fdfd84d97e`. Configurations: ubuntu-24.04-arm-node-24, ubuntu-latest-node-22, ubuntu-latest-node-24, windows-11-arm-node-24, windows-latest-node-24.
+Exact runtime source tree: `b7abe3e4b8d0c0b191d39d73a77170fdfd84d97e`. Configurations: macos-15-node-24, ubuntu-24.04-arm-node-24, ubuntu-latest-node-22, ubuntu-latest-node-24, windows-11-arm-node-24, windows-latest-node-24.
 
 Times are medians per useful operation; speedups are paired geometric ratios with 95% intervals, not quotients of medians. Higher is faster. A confidence interval crossing 1 is inconclusive. All listed cells passed output parity. Unequal API feature guarantees are separately described.
 
 | Temperature | Peer | Comparison | Nominal wins | Conclusive wins | Conclusive losses | Inconclusive |
 |---|---|---|---:|---:|---:|---:|
-| warm | chess.js@1.4.0 | adapter_vs_reference | 50/50 | 50 | 0 | 0 |
-| warm | chess.js@1.4.0 | native_vs_reference | 45/45 | 45 | 0 | 0 |
-| warm | chess.js@1.4.0 | native_vs_adapter | 40/45 | 36 | 3 | 6 |
-| warm | chessops@0.15.1 | adapter_vs_reference | 109/120 | 102 | 10 | 8 |
-| warm | chessops@0.15.1 | native_vs_reference | 94/110 | 94 | 16 | 0 |
-| warm | chessops@0.15.1 | native_vs_adapter | 84/110 | 79 | 25 | 6 |
-| warm | chessops@0.15.2 | adapter_vs_reference | 107/120 | 99 | 12 | 9 |
-| warm | chessops@0.15.2 | native_vs_reference | 93/110 | 92 | 16 | 2 |
-| warm | chessops@0.15.2 | native_vs_adapter | 86/110 | 77 | 22 | 11 |
-| cold | chess.js@1.4.0 | adapter_vs_reference | 1/5 | 0 | 4 | 1 |
-| cold | chess.js@1.4.0 | native_vs_reference | 1/5 | 1 | 4 | 0 |
-| cold | chess.js@1.4.0 | native_vs_adapter | 4/5 | 4 | 0 | 1 |
-| cold | chessops@0.15.1 | adapter_vs_reference | 0/5 | 0 | 5 | 0 |
-| cold | chessops@0.15.1 | native_vs_reference | 0/5 | 0 | 5 | 0 |
-| cold | chessops@0.15.1 | native_vs_adapter | 5/5 | 5 | 0 | 0 |
-| cold | chessops@0.15.2 | adapter_vs_reference | 0/5 | 0 | 5 | 0 |
-| cold | chessops@0.15.2 | native_vs_reference | 0/5 | 0 | 5 | 0 |
-| cold | chessops@0.15.2 | native_vs_adapter | 5/5 | 5 | 0 | 0 |
+| warm | chess.js@1.4.0 | adapter_vs_reference | 60/60 | 60 | 0 | 0 |
+| warm | chess.js@1.4.0 | native_vs_reference | 54/54 | 54 | 0 | 0 |
+| warm | chess.js@1.4.0 | native_vs_adapter | 47/54 | 43 | 3 | 8 |
+| warm | chessops@0.15.1 | adapter_vs_reference | 131/144 | 121 | 10 | 13 |
+| warm | chessops@0.15.1 | native_vs_reference | 114/132 | 113 | 18 | 1 |
+| warm | chessops@0.15.1 | native_vs_adapter | 100/132 | 93 | 29 | 10 |
+| warm | chessops@0.15.2 | adapter_vs_reference | 128/144 | 119 | 12 | 13 |
+| warm | chessops@0.15.2 | native_vs_reference | 113/132 | 111 | 18 | 3 |
+| warm | chessops@0.15.2 | native_vs_adapter | 101/132 | 90 | 26 | 16 |
+| cold | chess.js@1.4.0 | adapter_vs_reference | 1/6 | 0 | 5 | 1 |
+| cold | chess.js@1.4.0 | native_vs_reference | 1/6 | 1 | 5 | 0 |
+| cold | chess.js@1.4.0 | native_vs_adapter | 4/6 | 4 | 0 | 2 |
+| cold | chessops@0.15.1 | adapter_vs_reference | 0/6 | 0 | 6 | 0 |
+| cold | chessops@0.15.1 | native_vs_reference | 0/6 | 0 | 6 | 0 |
+| cold | chessops@0.15.1 | native_vs_adapter | 6/6 | 6 | 0 | 0 |
+| cold | chessops@0.15.2 | adapter_vs_reference | 0/6 | 0 | 6 | 0 |
+| cold | chessops@0.15.2 | native_vs_reference | 0/6 | 0 | 6 | 0 |
+| cold | chessops@0.15.2 | native_vs_adapter | 6/6 | 5 | 0 | 1 |
 
 ## Representative platform: ubuntu-latest-node-24
 
@@ -119,6 +119,103 @@ Times are medians per useful operation; speedups are paired geometric ratios wit
 | Workload | Ref | Adapter | Native | Adapter/ref | Native/ref | Native/adapter | Parity |
 |---|---:|---:|---:|---|---|---|---|
 | chessops/cold-first-all-dests | 7.579 | 17.901 | 14.299 | 0.46× [0.43, 0.51] | 0.52× [0.48, 0.56] | 1.11× [1.03, 1.21] | PASS |
+
+<details>
+<summary>macos-15-node-24 per-platform rows</summary>
+
+
+### chess.js@1.4.0 — warm (µs/useful operation)
+
+| Workload | Ref | Adapter | Native | Adapter/ref | Native/ref | Native/adapter | Parity |
+|---|---:|---:|---:|---|---|---|---|
+| chessjs/fen-start | 18.566 | 2.941 | 0.783 | 6.77× [5.04, 9.10] | 19.08× [13.48, 27.01] | 2.82× [1.99, 3.99] | PASS |
+| chessjs/fen-mixed | 14.150 | 3.244 | 1.357 | 3.81× [2.81, 5.18] | 9.00× [6.19, 13.08] | 2.36× [1.66, 3.35] | PASS |
+| chessjs/moves-san | 117.852 | 4.906 | 5.596 | 23.80× [21.15, 26.78] | 18.48× [15.33, 22.29] | 0.78× [0.59, 1.02] | PASS |
+| chessjs/moves-verbose | 1652.980 | 61.439 | N/A | 24.66× [18.81, 32.33] | N/A | N/A | PASS |
+| chessjs/square-san | 5.269 | 0.845 | 0.295 | 6.55× [4.69, 9.16] | 17.10× [11.03, 26.52] | 2.61× [1.83, 3.72] | PASS |
+| chessjs/san-replay | 954.974 | 26.991 | 3.668 | 33.24× [23.25, 47.52] | 275.17× [241.48, 313.55] | 8.28× [6.08, 11.27] | PASS |
+| chessjs/history-undo | 1273.361 | 20.038 | 5.241 | 61.46× [54.68, 69.08] | 220.31× [165.67, 292.98] | 3.58× [2.72, 4.72] | PASS |
+| chessjs/default | 14.649 | 1.501 | 0.183 | 8.70× [6.42, 11.78] | 71.20× [50.47, 100.44] | 8.18× [6.56, 10.21] | PASS |
+| chessjs/status | 135.146 | 0.868 | 0.423 | 118.96× [96.66, 146.42] | 281.89× [232.19, 342.22] | 2.37× [1.87, 3.01] | PASS |
+| chessjs/perft-d2 | 1135.403 | 11.324 | 14.989 | 89.69× [67.49, 119.20] | 83.07× [60.85, 113.40] | 0.93× [0.66, 1.30] | PASS |
+
+### chessops@0.15.2 — warm (µs/useful operation)
+
+| Workload | Ref | Adapter | Native | Adapter/ref | Native/ref | Native/adapter | Parity |
+|---|---:|---:|---:|---|---|---|---|
+| chessops/fen-start | 12.120 | 5.605 | 0.955 | 2.22× [1.58, 3.12] | 12.35× [9.44, 16.16] | 5.56× [3.91, 7.90] | PASS |
+| chessops/fen-mixed | 6.070 | 2.954 | 1.001 | 2.04× [1.51, 2.77] | 6.06× [4.79, 7.66] | 2.96× [2.40, 3.66] | PASS |
+| chessops/default-dest-count | 0.530 | 0.088 | 0.259 | 5.85× [5.08, 6.74] | 2.01× [1.75, 2.31] | 0.34× [0.30, 0.40] | PASS |
+| chessops/default | 0.117 | 0.095 | 0.235 | 1.23× [1.07, 1.41] | 0.52× [0.47, 0.58] | 0.42× [0.35, 0.51] | PASS |
+| chessops/dests-hot-e2 | 0.623 | 0.181 | 0.098 | 3.80× [3.26, 4.44] | 7.05× [5.39, 9.24] | 1.85× [1.43, 2.41] | PASS |
+| chessops/dests-mixed | 0.585 | 0.124 | 0.066 | 4.28× [3.48, 5.26] | 8.89× [6.98, 11.33] | 2.08× [1.58, 2.74] | PASS |
+| chessops/context | 0.571 | 0.176 | 0.177 | 3.33× [2.86, 3.87] | 3.12× [2.72, 3.57] | 0.94× [0.80, 1.09] | PASS |
+| chessops/context-dests | 0.157 | 0.119 | 0.062 | 1.37× [1.17, 1.61] | 2.45× [2.02, 2.97] | 1.78× [1.56, 2.04] | PASS |
+| chessops/all-dests | 5.007 | 2.027 | 1.168 | 2.24× [1.62, 3.10] | 4.10× [3.07, 5.47] | 1.83× [1.40, 2.38] | PASS |
+| chessops/fresh-mixed-dests | 4.707 | 2.948 | 0.700 | 1.62× [1.37, 1.90] | 6.27× [5.00, 7.86] | 3.88× [2.92, 5.15] | PASS |
+| chessops/fresh-mixed-all-dests | 8.434 | 4.645 | 1.690 | 1.62× [1.25, 2.10] | 3.92× [2.78, 5.53] | 2.42× [1.90, 3.08] | PASS |
+| chessops/fresh-context | 5.032 | 2.649 | 0.797 | 1.72× [1.49, 1.98] | 4.94× [3.89, 6.27] | 2.88× [2.24, 3.70] | PASS |
+| chessops/dests-after-play | 1.328 | 0.880 | 0.647 | 1.49× [1.13, 1.97] | 2.23× [1.77, 2.81] | 1.50× [1.08, 2.08] | PASS |
+| chessops/perft-d2 | 95.974 | 16.865 | 15.539 | 6.40× [4.66, 8.79] | 7.08× [4.99, 10.04] | 1.11× [1.04, 1.18] | PASS |
+| chessops/has-dests | 1.526 | 0.301 | 0.271 | 4.68× [3.90, 5.62] | 4.70× [3.77, 5.86] | 1.00× [0.89, 1.14] | PASS |
+| chessops/is-legal | 0.483 | 0.056 | 0.048 | 8.90× [7.44, 10.65] | 7.78× [5.42, 11.14] | 0.87× [0.66, 1.16] | PASS |
+| chessops/clone | 0.278 | 0.117 | 0.249 | 2.13× [1.75, 2.58] | 1.04× [0.90, 1.19] | 0.49× [0.38, 0.62] | PASS |
+| chessops/san-render | 1.262 | 0.487 | 0.443 | 2.88× [2.21, 3.75] | 3.24× [2.37, 4.44] | 1.13× [0.81, 1.57] | PASS |
+| chessops/san-parse | 0.684 | 0.249 | 0.227 | 3.05× [2.50, 3.71] | 2.78× [1.93, 4.01] | 0.91× [0.71, 1.17] | PASS |
+| chessops/checked-replay | 9.367 | 4.385 | 2.012 | 1.95× [1.61, 2.36] | 4.47× [3.75, 5.31] | 2.29× [1.68, 3.12] | PASS |
+| chessops/set-size | 0.036 | 0.039 | 0.020 | 0.94× [0.71, 1.24] | 1.56× [1.12, 2.17] | 1.66× [1.08, 2.55] | PASS |
+| chessops/set-rbit | 0.050 | 0.046 | N/A | 1.14× [0.98, 1.32] | N/A | N/A | PASS |
+| chessops/set-minus | 0.051 | 0.058 | N/A | 0.88× [0.68, 1.13] | N/A | N/A | PASS |
+| chessops/set-reversed | 0.993 | 1.170 | 2.020 | 0.90× [0.78, 1.04] | 0.52× [0.42, 0.65] | 0.58× [0.46, 0.73] | PASS |
+
+### chessops@0.15.1 — warm (µs/useful operation)
+
+| Workload | Ref | Adapter | Native | Adapter/ref | Native/ref | Native/adapter | Parity |
+|---|---:|---:|---:|---|---|---|---|
+| chessops/fen-start | 8.206 | 3.073 | 0.643 | 2.59× [2.09, 3.21] | 12.64× [10.84, 14.73] | 4.88× [4.20, 5.66] | PASS |
+| chessops/fen-mixed | 4.989 | 2.642 | 1.029 | 1.90× [1.78, 2.02] | 5.01× [4.55, 5.51] | 2.64× [2.51, 2.77] | PASS |
+| chessops/default-dest-count | 0.536 | 0.087 | 0.315 | 5.79× [5.09, 6.59] | 1.74× [1.62, 1.88] | 0.30× [0.25, 0.36] | PASS |
+| chessops/default | 0.128 | 0.112 | 0.245 | 1.23× [0.72, 2.10] | 0.50× [0.37, 0.69] | 0.41× [0.23, 0.74] | PASS |
+| chessops/dests-hot-e2 | 0.540 | 0.166 | 0.116 | 3.09× [2.45, 3.90] | 4.46× [3.52, 5.65] | 1.44× [1.14, 1.83] | PASS |
+| chessops/dests-mixed | 0.475 | 0.113 | 0.054 | 4.09× [3.88, 4.32] | 8.39× [7.36, 9.55] | 2.05× [1.78, 2.36] | PASS |
+| chessops/context | 0.579 | 0.181 | 0.184 | 3.34× [3.02, 3.70] | 3.22× [2.91, 3.57] | 0.97× [0.89, 1.04] | PASS |
+| chessops/context-dests | 0.152 | 0.122 | 0.058 | 1.23× [1.14, 1.33] | 2.56× [2.37, 2.77] | 2.09× [1.93, 2.26] | PASS |
+| chessops/all-dests | 3.757 | 1.630 | 0.800 | 2.42× [2.14, 2.73] | 4.11× [3.47, 4.86] | 1.70× [1.29, 2.24] | PASS |
+| chessops/fresh-mixed-dests | 3.775 | 1.898 | 0.701 | 2.00× [1.59, 2.52] | 5.76× [4.57, 7.27] | 2.88× [2.43, 3.41] | PASS |
+| chessops/fresh-mixed-all-dests | 17.115 | 12.281 | 3.412 | 1.47× [1.01, 2.15] | 4.98× [3.66, 6.77] | 3.38× [2.65, 4.30] | PASS |
+| chessops/fresh-context | 4.970 | 2.592 | 0.768 | 1.66× [1.36, 2.04] | 5.89× [4.65, 7.46] | 3.54× [2.83, 4.42] | PASS |
+| chessops/dests-after-play | 1.532 | 0.927 | 0.514 | 1.48× [1.03, 2.12] | 2.68× [1.75, 4.12] | 1.81× [1.21, 2.70] | PASS |
+| chessops/perft-d2 | 96.602 | 15.111 | 10.502 | 6.42× [4.79, 8.61] | 8.40× [6.87, 10.27] | 1.31× [1.02, 1.67] | PASS |
+| chessops/has-dests | 1.315 | 0.292 | 0.278 | 3.26× [2.15, 4.93] | 4.03× [2.96, 5.48] | 1.24× [0.86, 1.78] | PASS |
+| chessops/is-legal | 0.458 | 0.049 | 0.077 | 8.48× [5.86, 12.27] | 6.78× [4.57, 10.05] | 0.80× [0.54, 1.18] | PASS |
+| chessops/clone | 0.284 | 0.103 | 0.224 | 2.54× [2.08, 3.10] | 1.15× [0.87, 1.53] | 0.45× [0.36, 0.57] | PASS |
+| chessops/san-render | 1.207 | 0.399 | 0.276 | 2.76× [2.28, 3.34] | 3.56× [2.92, 4.32] | 1.29× [0.99, 1.68] | PASS |
+| chessops/san-parse | 0.704 | 0.336 | 0.263 | 1.96× [1.57, 2.45] | 2.63× [2.33, 2.96] | 1.34× [1.16, 1.55] | PASS |
+| chessops/checked-replay | 9.416 | 4.254 | 1.713 | 2.05× [1.61, 2.62] | 5.40× [4.81, 6.05] | 2.63× [2.23, 3.10] | PASS |
+| chessops/set-size | 0.044 | 0.039 | 0.025 | 1.15× [0.83, 1.58] | 1.82× [1.36, 2.45] | 1.59× [1.37, 1.84] | PASS |
+| chessops/set-rbit | 0.050 | 0.042 | N/A | 1.23× [0.92, 1.65] | N/A | N/A | PASS |
+| chessops/set-minus | 0.052 | 0.051 | N/A | 0.98× [0.74, 1.29] | N/A | N/A | PASS |
+| chessops/set-reversed | 1.298 | 1.432 | 2.061 | 0.96× [0.78, 1.18] | 0.62× [0.47, 0.82] | 0.64× [0.47, 0.87] | PASS |
+
+### chess.js@1.4.0 — cold (ms/first use)
+
+| Workload | Ref | Adapter | Native | Adapter/ref | Native/ref | Native/adapter | Parity |
+|---|---:|---:|---:|---|---|---|---|
+| chessjs/cold-first-san-list | 8.071 | 16.752 | 16.230 | 0.49× [0.38, 0.65] | 0.47× [0.35, 0.63] | 0.95× [0.72, 1.24] | PASS |
+
+### chessops@0.15.2 — cold (ms/first use)
+
+| Workload | Ref | Adapter | Native | Adapter/ref | Native/ref | Native/adapter | Parity |
+|---|---:|---:|---:|---|---|---|---|
+| chessops/cold-first-all-dests | 5.938 | 15.146 | 12.873 | 0.45× [0.35, 0.59] | 0.49× [0.34, 0.69] | 1.08× [0.88, 1.32] | PASS |
+
+### chessops@0.15.1 — cold (ms/first use)
+
+| Workload | Ref | Adapter | Native | Adapter/ref | Native/ref | Native/adapter | Parity |
+|---|---:|---:|---:|---|---|---|---|
+| chessops/cold-first-all-dests | 7.505 | 20.785 | 16.079 | 0.41× [0.29, 0.58] | 0.52× [0.42, 0.65] | 1.27× [1.02, 1.59] | PASS |
+
+</details>
 
 <details>
 <summary>ubuntu-24.04-arm-node-24 per-platform rows</summary>
