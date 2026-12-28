@@ -1,0 +1,48 @@
+name: Native verbose residual calibration
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/calibrate-native-verbose-residuals]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact released package and consolidated parent
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/existence-evidence tmp/parent-src
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/existence-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          cp tmp/native-pack/package-lock.json tmp/existence-evidence/registry-lock.json
+          git archive fdcb461ec25208ba5b51588b334a9d2409442111 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          git rev-parse HEAD > tmp/existence-evidence/commit.txt
+      - run: npm run build
+      - name: Single-lane exact output / A/A and B/B controls
+        env:
+          RELEASE_DIST: tmp/native-pack/node_modules/gigachess/dist
+          PARENT_DIST: tmp/parent-src/dist
+          EXISTENCE_GUARD_REPORT: tmp/existence-evidence/residual.json
+        run: node bench/bench-native-verbose-residual.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verbose-residual-${{ matrix.os }}
+          path: tmp/existence-evidence
+          if-no-files-found: error
