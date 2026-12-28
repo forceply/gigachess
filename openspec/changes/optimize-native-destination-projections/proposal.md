@@ -25,5 +25,5 @@ the chessops compatibility adapter already projects destinations.
 None; existing public runtime and wire contracts remain binding.
 
 ## Impact
-Native Board96 additive methods, tests, qualification harness and documentation.
+Native Board96 additive native-core helpers, tests, qualification harness and documentation.
 One independently screened adapter-only SquareSet.size optimization; no native state representation change.

@@ -763,23 +763,6 @@ export class Board96 {
     if(!Number.isInteger(from)||from<0||from>=64)return 0;
     return nativeMovesInto(this.words,out,from);
   }
-  /** Unique legal encoded destination squares for one origin. Castling uses
-   * the original rook square (moves2 convention); promotions collapse to
-   * one square. Returns an independent split32 value, never a live view. */
-  legalDestinations(from:number):SquareSet{
-    if(!Number.isInteger(from)||from<0||from>=64)return {lo:0,hi:0};
-    const n=nativeMovesInto(this.words,ownedMoveScratch96,from);let l=0,h=0;
-    for(let i=0;i<n;i++){const to=(ownedMoveScratch96[i]>>>6)&63;l|=lo[to];h|=hi[to];}
-    return {lo:l>>>0,hi:h>>>0};
-  }
-  /** Writes all origin-indexed unique legal destinations as 64 split32
-   * pairs (128 Uint32 words). Empty/enemy origins are zero. Own piece
-   * membership is available from colorMask(turn). No cache or alias. */
-  legalDestinationsInto(out:Uint32Array):void{
-    if(out.length!==128)throw Error("Board96 destination buffer length");
-    out.fill(0);const n=nativeMovesInto(this.words,ownedMoveScratch96);
-    for(let i=0;i<n;i++){const w=ownedMoveScratch96[i],from=w&63,to=(w>>>6)&63;out[(from<<1)+(to>>>5)]|=1<<(to&31);}
-  }
   countLegalMoves():number{return nativeMovesInto(this.words,null);}
   /** Caller owns a reusable prior state; no Undo allocation. */
   makeMove(word:number,prior:Board96):void{

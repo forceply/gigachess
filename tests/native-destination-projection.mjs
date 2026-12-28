@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {Board,ensureZobristLoaded} from "../dist/index.js";
+import {Board,ensureZobristLoaded,legalDestinations,legalDestinationsInto} from "../dist/index.js";
 await ensureZobristLoaded();
 const fens=[
  "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -16,10 +16,10 @@ const out=new Uint32Array(128);
 function check(b){
  const before=b.toBinary(),w=b.legalMoves(),expected=new Uint32Array(128);
  for(const m of w){const f=m&63,t=(m>>>6)&63;expected[f*2+(t>>>5)]|=1<<(t&31);}
- out.fill(0xffffffff);b.legalDestinationsInto(out);assert.deepEqual(out,expected);
- for(let i=0;i<64;i++){const v=b.legalDestinations(i);assert.deepEqual(v,{lo:expected[2*i],hi:expected[2*i+1]});v.lo=123;assert.deepEqual(b.legalDestinations(i),{lo:expected[2*i],hi:expected[2*i+1]});}
- for(const i of [-1,64,NaN,1.5,Infinity])assert.deepEqual(b.legalDestinations(i),{lo:0,hi:0});
- assert.throws(()=>b.legalDestinationsInto(new Uint32Array(127)));assert.throws(()=>b.legalDestinationsInto(new Uint32Array(129)));
+ out.fill(0xffffffff);legalDestinationsInto(b,out);assert.deepEqual(out,expected);
+ for(let i=0;i<64;i++){const v=legalDestinations(b,i);assert.deepEqual(v,{lo:expected[2*i],hi:expected[2*i+1]});v.lo=123;assert.deepEqual(legalDestinations(b,i),{lo:expected[2*i],hi:expected[2*i+1]});}
+ for(const i of [-1,64,NaN,1.5,Infinity])assert.deepEqual(legalDestinations(b,i),{lo:0,hi:0});
+ assert.throws(()=>legalDestinationsInto(b,new Uint32Array(127)));assert.throws(()=>legalDestinationsInto(b,new Uint32Array(129)));
  assert.deepEqual(b.toBinary(),before);checks++;
 }
 let seed=0x982abc12;function rand(n){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)%n}

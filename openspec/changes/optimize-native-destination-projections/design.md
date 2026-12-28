@@ -17,16 +17,16 @@ preserve original lane and optimized published scratch control to identify
 whether improvements come from output conversion or engine itself.
 
 ## Interface
-- legalDestinations(from) returns an independent unsigned split32 pair.
+- legalDestinations(board, from) returns an independent unsigned split32 pair.
   Invalid/empty/enemy origin -> empty. Duplicate promotions collapse.
   Castling uses native king-source -> original rook-square convention;
   callers needing standard UCI king-target convert explicitly. No null move
   included, same semantics as legalMovesFromInto.
-- legalDestinationsInto(out) overwrites exactly 128 Uint32 words:
+- legalDestinationsInto(board, out) overwrites exactly 128 Uint32 words:
   two words per origin; all absent/illegal origins zeroed. Caller owns
   buffer. Own origins including empty destinations are identified using
   colorMask(turn). No persistent per-position cache, no external alias.
-- Reuse internal synchronous packed scratch already used by legalMoves;
+- Use helper-private synchronous packed scratch with existing public packed generators;
   no callbacks, no new rule implementation and no changes to existing
   generator, binary payload or validation. The candidate and optimized
   published scratch control are expected to have comparable performance
@@ -99,3 +99,30 @@ opt-in reduces full cold time despite slightly higher first-use time.
 Root exports additional PGN/tree features and shares native module
 identity with /core; rebundling or lazily removing synchronous exports
 would alter existing API/identity. No speculative startup change.
+
+
+## Shape calibration and selected API
+The original 384cdfa method-placement candidate recorded green correctness
+but original-API benchmark regressions; calibration run 52376488132
+(three Linux runtime configurations, 14 lanes, 12 isolated process blocks)
+uses A/A distinct identical published modules, B exact candidate, C candidate
+with only nativeBoard96.js replaced by published. Severe fresh-dests
+regression did not reproduce: ARM B/A .986 and B/A2 1.002, x64 Node24 B/A
+.988 while A2/A .878, Node22 B/A .976. The old benchmark's deficits move
+between lanes, and identical code A/A controls sometimes differ substantially
+(e.g. x64 adapter rbit .710, local adapter default .777).
+
+However ARM adapter rbit B/A .763 [.757,.769] with stable A/A .995 and
+C/B .933 [.791,1.101] is a real signal requiring remedy; x64 mixed-origin
+B/A .907 [.829,.992], C/B1.086 [1.015,1.162] also motivates avoiding class
+layout edits. The selected follow-up uses standalone native-core helpers
+`legalDestinations(board, from)` and `legalDestinationsInto(board, out)`
+over existing packed APIs. Board96's generated JavaScript is byte-exact
+published in this isolated candidate. The adapter combined popcount moves
+to a separate helper module, keeping the generated SquareSet class body
+byte-exact except imported helper path. Do not claim that merged future
+SAN/FEN edits retain exact published Board96 bytes: requalify the final
+combined implementation. The API is unreleased, no migration requirement.
+All previous method candidate observations are retained as historical
+experiments rather than claims for the standalone selection. No persistent
+cache, no duplicate rules, no class prototype modification.
