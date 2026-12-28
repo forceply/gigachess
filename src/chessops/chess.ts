@@ -5,6 +5,7 @@
 import { Result } from "./result.js";
 import * as engineAttacks from "../attacks.js";
 import { Board, boardEquals } from "./board.js";
+import { canonicalStartDestinations } from "./canonicalStart.js";
 import { SquareSet } from "./squareSet.js";
 import type { Setup } from "./setup.js";
 import { boardToEngine } from "./convert.js";
@@ -48,7 +49,7 @@ function projectDestinations(native:Board96):Int32Array{
 }
 function canonicalStartLegal(word:number):boolean {
   if(word<0||(word>>>12)!==0)return false;
-  const from=word&63,to=(word>>>6)&63,d=initialDestinations??=projectDestinations(Board96.fromFen());
+  const from=word&63,to=(word>>>6)&63,d=initialDestinations??=canonicalStartDestinations();
   return !!(d[(from<<1)+(to>>>5)]&(1<<(to&31)));
 }
 type NativeSnapshot = { board: Board["_b"]; rights: SquareSet; turn: Color; ep: Square|undefined; half: number; full: number; position: Board96|null; destinations?:Int32Array;firstFrom?:number;firstLo?:number;firstHi?:number };
@@ -215,7 +216,7 @@ export abstract class Position {
   private destinationProjection():Int32Array|undefined {
     // Canonical start is the only shared immutable position projection.
     // Any board/rights/clock/turn edit uses normal generation ownership.
-    if(this.isCanonicalStart())return initialDestinations??=projectDestinations(Board96.fromFen());
+    if(this.isCanonicalStart())return initialDestinations??=canonicalStartDestinations();
     const native=this[nativePosition]();if(!native)return undefined;
     const generation=this._native!;
     return generation.destinations??=projectDestinations(native);
@@ -324,7 +325,7 @@ export abstract class Position {
     const own=this.board._b[this.turn],bit=1<<(square&31);
     if(!((square<32?own.lo:own.hi)&bit))return SquareSet.empty();
     if(this.isCanonicalStart()){
-      const dest=initialDestinations??=projectDestinations(Board96.fromFen());
+      const dest=initialDestinations??=canonicalStartDestinations();
       return new SquareSet(dest[square<<1],dest[(square<<1)+1]);
     }
     const native=this[nativePosition]();if(!native)return SquareSet.empty();

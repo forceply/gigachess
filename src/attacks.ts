@@ -121,23 +121,40 @@ function lookupHalf(v:MagicViews,s:number,occ:SquareSet):SquareSet {
   const h=(m[b+6]+(Math.imul(occ.hi&m[b+1],m[b+3])>>>m[b+5]))*2;
   return {lo:(t[l]&t[h])>>>0,hi:(t[l+1]&t[h+1])>>>0};
 }
-function decodeMagicViews(b64: string): Promise<MagicViews> {
+async function decodeMagicViews(b64: string): Promise<MagicViews> {
   const bin = atob(b64);
   const gzBytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) gzBytes[i] = bin.charCodeAt(i);
-  // gzip-decompress via DecompressionStream (Node 18+/all modern browsers —
-  // the package requires Node ≥22.5). On the rare platform without it, the
-  // load fails and the synchronous ray fallback keeps serving, so no hard dependency is introduced.
+  // Read DecompressionStream directly. Response.arrayBuffer() loads an
+  // unrelated HTTP/fetch stack in Node on first use, as well as making a
+  // Response wrapper; no network or HTTP semantics are required here.
   const DS = (globalThis as { DecompressionStream?: typeof DecompressionStream }).DecompressionStream;
-  if (!DS) return Promise.reject(new Error("DecompressionStream unavailable"));
-  const stream = new Blob([gzBytes]).stream().pipeThrough(new DS("gzip"));
-  return new Response(stream).arrayBuffer().then((buf) => {
-    const words = new Uint32Array(buf);
-    return {
-      meta: new Int32Array(buf,0,MAGIC_META_WORDS),
-      attacks: words.subarray(MAGIC_META_WORDS),
-    };
+  if (!DS) throw new Error("DecompressionStream unavailable");
+  const source = new ReadableStream<BufferSource>({
+    start(controller) { controller.enqueue(gzBytes); controller.close(); },
   });
+  const reader = source.pipeThrough(new DS("gzip")).getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const next = await reader.read();
+      if (next.done) break;
+      chunks.push(next.value);
+      size += next.value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  const buf = bytes.buffer;
+  const words = new Uint32Array(buf);
+  return {
+    meta: new Int32Array(buf, 0, MAGIC_META_WORDS),
+    attacks: words.subarray(MAGIC_META_WORDS),
+  };
 }
 
 /**

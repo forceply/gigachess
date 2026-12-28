@@ -205,8 +205,8 @@ export class Board96 {
     this.words=source?new Uint32Array(source):new Uint32Array(24);
   }
   static fromFen(fen=INITIAL_FEN,chess960=false):Board96{
+    if(fen===INITIAL_FEN){const b=new Board96(startWords);if(chess960)b.words[19]|=0x10000;b.hashReady=true;return b;}
     const b=new Board96(),w=b.words;
-    if(fen===INITIAL_FEN){w.set(startWords);if(chess960)w[19]|=0x10000;b.hashReady=true;return b;}
     // Avoid allocating a split array on ordinary ASCII six-field FENs.
     // Other whitespace and four/five-field EPD use the exact generic grammar.
     let placement:string,turn:string,castling:string,ep:string,half:string,full:string;
