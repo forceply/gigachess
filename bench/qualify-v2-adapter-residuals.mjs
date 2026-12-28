@@ -22,17 +22,24 @@ class DescendingIterator implements IterableIterator<Square> {
   private hi=0;
   private lo=0;
   private closed=false;
+  private running=false;
   constructor(source:SquareSet){this.source=source;}
   [Symbol.iterator]():IterableIterator<Square>{return this;}
   next():IteratorResult<Square>{
+    if(this.running)throw new TypeError("Generator is already running");
     if(this.closed)return {value:undefined,done:true};
-    if(this.source){this.hi=this.source.hi;this.lo=this.source.lo;this.source=undefined;}
+    if(this.source){
+      this.running=true;
+      try{this.hi=this.source.hi;this.lo=this.source.lo;}
+      catch(error){this.closed=true;throw error;}
+      finally{this.source=undefined;this.running=false;}
+    }
     if(this.hi){const c=Math.clz32(this.hi);this.hi^=0x80000000>>>c;return {value:63-c,done:false};}
     if(this.lo){const c=Math.clz32(this.lo);this.lo^=0x80000000>>>c;return {value:31-c,done:false};}
     this.closed=true;return {value:undefined,done:true};
   }
-  return(value?:unknown):IteratorResult<Square>{this.source=undefined;this.hi=this.lo=0;this.closed=true;return {value,done:true};}
-  throw(error?:unknown):IteratorResult<Square>{this.source=undefined;this.hi=this.lo=0;this.closed=true;throw error;}
+  return(value?:unknown):IteratorResult<Square>{if(this.running)throw new TypeError("Generator is already running");this.source=undefined;this.hi=this.lo=0;this.closed=true;return {value,done:true};}
+  throw(error?:unknown):IteratorResult<Square>{if(this.running)throw new TypeError("Generator is already running");this.source=undefined;this.hi=this.lo=0;this.closed=true;throw error;}
 }
 `;
 const ownedBoard=replace(replace(base[board],"export class Board implements", "// Internal projection-only constructor; the facade still owns its wrapper.\nexport const ownedBoardSnapshot=Symbol(\"gigachess.chessops.ownedBoardSnapshot\");\nexport class Board implements"),"  static empty(): Board {","  static [ownedBoardSnapshot](b:engine.BoardLike):Board { return new Board(b); }\n  static empty(): Board {");
@@ -117,7 +124,7 @@ try{
     assert(variants[name]);
     for(const p of paths)writeFileSync(p,variants[name][p]??base[p]);
     run("node_modules/typescript/bin/tsc",["-p","tsconfig.build.json"]);
-    run("tests/adapter-square-set-low-level.mjs");run("tests/compat-adapter-mutation.mjs");run("tests/chessops-board96.mjs");
+    run("tests/adapter-square-set-low-level.mjs");run("tests/adapter-reversed-streaming.mjs");run("tests/compat-adapter-mutation.mjs");run("tests/chessops-board96.mjs");
     const target=resolve(out,name);rmSync(target,{recursive:true,force:true});cpSync("dist",target,{recursive:true});
     writeFileSync(resolve(out,name+".patch"),git("diff","--",...paths));
   }
@@ -133,9 +140,14 @@ for(const name of selected){
   if(name==="original"||name.startsWith("reverse")){
     run("bench/bench-compat-adapters-duplicate-controls.mjs",[],{...common,CHESSOPS_REFERENCE_DIST:ref,COMPAT_LANES:lowLanes,COMPAT_REPORT:resolve(out,name+"-low.json")});
   }
-  if(!name.startsWith("reverse")){
+  if(process.env.REVERSE_ONLY!=="1"&&!name.startsWith("reverse")){
     run("bench/bench-compat-adapters-duplicate-controls.mjs",[],{...common,COMPAT_LANES:appLanes,COMPAT_REPORT:resolve(out,name+"-locked.json")});
     run("bench/bench-compat-adapters-duplicate-controls.mjs",[],{...common,CHESSOPS_REFERENCE_DIST:ref,COMPAT_LANES:appLanes,COMPAT_REPORT:resolve(out,name+"-latest.json")});
   }
 }
 
+
+if(process.env.REVERSE_ONLY==="1"){
+  const arms={baseline,...Object.fromEntries(selected.filter(n=>n!=="original").map(n=>[n,resolve(out,n)]))};
+  run("bench/bench-cold-startup-review.mjs",[],{COLD_ARMS:JSON.stringify(arms),COLD_CASES:"chessops/squareSet.js",COLD_CHESSOPS152:resolve(ref,".."),COLD_BLOCKS:"12",COLD_REPORT:resolve(out,"reverse-cold.json")});
+}
