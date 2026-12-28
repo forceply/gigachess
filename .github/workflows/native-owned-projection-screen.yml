@@ -43,7 +43,9 @@ jobs:
         shell: bash
         run: |
           cp -a tmp/candidate-src/dist ./dist
+          npm run bundle:fast
           node tests/native-square-iteration.mjs
+          node tests/native-owned-state.mjs
           node tests/native-board.mjs
           node tests/board96-native.mjs
           node tests/board96-960.mjs
