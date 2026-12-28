@@ -31,8 +31,38 @@ const helper=replaceOnce(base[chess].replaceAll('initialDestinations??=canonical
 const own="    const own=this.board._b[this.turn],bit=1<<(square&31);\n    if(!((square<32?own.lo:own.hi)&bit))return SquareSet.empty();\n";
 const nativeLine="    const native=this[nativePosition]();if(!native)return SquareSet.empty();\n";
 const first=s=>replaceOnce(replaceOnce(s,own,""),nativeLine,own+nativeLine);
+// Keep canonical exact path masks but share the generic allocation site.
+const betweenBody=base[chess].slice(base[chess].indexOf("const between ="),base[chess].indexOf("// Standard initial position only."));
+const maskFactory=betweenBody.replace("const between =","const pathSet = (lo:number, hi:number):SquareSet=>new SquareSet(lo,hi);\nconst between =").replace("return new SquareSet(r.lo, r.hi);","return pathSet(r.lo,r.hi);");
+const sharedSite=replaceOnce(base[chess],betweenBody,maskFactory)
+ .replaceAll("new SquareSet(START_CASTLE_","pathSet(START_CASTLE_")
+ .replaceAll("new SquareSet(0,START_CASTLE_","pathSet(0,START_CASTLE_");
+// The original default constructor call sites, but avoid creating native
+// temporary masks for the four standard paths. All paths share one allocation site.
+const unifiedBetween=replaceOnce(castle,betweenBody,`const between = (a:number,b:number):SquareSet=>{
+  let lo=0,hi=0;
+  if(a===4&&(b===0||b===7))lo=b===0?START_CASTLE_A_PATH:START_CASTLE_H_PATH;
+  else if(a===60&&(b===56||b===63))hi=(b===56?START_CASTLE_A_PATH:START_CASTLE_H_PATH)<<24;
+  else {const r=engineAttacks.between(a,b);lo=r.lo;hi=r.hi;}
+  return new SquareSet(lo,hi);
+};
+
+`);
+const unifiedSwitch=replaceOnce(castle,betweenBody,`const between = (a:number,b:number):SquareSet=>{
+  let lo=0,hi=0;
+  switch((a<<6)|b){
+    case (4<<6)|0: lo=START_CASTLE_A_PATH;break;
+    case (4<<6)|7: lo=START_CASTLE_H_PATH;break;
+    case (60<<6)|56: hi=START_CASTLE_A_PATH<<24;break;
+    case (60<<6)|63: hi=START_CASTLE_H_PATH<<24;break;
+    default: {const r=engineAttacks.between(a,b);lo=r.lo;hi=r.hi;}
+  }
+  return new SquareSet(lo,hi);
+};
+
+`);
 const variants={
- combined:{},'board-revert':{[board]:old(board)},'board-order':{[start]:ordered},
+ combined:{},'castle-shared-site':{[chess]:sharedSite},'castle-unified-between':{[chess]:unifiedBetween},'castle-unified-switch':{[chess]:unifiedSwitch},'board-revert':{[board]:old(board)},'board-order':{[start]:ordered},
  'dest-revert':{[chess]:dest},'castle-revert':{[chess]:castle},'size-revert':{[size]:ss},
  'board-dest':{[board]:old(board),[chess]:dest},
  'dest-helper':{[chess]:helper},'canonical-first':{[chess]:first(base[chess])},
