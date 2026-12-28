@@ -55,3 +55,71 @@ Hosted cross-platform qualification, browser/isolated cold measurement,
 full native and package tests, and independent evidence review. No tag,
 merge, publication or public website performance update in this development
 change.
+
+## Completed qualification — December 28, 2026
+
+Runtime candidate `5982162d0b967b1c583183534cbfe6bf0987d739`; workflow-only
+`6fd10591bd8a604e3943092e6e2edace4975996f` passed
+[8/8 hosted jobs](https://github.com/forceply/gigachess/actions/runs/52336820416).
+Focused isolated-calibration workflow-only revision
+`f65d496583ff7ae0a128dccc617de59df20938c0` passed
+[2/2 jobs](https://github.com/forceply/gigachess/actions/runs/52339270141).
+Runtime source, package manifests, correctness tests and matched harness are
+identical between these two qualification revisions. The initial run
+52336494526's browser install failure was an unsupported runner OS;
+pinning Ubuntu 24.04 resolved it, without runtime changes.
+
+All six Node configurations passed all exact matched output checks, native
+A/A2/B digests, full tests and 24/24 official quick gates:
+
+| Platform | 0.15.1/chess.js nominal wins / 34 | Conclusive / 34 | chessops 0.15.2 nominal / 24 | Conclusive / 24 |
+|---|---:|---:|---:|---:|
+| Linux x64 Node 22 | 29 | 29 | 19 | 19 |
+| Linux x64 Node 24 | 31 | 30 | 21 | 21 |
+| Linux ARM64 Node 24 | 31 | 30 | 21 | 21 |
+| macOS ARM64 Node 24 | 32 | 30 | 22 | 20 |
+| Windows x64 Node 24 | 31 | 31 | 21 | 21 |
+| Windows ARM64 Node 24 | 31 | 31 | 21 | 21 |
+| **Total** | **185/204** | **181/204** | **125/144** | **123/144** |
+
+Conclusive means geometric speed ratio >=1.05 with paired 95% CI lower
+bound >1. Browser Chromium and WebKit: all **12/12** measured adapter cells
+nominally faster than corresponding reference, exact outputs. Chromium
+local 6/6. Browser timings are medians, not statistical proof on
+unmeasured websites. Cold import, first-use and memory are separate:
+local JS candidate import/first legal list 24.27/2.79 ms vs published
+24.59/2.76 ms, RSS 53.7 vs 53.5 MiB; chessops candidate 25.30/3.07 ms vs
+published 29.49/4.19 ms, RSS 53.5 vs 53.8 MiB. Reference direct chessops
+cold import remains faster (13.61/1.78 ms local); warmed performance is
+not a cold-start claim.
+
+Residual nonwins include tiny SquareSet arithmetic/iterator cells
+(size/subtract/reverse; Node 22 rbit and clean initial construction), some
+borderline fresh-context/after-play estimates, and cold import.
+The original release's blocker/rank/unsigned subtraction correctness bugs
+are fixed, including exact behavior on real corpus and randomized tests.
+Do not imply all APIs, all variants, or all platforms are universally faster.
+No major native regression was identified; focused separate-process
+calibration on Linux ARM64 perft reported B/A 0.9825 (CI 0.9740–0.9860),
+B/A2 0.9783 and B/F 0.9717 (F is byte-identical candidate), so a small
+adverse signal exists alongside larger identical-candidate noise and all
+official gates passed. Windows x64 FEN write B/A 1.0080 (CI
+0.9971–1.0136) recovered against isolated controls. Disclose the ARM64
+signal; do not assert strict zero numerical regression. Owner may choose
+a further narrowly scoped native optimization before a release.
+
+Local final full tests, Board96 (16,113 plies/1,833 chessops positions),
+shared boundaries, extended perft and movegen (10,178 positions),
+24/24 quick gates, typecheck/build, browser and isolated cold measurements
+all passed. Actual local package archive SHA-256
+`b3c3a01091b30adb4138af94e3b5c66d33aa3c8075fd44ff7d03b5772c874968`
+(unpublished 0.8.0 development package); zero runtime dependencies.
+Installed-package consumer independently imports both adapters and native
+/fast, tests first-move, upper-rank and board output. Published GigaBoard
+1.10.1 deduped candidate and rendered 32 static pieces, native 20 legal
+moves. Private applications were not repinned to the unpublished candidate.
+
+All raw hosted artifacts retained (deterministic gzip, original byte
+SHA-256 in `bench/results/compat-adapters-20261228/hosted-manifest.json`).
+Full evidence includes slower cells and the same-binary timing controls.
+No release, merge, tag, publication or website claim was made.
