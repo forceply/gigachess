@@ -1,0 +1,65 @@
+name: Compatibility adapter qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/optimize-compatibility-adapter-performance]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "bench/bench-compat-adapters.mjs"
+      - "package*.json"
+      - ".github/workflows/adapter-performance.yml"
+permissions:
+  contents: read
+jobs:
+  matched-adapters:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: macos-15, node: '24'}
+          - {os: windows-latest, node: '24'}
+          - {os: windows-11-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Pin published baseline and verify integrity
+        shell: bash
+        run: |
+          mkdir -p tmp/adapter-baseline tmp/adapter-evidence
+          npm pack gigachess@0.8.0 --pack-destination tmp/adapter-baseline --json > tmp/adapter-evidence/npm-pack.json
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const expected="sha512-vAWDcWZZJUU+EN9yDQ/+kv/Xg+LNOQ6qqG9JMe3FJuAHfJwnHQJrLX5ABdmq2FbK5DSm1owBN9jNqwTjk2yYEw==";const actual="sha512-"+crypto.createHash("sha512").update(fs.readFileSync("tmp/adapter-baseline/gigachess-0.8.0.tgz")).digest("base64");if(actual!==expected)throw Error(actual)'
+          tar -xzf tmp/adapter-baseline/gigachess-0.8.0.tgz -C tmp/adapter-baseline
+          git rev-parse HEAD > tmp/adapter-evidence/commit.txt
+          node -p 'JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpus:require("os").cpus().map(x=>x.model)},null,2)' > tmp/adapter-evidence/environment.json
+      - name: Equivalent public-API benchmark matrix
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/adapter-baseline/package/dist
+          COMPAT_REPORT: tmp/adapter-evidence/matched.json
+        run: |
+          node --expose-gc bench/bench-compat-adapters.mjs
+          node -e 'const r=require("./tmp/adapter-evidence/matched.json");const bad=r.result.filter(x=>x.status!=="matched");if(bad.length){console.error(bad);process.exit(1)}'
+      - name: Compatibility and native qualification
+        shell: bash
+        env:
+          BENCH_ALLOW_NODE: '1'
+        run: |
+          npm test
+          npm run test:board96
+          node tests/final-shared-boundaries.mjs
+          node --expose-gc bench/bench-real.mjs --quick | tee tmp/adapter-evidence/native-quick.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adapter-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/adapter-evidence/
+          if-no-files-found: warn

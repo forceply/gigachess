@@ -199,7 +199,7 @@ export abstract class Position {
   }
 
   private rememberNative(position: Board96):void {
-    this._native={board:this.board._b,rights:this.castles.castlingRights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position};
+    this._native={board:this.board._b,rights:this.castles.castlingRights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position,destinations:undefined,validatedWord:undefined};
   }
 
   private isCanonicalStart():boolean {
@@ -223,7 +223,7 @@ export abstract class Position {
     if(prev&&prev.board===board&&prev.rights===rights&&prev.turn===this.turn&&prev.ep===this.epSquare&&prev.half===this.halfmoves&&prev.full===this.fullmoves)return prev.position;
     const position=this.isCanonicalStart()?Board96.fromFen():nativeFromSetup(this.toSetupRaw());
     if(position?.isChess960)this.variantIdentity="chess960";
-    this._native={board,rights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position};
+    this._native={board,rights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position,destinations:undefined,validatedWord:undefined};
     return position;
   }
 

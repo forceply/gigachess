@@ -10,11 +10,12 @@ import {Chess as RefJs} from "chess.js";
 import {Chess as RefOps} from "chessops/chess";
 import * as RefFen from "chessops/fen";
 import * as RefSan from "chessops/san";
+import * as RefDebug from "chessops/debug";
 
 const base=process.env.BASELINE_DIST;
 if(!base) throw new Error("BASELINE_DIST must be the dist directory of the installed published 0.8.0 package");
-const load=async d=>({js:(await import(pathToFileURL(resolve(d,"chessjs.js")))).Chess,ops:(await import(pathToFileURL(resolve(d,"chessops/chess.js")))).Chess,fen:await import(pathToFileURL(resolve(d,"chessops/fen.js"))),san:await import(pathToFileURL(resolve(d,"chessops/san.js")))});
-const ref={js:RefJs,ops:RefOps,fen:RefFen,san:RefSan},old=await load(base),candidate=await load("./dist");
+const load=async d=>({js:(await import(pathToFileURL(resolve(d,"chessjs.js")))).Chess,ops:(await import(pathToFileURL(resolve(d,"chessops/chess.js")))).Chess,fen:await import(pathToFileURL(resolve(d,"chessops/fen.js"))),san:await import(pathToFileURL(resolve(d,"chessops/san.js"))),debug:await import(pathToFileURL(resolve(d,"chessops/debug.js")))});
+const ref={js:RefJs,ops:RefOps,fen:RefFen,san:RefSan,debug:RefDebug},old=await load(base),candidate=await load("./dist");
 const variants=[ref,old,candidate], labels=["reference","published080","candidate"];
 const start="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const fens=[start,"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1","8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1","4k3/P7/8/8/8/8/7p/4K3 w - - 0 1","4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1","4k3/8/8/8/4r3/8/4R3/4K3 w - - 0 1"];
@@ -35,6 +36,9 @@ lane("chessjs/moves-verbose","moves({verbose:true})",jq,(_v,s,i)=>s[i%s.length].
 lane("chessjs/square-san","moves({square})",v=>new v.js(),(_v,s,i)=>s.moves({square:["e2","g1","d4","e7"][i%4]}),sortedMoves);
 lane("chessjs/san-replay","constructor + move + fen",retain,v=>{const p=new v.js();for(const m of sanMoves)p.move(m);return p.fen()});
 lane("chessjs/history-undo","move + undo + history",retain,v=>{const p=new v.js();for(const m of sanMoves)p.move(m);p.undo();return p.history()});
+lane("chessjs/default","constructor",retain,v=>new v.js(),p=>p.turn());
+lane("chessjs/status","isCheck/isCheckmate/isStalemate/isDraw",jq,(_v,s,i)=>{const p=s[i%s.length];return [p.isCheck(),p.isCheckmate(),p.isStalemate(),p.isDraw()]});
+lane("chessjs/perft-d2","perft(2)",jq,(_v,s,i)=>s[i%s.length].perft(2));
 lane("chessops/fen-start","parseFen + fromSetup + toSetup + makeFen",retain,v=>v.fen.makeFen(opsPos(v,start).toSetup()));
 lane("chessops/fen-mixed","parseFen + fromSetup + toSetup + makeFen",retain,(v,_s,i)=>v.fen.makeFen(opsPos(v,fens[i%fens.length]).toSetup()));
 lane("chessops/default-dest-count","default + dests(e2) + size",retain,v=>v.ops.default().dests(12).size());
@@ -44,6 +48,11 @@ lane("chessops/dests-mixed","dests(square)",pq,(_v,s,i)=>s[(i>>>6)%s.length].des
 lane("chessops/context","ctx",pq,(_v,s,i)=>s[i%s.length].ctx(),ctxNorm);
 lane("chessops/context-dests","dests(square, ctx)",v=>pq(v).map(p=>[p,p.ctx()]),(_v,s,i)=>{const [p,c]=s[(i>>>6)%s.length];return p.dests(i&63,c)},s=>[...s]);
 lane("chessops/all-dests","allDests",pq,(_v,s,i)=>s[i%s.length].allDests(),mapNorm);
+lane("chessops/fresh-mixed-dests","parseFen/fromSetup/dests(origin)",retain,(v,_s,i)=>opsPos(v,fens[i%fens.length]).dests((i*13)&63),s=>[...s]);
+lane("chessops/fresh-mixed-all-dests","parseFen/fromSetup/allDests",retain,(v,_s,i)=>opsPos(v,fens[i%fens.length]).allDests(),mapNorm);
+lane("chessops/fresh-context","parseFen/fromSetup/ctx",retain,(v,_s,i)=>opsPos(v,fens[i%fens.length]).ctx(),ctxNorm);
+lane("chessops/dests-after-play","default/isLegal/play/dests",retain,v=>{const p=v.ops.default();assert(p.isLegal(normalMoves[0]));p.play(normalMoves[0]);return p.dests(52)},s=>[...s]);
+lane("chessops/perft-d2","debug perft(2)",pq,(v,s,i)=>v.debug.perft(s[i%s.length],2));
 lane("chessops/has-dests","hasDests",pq,(_v,s,i)=>s[i%s.length].hasDests());
 lane("chessops/is-legal","isLegal",v=>v.ops.default(),(_v,s,i)=>s.isLegal(normalMoves[i%normalMoves.length]));
 lane("chessops/clone","clone",pq,(_v,s,i)=>s[i%s.length].clone(),p=>[p.turn,p.board.occupied.size()]);
