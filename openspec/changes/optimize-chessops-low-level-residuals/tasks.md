@@ -1,0 +1,8 @@
+- [x] Freeze f55 baseline and inspect public benchmark receipts.
+- [x] Screen independent arithmetic and generator candidates using black-box comparator and null controls.
+- [x] Add independent exact arithmetic, generator lifetime and wrapper ownership regression tests.
+- [x] Reproduce shared-process duplicate-control JIT arm bias; supplemental isolated calibration.
+- [x] Select bounded candidate with independently measured constructor/count/subtraction improvements for integrated qualification; retain rejected alternatives and unresolved mixed-context hot-e2 guard explicitly.
+- [x] Complete local full correctness, recorded 24/24 native quick gates and repeated latest/locked shared and independent matrices.
+- [ ] Resolve integrated immutable candidate hot-e2 relative guard and run final hosted unified qualification (normal completion required).
+- [ ] Request independent review; no merge/tag/publish.

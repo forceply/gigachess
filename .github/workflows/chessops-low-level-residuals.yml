@@ -1,0 +1,114 @@
+name: Chessops low-level adapter qualification (non-publishing)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: macos-15, node: '24'}
+          - {os: windows-latest, node: '24'}
+          - {os: windows-11-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - name: Exact source and public black-box packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          mkdir -p tmp/native-pack tmp/low-level-evidence tmp/f55-source
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/low-level-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          cp tmp/native-pack/package-lock.json tmp/low-level-evidence/registry-lock.json
+          git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 | tar -xf - -C tmp/f55-source
+          npm ci --prefix tmp/f55-source --no-audit --no-fund
+          npm run build --prefix tmp/f55-source
+          cp -r tmp/f55-source/dist tmp/f55-duplicate-dist
+          git rev-parse HEAD > tmp/low-level-evidence/commit.txt
+          git rev-parse HEAD:src > tmp/low-level-evidence/runtime-tree.txt
+          git diff --name-only f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 HEAD -- src > tmp/low-level-evidence/runtime-diff-paths.txt
+      - name: Build and independent arithmetic, mutation, and tree correctness
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run typecheck
+          npm run build
+          node tests/adapter-square-set-size.mjs
+          node tests/adapter-square-set-low-level.mjs
+          node tests/compat-adapter-mutation.mjs
+          node tests/compat-chessops.mjs
+          node tests/chessjs-parity.mjs
+          node tests/native-destination-projection.mjs
+      - uses: actions/setup-node@v4
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        with: {node-version: '24.19.0'}
+      - name: Full correctness and native API quick guard (Linux pinned Node24)
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm test
+          npm run test:board96
+          node tests/final-shared-boundaries.mjs
+          node --expose-gc bench/bench-real.mjs --quick | tee tmp/low-level-evidence/native-quick.txt
+      - uses: actions/setup-node@v4
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        with: {node-version: '${{ matrix.node }}'}
+      - name: Conventional shared-process full locked matrix
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/f55-source/dist
+          BASELINE_LABEL: f55
+          BASELINE_VERSION: 'f55'
+          COMPAT_REPORT: tmp/low-level-evidence/shared-0151.json
+        run: |
+          node bench/bench-compat-adapters.mjs
+          node -e 'const r=require("./tmp/low-level-evidence/shared-0151.json");if(r.result.length!==34||r.result.some(x=>x.status!=="matched"))process.exit(1)'
+      - name: Conventional latest comparator matrix and exact duplicate f55 control
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/f55-source/dist
+          BASELINE_LABEL: f55
+          BASELINE_VERSION: 'f55'
+          COMPAT_PREFIX: chessops/
+          CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
+        run: |
+          set -euo pipefail
+          CANDIDATE_DIST=tmp/f55-duplicate-dist COMPAT_REPORT=tmp/low-level-evidence/shared-duplicate-0152.json node bench/bench-compat-adapters.mjs
+          COMPAT_REPORT=tmp/low-level-evidence/shared-0152.json node bench/bench-compat-adapters.mjs
+          node -e 'for(const name of ["shared-duplicate-0152","shared-0152"]){const r=require("./tmp/low-level-evidence/"+name+".json");if(r.result.length!==24||r.result.some(x=>x.status!=="matched"))process.exit(1)}'
+      - name: Supplemental isolated-process latest matrix (same workload definitions)
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/f55-source/dist
+          BASELINE_LABEL: f55
+          BASELINE_VERSION: 'f55'
+          COMPAT_PREFIX: chessops/
+          CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
+          BLOCKS: '12'
+          MINIMUM_MS: '40'
+          MAXIMUM_ITERATIONS: '4000000'
+        run: |
+          set -euo pipefail
+          ORDER_SEED=410354 COMPAT_REPORT=tmp/low-level-evidence/isolated-0152-a.json node bench/bench-compat-adapters-isolated.mjs
+          ORDER_SEED=173142 COMPAT_REPORT=tmp/low-level-evidence/isolated-0152-b.json node bench/bench-compat-adapters-isolated.mjs
+          node -e 'const s=require("./tmp/low-level-evidence/shared-0152.json");for(const name of ["isolated-0152-a","isolated-0152-b"]){const r=require("./tmp/low-level-evidence/"+name+".json");if(r.result.length!==24||r.result.some((x,i)=>x.status!=="matched"||x.digest!==s.result[i].digest))process.exit(1)}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: low-level-adapter-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/low-level-evidence
+          if-no-files-found: error

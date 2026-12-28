@@ -1,0 +1,23 @@
+# chessjs lane results — 2026-12-28
+
+gigachess/chessjs vs chess.js@1.4.0 (bench baseline only, never imported in src/).
+Corpus: lichess_db_standard_rated_2013-01.pgn.zst (first 1000 games, sha256-pinned) + samplefen1000.epd + perftsuite.epd + wac_150.epd (pinned sha256).
+Methodology: 3 warmups excluded, median of 20 runs, global.gc() between iterations.
+
+| gate | target | actual |
+|---|---|---|
+| ✓ chessjs FEN/SAN/verbose/replay parity ≥99.9% (CI-failing) | ≥99.9% | 100.000% |
+| ✓ FEN parse+make speed vs chess.js (report-only) | report-only | 4.03x |
+| ✓ SAN make + dests speed vs chess.js (report-only) | report-only | 14.07x |
+| ✓ PGN streaming speed vs chess.js (report-only, expected ≥1.5x) | report-only | 4.37x |
+
+Raw metrics:
+- fens: 1000
+- fenPcFps: 161627.629
+- fenJsFps: 40109.8609
+- sanDestsPcFps: 42801.7659
+- sanDestsJsFps: 3042.5824
+- pgnPcGps: 1122.6457
+- pgnJsGps: 256.9226
+- peakHeapMb: 101
+
