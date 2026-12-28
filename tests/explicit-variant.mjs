@@ -35,3 +35,26 @@ for (const row of rows) {
 }
 assert.throws(()=>Board96.fromFenWithVariant(rows[0].split('\t')[0],'unknown'));
 console.log('Explicit variant shared vectors:',rows.length);
+
+// Inactive king displacement does not turn active orthodox rights into 960.
+// Both black/white ordinary castles still use exact standard encoding and
+// keep the standard flag, even though the opposite king has moved.
+for(const [fen,king,rookK,rookQ,toK,toQ] of [
+ ['r3k2r/8/8/8/8/8/8/3K4 b kq - 0 1',60,63,56,62,58],
+ ['3k4/8/8/8/8/8/8/R3K2R w KQ - 0 1',4,7,0,6,2],
+]){
+ const base=Board96.fromFen(fen),bytes=base.toBinary();
+ assert.equal(base.variant,'standard');assert.equal(bytes[78],0);
+ for(const [san,rook,to] of [['O-O',rookK,toK],['O-O-O',rookQ,toQ]]){
+  const b=base.clone(),word=b.parseSan(san),expected=king|(rook<<6);
+  assert.equal(word,expected);assert.equal(b.isLegal(word),true);
+  assert.equal(b.playWithSan(word),san==="O-O-O"?san+"+":san);assert.equal(b.kingSquare(1-b.turn),to);assert.equal(b.variant,'standard');
+ }
+ assert.deepEqual(base.toBinary(),bytes);
+ const explicit=Board96.fromFenWithVariant(fen,'chess960'),same=bytes.slice();same[78]=1;
+ assert.deepEqual(explicit.toBinary(),same);assert.equal(explicit.zobristHex(),base.zobristHex());
+}
+for(const fen of ['3k4/8/8/8/8/8/8/R2K3R w HA - 0 1','3k4/8/8/8/8/8/8/1R2K3 w B - 0 1']){
+ const b=Board96.fromFen(fen);assert.equal(b.variant,'chess960');assert.throws(()=>Board96.fromFenWithVariant(fen,'standard'));
+}
+console.log('Active castling geometry and inactive king inference PASS');

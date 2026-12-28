@@ -277,7 +277,8 @@ export class Board96 {
       if(hashing){const idx=(c?8:0)|(rook&7);hashLo^=z.castleKeyLo![idx];hashHi^=z.castleKeyHi![idx];}
       if(rook!==[7,0,63,56][i]||k!==base+4)variant=true;
     }
-    if(rights&&(byte(w,64)!==60||byte(w,65)!==4))variant=true;
+    // Only active castling rights can carry variant geometry. An inactive
+    // king is free to have moved; its square does not imply Chess960.
     let epsq=255;
     if(ep!=="-"){if(!/^[a-h][1-8]$/.test(ep))throw Error("Board96 EnPassant");epsq=(ep.charCodeAt(1)-49)*8+ep.charCodeAt(0)-97;}
     setByte(w,71,rights);w[18]=epsq|(+half<<16);w[19]=+full|(+Boolean(variant||chess960)<<16);
