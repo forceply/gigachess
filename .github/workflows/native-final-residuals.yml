@@ -1,0 +1,84 @@
+name: Bounded native final residual calibration
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/calibrate-native-final-residuals]
+permissions:
+  contents: read
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Pin actual archive and duplicate arms
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/calibration/A2 tmp/calibration/C tmp/calibration/P2 tmp/parent-src tmp/residual-evidence
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/residual-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          cp -a tmp/native-pack/node_modules/gigachess/dist/. tmp/calibration/A2/
+          cp -a dist/. tmp/calibration/C/
+          git archive ddb212b36f241b950e774382faef6e72d928e907 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          cp -a tmp/parent-src/dist/. tmp/calibration/P2/
+          git rev-parse HEAD > tmp/residual-evidence/commit.txt
+      - name: Same-output paired calibration
+        env:
+          CALIBRATION_CONTROL: duplicate-candidate
+          CALIBRATION_ARMS: '{"A":"tmp/native-pack/node_modules/gigachess/dist","A2":"tmp/calibration/A2","B":"dist","C":"tmp/calibration/C","P":"tmp/parent-src/dist","P2":"tmp/calibration/P2"}'
+          CALIBRATION_LANES: 'adapter-minus,adapter-default,fresh-dests,fen-render,native-perft-d3'
+          CALIBRATION_REPORT: tmp/residual-evidence/calibration.json
+        run: node bench/calibrate-native-dest-regression.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: residual-${{ matrix.os }}
+          path: tmp/residual-evidence
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Actual package and identical duplicates
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/calibration/A2 tmp/calibration/C tmp/browser-tools tmp/residual-evidence
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/residual-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          cp -a tmp/native-pack/node_modules/gigachess/dist/. tmp/calibration/A2/
+          cp -a dist/. tmp/calibration/C/
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - name: Separate browser context A/A+B/B
+        env:
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          BROWSER: ${{ matrix.browser }}
+          BROWSER_CALIBRATION_REPORT: tmp/residual-evidence/browser-calibration.json
+        run: node bench/calibrate-native-browser-residuals.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: residual-browser-${{ matrix.browser }}
+          path: tmp/residual-evidence
