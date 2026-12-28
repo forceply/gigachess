@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import {createServer} from 'node:http';import {readFile,writeFile} from 'node:fs/promises';import {resolve,sep} from 'node:path';import {pathToFileURL} from 'node:url';
+const pw=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href),name=process.env.BROWSER??'chromium',arms={baseline:resolve(process.env.PARENT_DIST),candidate:resolve(process.env.CANDIDATE_DIST)},rows={baseline:[],candidate:[]};
+const server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost'),[,arm,...parts]=u.pathname.split('/');res.setHeader('Cache-Control','no-store');if(u.pathname==='/'){res.setHeader('Content-Type','text/html');res.end('<!doctype html>');return;}const root=arms[arm],path=resolve(root,...parts);if(!root||!path.startsWith(root+sep)||!path.endsWith('.js'))throw Error();res.setHeader('Content-Type','text/javascript');res.end(await readFile(path));}catch{res.statusCode=404;res.end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,browser=await pw[name].launch({headless:true});
+try{for(let b=0;b<12;b++)for(let i=0;i<2;i++){const arm=['baseline','candidate'][(b+i)%2],ctx=await browser.newContext(),page=await ctx.newPage();try{await page.goto(origin);const r=await page.evaluate(async ({path,arm})=>{
+ const t=performance.now(),m=await import(path),a=performance.now(),board=m.Board.fromFen(),moves=Array.from(board.legalMoves()),w=board.parseSan('e4');if(moves.length!==20||!board.play(w))throw Error('invalid cold result');const f=board.toFen(),z=performance.now();
+ // Baseline requires Response; the new decode must work without it in browsers too.
+ if(arm==='candidate')Object.defineProperty(globalThis,'Response',{configurable:true,get(){throw Error('unexpected Response use')}});
+ await Promise.all([m.ensureMagicTablesLoaded(),m.ensureZobristLoaded()]);const b=m.Board.fromFen(),result=[f,moves,b.zobristHex(),b.perft(3),Array.from(b.toBinary())];return {importMs:a-t,usefulMs:z-a,totalMs:z-t,readyTotalMs:performance.now()-t,result};
+ },{path:origin+'/'+arm+'/index.js',arm});rows[arm].push(r);}finally{await ctx.close();}}
+ assert.equal(new Set(Object.values(rows).flat().map(r=>JSON.stringify(r.result))).size,1);assert.equal(rows.candidate[0].result[2],'463b96181691fc9c');assert.equal(rows.candidate[0].result[3],8902);
+ await writeFile(process.env.BROWSER_READY_REPORT,JSON.stringify({browser:name,version:browser.version(),rows,method:'new browser context, no-store localhost, exact cold first useful and fully ready outputs'},null,2)+'\n');console.log('Browser cold / ready exact output and Response-free decoding pass',name);
+}finally{await browser.close();server.close();}

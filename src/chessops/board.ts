@@ -4,7 +4,7 @@
 // never mutated by engine operations.
 import * as engine from "../setupBoard.js";
 import { Role as ERole, Color as EColor } from "../types.js";
-import { INITIAL_FEN, engineBoardFromPlacement } from "./fenInternal.js";
+import { canonicalStartBoard } from "./canonicalStart.js";
 import { SquareSet } from "./squareSet.js";
 import type { ByColor, ByRole, Color, Piece, Role, Square } from "./types.js";
 
@@ -16,7 +16,7 @@ const ROLES: Role[] = ["pawn", "knight", "bishop", "rook", "queen", "king"];
 let startTemplate:engine.BoardLike|undefined;
 function initialBoard():engine.BoardLike {
   if(!startTemplate){
-    const value=engineBoardFromPlacement(INITIAL_FEN.split(" ")[0]);
+    const value=canonicalStartBoard();
     for(const v of Object.values(value))if(v&&typeof v==="object")Object.freeze(v);
     startTemplate=Object.freeze(value);
   }

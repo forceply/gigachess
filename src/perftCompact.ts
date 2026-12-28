@@ -6,7 +6,7 @@ import type { SquareSet } from "./squareSet.js";
 import { Color } from "./types.js";
 import * as a from "./attacks.js";
 import { popcountParts } from "./squareSet.js";
-import { CASTLE_CLEAR_STD, getCastlingMask } from "./castling.js";
+import { CASTLE_CLEAR_STD, getCastlingMask } from "./castlingClearance.js";
 const P = 0, N = 2, B = 4, R = 6, Q = 8, K = 10, W = 12, BLACK = 14;
 const FILE_A = 0x01010101, FILE_H = 0x80808080;
 const bitLo = Int32Array.from({ length: 64 }, (_, s) => s < 32 ? 1 << s : 0);

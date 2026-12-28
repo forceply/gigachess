@@ -1,0 +1,5 @@
+- [x] Profile own code, initial baseline and independent fresh-process/ready and warm measurements.
+- [x] Screen Node grouping alternatives and source-only variations; reject warm regressions; preserve raw disposition.
+- [x] Implement direct stream decoding, native-owned standard start constructor and generated canonical facade data; retain same public ESM paths and exact validation.
+- [ ] Full exact source-only package/current Node22/24 platforms and browser correctness and cold/ready/warm matrix; all existing quick gates, current peer comparison and regression review.
+- [ ] Owner review and consolidation with other independently qualified changes; do not tag or publish.

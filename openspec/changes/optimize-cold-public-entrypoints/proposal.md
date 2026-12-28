@@ -1,0 +1,2 @@
+# Optimize real cold startup without a warm throughput tradeoff
+The exact f55 candidate is retained. Explicit table readiness spent unnecessary time in HTTP/Response initialization and canonical adapter first use repeated known standard-start work. Select only source-level changes shown to preserve warm throughput. Fresh legitimate first useful call and explicit readiness are timed separately and together. The isolated Node shared package layouts were rejected for material warmth regressions. Keep the same public ESM export paths and no publication.

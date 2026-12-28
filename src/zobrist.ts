@@ -68,7 +68,9 @@ export { castleKeyLo, castleKeyHi, keyLo, keyHi, IDX_EP, IDX_SIDE };
 export function ensureZobristLoaded(): Promise<void> {
   if (loadPromise === null) {
     loadPromise = import("./zobristBlob.js").then((blob) => {
-      const bytes = Uint8Array.from(atob(blob.POLYGLOT_KEYS_B64), (c) => c.charCodeAt(0));
+      const bin = atob(blob.POLYGLOT_KEYS_B64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       // DataView-based u64 read: endianness-portable (unlike typed-array views).
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
       const lo = new Uint32Array(N_KEYS);
