@@ -2,7 +2,7 @@
 // the engine's {lo,hi} bitboards (ADR-014). Same bit layout: square s is
 // `lo` bit s for s < 32, `hi` bit s-32 otherwise; iteration is ascending.
 import type { Color, Square } from "./types.js";
-import {popcountParts} from "./squareSetCount.js";
+import {popcountParts} from "../squareSet.js";
 
 function reverse32(v:number):number {
   v=((v>>>1)&0x55555555)|((v&0x55555555)<<1);

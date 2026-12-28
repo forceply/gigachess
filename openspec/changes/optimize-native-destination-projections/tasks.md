@@ -1,7 +1,7 @@
 ## 1 Research
 - [x] Reproduce original native destination deficits and profile materialization vs generator.
 - [x] Inspect adapter generation cache and cold root/core/fast entry use.
-- [x] Isolate adapter SquareSet weak spots; adopt only proven combined-word size optimization; reject default path constants after measurement.
+- [x] Isolate adapter SquareSet weak spots; screen combined-word size and default path constants; reject both after regression calibration.
 ## 2 Native API
 - [x] Add independently owned single-origin and caller-owned 128-word all-origin destination projections over existing native generator.
 - [x] Independently test packed equivalence, mutation/clone/undo and buffer/ownership boundaries.

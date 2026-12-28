@@ -26,4 +26,4 @@ None; existing public runtime and wire contracts remain binding.
 
 ## Impact
 Native Board96 additive native-core helpers, tests, qualification harness and documentation.
-One independently screened adapter-only SquareSet.size optimization; no native state representation change.
+Adapter micro-optimizations were investigated and deferred after an observed rbit regression; exact released adapter implementation retained. No native state representation change.

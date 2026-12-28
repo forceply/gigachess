@@ -126,3 +126,19 @@ combined implementation. The API is unreleased, no migration requirement.
 All previous method candidate observations are retained as historical
 experiments rather than claims for the standalone selection. No persistent
 cache, no duplicate rules, no class prototype modification.
+
+
+## Final adapter disposition (supersedes experimental admission)
+The separated-helper calibration (run 52377067097, 3/3 complete)
+records old-native Board96 byte-identical across all arms. ARM rbit
+B/A .830 is within identical A2/A .824, Node22 near parity, but x64 Node24
+B/A .763 [.720,.808] and B/A2 .773 [.723,.826] with stable A/A .987 show
+a persistent performance tradeoff from adapter code shape. Independent
+256-byte rbit reversal table experiment exact for one million pairs but
+only 1.015x [1.008,1.022] local versus published, adds eager initialization
+and module bytes. Reject both size and reversal variants; restore exact
+published SquareSet module. Preserve test coverage, raw calibration and
+rejected source evidence. Do not claim adapter size improvement in final
+candidate. Standalone destination API remains a meaningful feature and
+output optimization. Root/first-use and old API guards must be re-run
+on the consolidated future SAN/FEN/geometry candidate.
