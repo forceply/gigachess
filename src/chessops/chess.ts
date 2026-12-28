@@ -11,7 +11,7 @@ import { boardToEngine } from "./convert.js";
 import { isDrop } from "./types.js";
 import type { ByCastlingSide, ByColor, CastlingSide, Color, Move, Rules, Square } from "./types.js";
 import { Board96, type Variant } from "../nativeBoard96.js";
-import { nativeFromSetup, nativeBoardProjection, nativeWord, nativePosition } from "./nativeBridge.js";
+import { nativeFromSetup, nativeBoardProjection, nativeRights, nativeWord, nativePosition } from "./nativeBridge.js";
 
 export enum IllegalSetup {
   Empty = "ERR_EMPTY",
@@ -70,17 +70,17 @@ export class Castles {
       {white:{a:between(4,0),h:between(4,7)},black:{a:between(60,56),h:between(60,63)}},
       {white:{a:0,h:7},black:{a:56,h:63}});
   }
-  /** Reconstitute public castling metadata from the authoritative native rights. */
-  static fromNative(native:Board96):Castles {
-    if(native.castlingRights===15&&native.kingSquare(1)===4&&native.kingSquare(0)===60&&native.castleRookSquare(0)===7&&native.castleRookSquare(1)===0&&native.castleRookSquare(2)===63&&native.castleRookSquare(3)===56)return Castles.default();
-    const c=Castles.empty();let lo=0,hi=0;
+  /** Reconcile the native rights only when they change. The public mutable
+   * container stays stable; discarded sides retain their original path, just
+   * as canonical chessops-shaped clients expect. Native legality is sole
+   * authority for whether those rights still exist. */
+  reconcileNative(native:Board96):void {
+    this.castlingRights=nativeRights(native);
     for(let i=0;i<4;i++){
-      const sq=native.castleRookSquare(i);if(sq===undefined)continue;
-      const white=i<2,color=white?"white":"black",side=i%2?"a":"h";
-      if(sq<32)lo|=1<<sq;else hi|=1<<(sq-32);
-      c.rook[color][side]=sq;c.path[color][side]=between(native.kingSquare(white?1:0),sq);
+      const sq=native.castleRookSquare(i),white=i<2,color=white?"white":"black",side=i%2?"a":"h";
+      if(sq!==undefined&&this.rook[color][side]!==sq)this.path[color][side]=between(native.kingSquare(white?1:0),sq);
+      this.rook[color][side]=sq;
     }
-    c.castlingRights=new SquareSet(lo,hi);return c;
   }
 
   static empty(): Castles {
@@ -423,11 +423,12 @@ export abstract class Position {
     // so no second conversion or validation is needed for its 20 moves.
     const native=start?(canonicalStartLegal(word)?Board96.fromFen():null):this[nativePosition]();
     if(native&&(start||native.isLegal(word))){
+      const rightsBefore=native.castlingRights;
       native.playTrusted(word);
       this.board._b=nativeBoardProjection(native,this.board._b);
       this.turn=native.turn?"white":"black";
       this.epSquare=native.epSquare??undefined;this.halfmoves=native.halfmove;this.fullmoves=native.fullmove;
-      this.castles=Castles.fromNative(native);
+      if(native.castlingRights!==rightsBefore)this.castles.reconcileNative(native);
       this.invalidate();
       this.rememberNative(native);
       return;

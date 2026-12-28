@@ -49,6 +49,19 @@ jobs:
         run: |
           node --expose-gc bench/bench-compat-adapters.mjs
           node -e 'const r=require("./tmp/adapter-evidence/matched.json");const bad=r.result.filter(x=>x.status!=="matched");if(bad.length){console.error(bad);process.exit(1)}'
+      - name: Current chessops 0.15.2 comparison (separate pinned matrix)
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/adapter-baseline/package/dist
+          CHESSOPS_REFERENCE_DIST: tmp/adapter-reference/node_modules/chessops/dist
+          COMPAT_PREFIX: chessops/
+          COMPAT_REPORT: tmp/adapter-evidence/chessops-0152.json
+        run: |
+          mkdir -p tmp/adapter-reference
+          npm install --prefix tmp/adapter-reference --save-exact --ignore-scripts --no-audit --no-fund chessops@0.15.2
+          node -e 'const p=require("./tmp/adapter-reference/package-lock.json").packages["node_modules/chessops"];if(p.version!=="0.15.2"||p.integrity!=="sha512-hmszjYaj+ANrWja8NZdo9qEHP/CDMcfsrR6WDHaZ9qYdI+YIeE9HIydt9T/qMS9Sug1QZ3bpGleb+RB7lR8usA==")throw Error("reference integrity")'
+          node --expose-gc bench/bench-compat-adapters.mjs
+          node -e 'const r=require("./tmp/adapter-evidence/chessops-0152.json");const bad=r.result.filter(x=>x.status!=="matched");if(bad.length){console.error(bad);process.exit(1)}'
       - name: Isolated cold adapter import and first use
         shell: bash
         env:

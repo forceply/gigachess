@@ -78,3 +78,15 @@ for(const bad of [{from:12,to:28,promotion:"queen"},{from:12,to:12},{from:64,to:
 const stale=Chess.default();assert(stale.isLegal({from:12,to:28}));stale.board.take(12);
 assert(!stale.isLegal({from:12,to:28}));assert.throws(()=>stale.play({from:12,to:28}));
 console.log("Canonical first-move exhaustive and stale validation PASS");
+
+// The façade preserves the mutable Castles object and paths across play.
+for(const m of [{from:7,to:15},{from:4,to:12},{from:4,to:7}]){
+ const f="r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1";
+ const a=Chess.fromSetup(parseFen(f).unwrap()).unwrap(),b=Peer.fromSetup(peerFen(f).unwrap()).unwrap(),c=a.castles;
+ a.play(m);b.play(m);assert.equal(a.castles,c);
+ assert.deepEqual([...a.castles.castlingRights],[...b.castles.castlingRights]);
+ assert.deepEqual(a.castles.rook,b.castles.rook);
+ for(const color of ["white","black"])for(const side of ["a","h"])assert.deepEqual([...a.castles.path[color][side]],[...b.castles.path[color][side]]);
+ check(a,b);
+}
+console.log("Castling object mutation and removed-right paths PASS");
