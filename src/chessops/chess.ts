@@ -36,11 +36,6 @@ const between = (a: number, b: number): SquareSet => {
   return new SquareSet(r.lo, r.hi);
 };
 
-// Standard initial position only. These canonical path masks are checked
-// against engineAttacks.between in the ownership regression suite; arbitrary
-// setups and Chess960 continue to derive paths from the native engine.
-const START_CASTLE_A_PATH = 0x0e;
-const START_CASTLE_H_PATH = 0x60;
 const toFacadeSet = (s: { lo: number; hi: number }): SquareSet => new SquareSet(s.lo | 0, s.hi | 0);
 // Internal synchronous scratch; only numeric copies escape into an owned
 // generation projection, and no user callbacks run while filling it.
@@ -72,8 +67,7 @@ export class Castles {
 
   static default(): Castles {
     return new Castles(new SquareSet(0x81,0x81000000),
-      {white:{a:new SquareSet(START_CASTLE_A_PATH,0),h:new SquareSet(START_CASTLE_H_PATH,0)},
-       black:{a:new SquareSet(0,START_CASTLE_A_PATH<<24),h:new SquareSet(0,START_CASTLE_H_PATH<<24)}},
+      {white:{a:between(4,0),h:between(4,7)},black:{a:between(60,56),h:between(60,63)}},
       {white:{a:0,h:7},black:{a:56,h:63}});
   }
   /** Reconcile the native rights only when they change. The public mutable
