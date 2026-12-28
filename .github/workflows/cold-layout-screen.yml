@@ -1,0 +1,51 @@
+name: Cold startup warm-layout isolation
+on:
+  push:
+    branches: [perf/optimize-cold-layout-screen]
+permissions:
+  contents: read
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Build exact source and minified/readable code layout alternatives
+        shell: bash
+        run: |
+          npm run build
+          COLD_NODE_LAYOUT_EXPERIMENT=readable node scripts/bundle-node-entries.mjs
+          mkdir -p tmp/parent-src tmp/layout-evidence
+          git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          npx --no-install esbuild tmp/parent-src/dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/parent-src/dist/fast --entry-names=index --chunk-names=[name]-[hash]
+          node -p 'JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpu:require("os").cpus()[0].model},null,2)' > tmp/layout-evidence/env.json
+      - name: Isolated warmed A/A2 vs source-only and both layouts
+        env:
+          WARM_ARMS: '{"A":"tmp/parent-src/dist","A2":"tmp/parent-src/dist","source":"dist","minified":"dist/node","readable":"dist/node-readable"}'
+          WARM_REPORT: tmp/layout-evidence/warm.json
+        run: node bench/bench-cold-startup-warm-guard.mjs
+      - name: Peer-equivalent actual useful cold and ready (layout attribution)
+        env:
+          COLD_ARMS: '{"baseline":"tmp/parent-src/dist","source":"dist","candidate":"dist/node","readable":"dist/node-readable"}'
+          COLD_FAST_ARMS: '{"candidate":"dist","readable":"dist"}'
+          COLD_BLOCKS: '12'
+          COLD_REPORT: tmp/layout-evidence/cold.json
+        run: node bench/bench-cold-startup-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/layout-evidence
+          if-no-files-found: error

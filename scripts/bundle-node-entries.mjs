@@ -9,9 +9,11 @@ import {pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
 const manifest=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
 const light=new Set(['./chessops/squareSet','./chessops/types','./chessops/util']);
-const output=resolve('dist/node'),external=new Map(),heavy=[];
+const experiment=process.env.COLD_NODE_LAYOUT_EXPERIMENT;
+if(experiment!==undefined&&experiment!=='readable')throw Error('unsupported Node layout experiment');
+const output=resolve(experiment==='readable'?'dist/node-readable':'dist/node'),external=new Map(),heavy=[];
 let entrySource='';
-const options={bundle:true,minify:true,format:'esm',platform:'neutral',target:'es2022'};
+const options={bundle:true,minify:experiment!=='readable',format:'esm',platform:'neutral',target:'es2022'};
 for(const [name,entry] of Object.entries(manifest.exports)){
   if(name==='./fast')continue;
   const {node,default:source}=entry.import;
