@@ -199,14 +199,23 @@ function checkCancelled(signal?: AbortSignal): void {
 }
 
 export class Board96 {
-  private readonly words: Uint32Array;
-  private hashReady=false;
-  private constructor(source?:Uint32Array){
-    this.words=source?new Uint32Array(source):new Uint32Array(24);
+  #words: Uint32Array;
+  #shared: boolean;
+  private hashReady: boolean;
+  private constructor(source?:Uint32Array, hashReady=false, shared=false){
+    this.#words=source??new Uint32Array(24);
+    this.#shared=shared;
+    this.hashReady=hashReady;
+  }
+  /** Experiment: true private storage, detach before any mutation. Conservative
+   * sharing flag is never reset until the board owns a fresh allocation. */
+  private writableWords():Uint32Array{
+    if(this.#shared){this.#words=new Uint32Array(this.#words);this.#shared=false;}
+    return this.#words;
   }
   static fromFen(fen=INITIAL_FEN,chess960=false):Board96{
-    if(fen===INITIAL_FEN){const b=new Board96(startWords);if(chess960)b.words[19]|=0x10000;b.hashReady=true;return b;}
-    const b=new Board96(),w=b.words;
+    if(fen===INITIAL_FEN){const b=new Board96(startWords,true,true);if(chess960)b.writableWords()[19]|=0x10000;return b;}
+    const b=new Board96(),w=b.#words;
     // Avoid allocating a split array on ordinary ASCII six-field FENs.
     // Other whitespace and four/five-field EPD use the exact generic grammar.
     let placement:string,turn:string,castling:string,ep:string,half:string,full:string;
@@ -302,7 +311,7 @@ export class Board96 {
     const b=Board96.fromFen(fen);
     if(variant!=="standard"&&variant!=="chess960")throw Error("Board96 Variant");
     if(b.variant===variant)return b;
-    setByte(b.words,78,variant==="chess960"?1:0);
+    setByte(b.writableWords(),78,variant==="chess960"?1:0);
     b.validate(false,true);return b;
   }
   /** Return an independently owned, validated board with explicit variant.
@@ -312,7 +321,7 @@ export class Board96 {
   withVariant(variant:Variant):Board96{
     if(variant!=="standard"&&variant!=="chess960")throw Error("Board96 Variant");
     const b=this.clone();
-    setByte(b.words,78,variant==="chess960"?1:0);
+    setByte(b.writableWords(),78,variant==="chess960"?1:0);
     b.validate(false);
     return b;
   }
@@ -328,7 +337,7 @@ export class Board96 {
     if(typeof isChess960!=="boolean"||castleRooks.length!==4)throw Error("Board96 Fields metadata");
     if(!Number.isInteger(halfmove)||halfmove<0||halfmove>65535||!Number.isInteger(fullmove)||fullmove<1||fullmove>65535)throw Error("Board96 clocks");
     if(epSquare!==null&&(!Number.isInteger(epSquare)||epSquare<0||epSquare>63))throw Error("Board96 EnPassant");
-    const b=new Board96(),w=b.words;w.set(bitboards);
+    const b=new Board96(),w=b.#words;w.set(bitboards);
     for(let c=0;c<2;c++){
       const l=w[K]&w[O+2*c],h=w[K+1]&w[O+2*c+1];
       if(popcountParts(l,h)!==1)throw Error("Board96 Kings");
@@ -348,20 +357,20 @@ export class Board96 {
   /** Caller-owned logical mask projection. Never exposes writable backing storage. */
   readBitboardsInto(out:Uint32Array):void{
     if(!(out instanceof Uint32Array)||out.length!==16)throw Error("Board96 Fields masks");
-    for(let i=0;i<16;i++)out[i]=this.words[i];
+    for(let i=0;i<16;i++)out[i]=this.#words[i];
   }
-  checkersMask():SquareSet{return {lo:this.words[C],hi:this.words[C+1]};}
+  checkersMask():SquareSet{return {lo:this.#words[C],hi:this.#words[C+1]};}
   private refresh(){
-    const w=this.words,m=this.words,side=byte(m,70),x=attackers(w,byte(m,64+side),1-side,occ(w));
+    const w=this.writableWords(),m=w,side=byte(m,70),x=attackers(w,byte(m,64+side),1-side,occ(w));
     w[C]=x.lo;w[C+1]=x.hi;
     if(z.zobristTablesLoaded()){const h=computeHash(w,m);w[H]=h.lo;w[H+1]=h.hi;this.hashReady=true;}
   }
   private ensureHash(){
     if(!this.hashReady&&!z.zobristTablesLoaded())throw Error("Board96 hash tables not loaded");
-    if(!this.hashReady){const h=computeHash(this.words,this.words);this.words[H]=h.lo;this.words[H+1]=h.hi;this.hashReady=true;}
+    if(!this.hashReady){const w=this.writableWords(),h=computeHash(w,w);w[H]=h.lo;w[H+1]=h.hi;this.hashReady=true;}
   }
   private validate(cache:boolean,partitionKnown=false){
-    const w=this.words,m=this.words;let l=0,h=0;
+    const w=this.#words,m=this.#words;let l=0,h=0;
     if(byte(m,73)||byte(m,79))throw Error("Board96 Reserved");
     const side=byte(m,70),rights=byte(m,71),ep=byte(m,72),variant=byte(m,78);
     if(side>1||variant>1||rights>15||(m[19]&65535)===0)throw Error("Board96 metadata");
@@ -400,12 +409,12 @@ export class Board96 {
   static fromBinary(bytes:Uint8Array):Board96{
     if(bytes.byteLength!==96)throw Error("Board96 Length");
     const b=new Board96();
-    if(nativeLE)new Uint8Array(b.words.buffer).set(bytes);else {const view=new DataView(bytes.buffer,bytes.byteOffset,96);for(let i=0;i<24;i++)b.words[i]=view.getUint32(i*4,true);}
+    if(nativeLE)new Uint8Array(b.#words.buffer).set(bytes);else {const view=new DataView(bytes.buffer,bytes.byteOffset,96);for(let i=0;i<24;i++)b.#words[i]=view.getUint32(i*4,true);}
     b.validate(true);b.hashReady=true;return b;
   }
   encodeInto(out:Uint8Array):void{
     if(out.byteLength!==96)throw Error("Board96 Length");
-    this.ensureHash();this.validate(true);if(nativeLE)out.set(new Uint8Array(this.words.buffer));else{const view=new DataView(out.buffer,out.byteOffset,96);for(let i=0;i<24;i++)view.setUint32(i*4,this.words[i],true);}
+    this.ensureHash();this.validate(true);if(nativeLE)out.set(new Uint8Array(this.#words.buffer));else{const view=new DataView(out.buffer,out.byteOffset,96);for(let i=0;i<24;i++)view.setUint32(i*4,this.#words[i],true);}
   }
   toBinary():Uint8Array{const b=new Uint8Array(96);this.encodeInto(b);return b;}
   /** Checked, transactional replacement; a failed parse leaves this board unchanged. */
@@ -414,41 +423,41 @@ export class Board96 {
     const color=this.colorAt(square);return color===undefined?undefined:{role:this.roleAt(square) as 0|1|2|3|4|5,color};
   }
   isSeventyFiveMoveDraw():boolean{return this.halfmove>=150;}
-  clone():Board96{const b=new Board96(this.words);b.hashReady=this.hashReady;return b;}
-  copyInto(target:Board96):void{target.words.set(this.words);target.hashReady=this.hashReady;}
-  get turn():NativeColor{return byte(this.words,70) as NativeColor;}
-  get castlingRights():number{return this.words[17]>>>24;}
-  castleRookSquare(right:number):number|undefined{return Number.isInteger(right)&&right>=0&&right<4&&(this.castlingRights&(1<<right))?byte(this.words,66+right):undefined;}
-  get epSquare():number|null{const ep=this.words[18]&255;return ep===255?null:ep;}
-  get isChess960():boolean{return !!(this.words[19]&0x10000);}
-  kingSquare(color:NativeColor):number{return byte(this.words,64+color);}
-  zobrist():SquareSet{this.ensureHash();return {lo:this.words[H],hi:this.words[H+1]};}
-  get zobristLo():number{this.ensureHash();return this.words[H];}
-  get zobristHi():number{this.ensureHash();return this.words[H+1];}
+  clone():Board96{this.#shared=true;return new Board96(this.#words,this.hashReady,true);}
+  copyInto(target:Board96):void{if(target===this)return;if(target.#shared){target.#words=new Uint32Array(this.#words);target.#shared=false;}else target.#words.set(this.#words);target.hashReady=this.hashReady;}
+  get turn():NativeColor{return byte(this.#words,70) as NativeColor;}
+  get castlingRights():number{return this.#words[17]>>>24;}
+  castleRookSquare(right:number):number|undefined{return Number.isInteger(right)&&right>=0&&right<4&&(this.castlingRights&(1<<right))?byte(this.#words,66+right):undefined;}
+  get epSquare():number|null{const ep=this.#words[18]&255;return ep===255?null:ep;}
+  get isChess960():boolean{return !!(this.#words[19]&0x10000);}
+  kingSquare(color:NativeColor):number{return byte(this.#words,64+color);}
+  zobrist():SquareSet{this.ensureHash();return {lo:this.#words[H],hi:this.#words[H+1]};}
+  get zobristLo():number{this.ensureHash();return this.#words[H];}
+  get zobristHi():number{this.ensureHash();return this.#words[H+1];}
   /** Occupancy and color masks are independent values. */
-  occupiedMask():SquareSet{const o=occ(this.words);return {lo:o.lo>>>0,hi:o.hi>>>0};}
+  occupiedMask():SquareSet{const o=occ(this.#words);return {lo:o.lo>>>0,hi:o.hi>>>0};}
   colorMask(color:NativeColor):SquareSet{
     if(color!==0&&color!==1)throw Error("Board96 color");
-    return {lo:this.words[O+2*color],hi:this.words[O+2*color+1]};
+    return {lo:this.#words[O+2*color],hi:this.#words[O+2*color+1]};
   }
   /** Geometric origins, including pinned pieces. Added blockers do not
    * acquire piece identities; removed origins cannot attack. */
   attackersTo(target:number,color:NativeColor,occupied?:SquareSet):SquareSet{
     if(!Number.isInteger(target)||target<0||target>63)throw Error("Board96 square");
     if(color!==0&&color!==1)throw Error("Board96 color");
-    const o=occupied??occ(this.words),x=attackers(this.words,target,color,o);
+    const o=occupied??occ(this.#words),x=attackers(this.#words,target,color,o);
     return {lo:(x.lo&o.lo)>>>0,hi:(x.hi&o.hi)>>>0};
   }
   /** Read-only value, never a live mutable alias. */
   roleMask(role:number):SquareSet{
     if(!Number.isInteger(role)||role<0||role>5)throw Error("Board96 role");
-    return {lo:this.words[role*2],hi:this.words[role*2+1]};
+    return {lo:this.#words[role*2],hi:this.#words[role*2+1]};
   }
   /** Caller-owned projection for board renderers. 0=empty, 1..6 white,
    * 7..12 black, role order P,N,B,R,Q,K. */
   readPieces(out:Uint8Array):void{
     if(out.length!==64)throw Error("Board96 piece buffer length");
-    out.fill(0);const w=this.words;
+    out.fill(0);const w=this.#words;
     for(let r=0;r<6;r++)for(let h=0;h<2;h++){
       let bits=w[2*r+h],white=w[O+2+h];
       while(bits){const bit=bits&-bits;out[32*h+31-Math.clz32(bit)]=r+1+(white&bit?0:6);bits&=bits-1;}
@@ -458,7 +467,7 @@ export class Board96 {
   isStalemate():boolean{return !this.inCheck()&&this.countLegalMoves()===0;}
   isFiftyMoveDraw():boolean{return this.halfmove>=100;}
   isInsufficientMaterial():boolean{
-    const w=this.words;
+    const w=this.#words;
     if(w[P]|w[P+1]|w[R]|w[R+1]|w[Q]|w[Q+1])return false;
     const n=popcountParts(w[N],w[N+1]),b=popcountParts(w[B],w[B+1]);
     if(n+b<=1)return true;
@@ -467,33 +476,33 @@ export class Board96 {
     return n===0&&(!((w[B]&0x55aa55aa)|(w[B+1]&0x55aa55aa))||!((w[B]&0xaa55aa55)|(w[B+1]&0xaa55aa55)));
   }
   hasLegalEp():boolean{
-    const w=this.words,ep=this.epSquare,side=this.turn;if(ep===null)return false;
+    const w=this.#words,ep=this.epSquare,side=this.turn;if(ep===null)return false;
     const step=side?8:-8;
     for(const f of [ep-step-1,ep-step+1])if(f>=0&&f<64&&Math.abs((f&7)-(ep&7))===1&&roleAt(w,f)===0&&this.colorAt(f)===side&&legal(w,w,f|(ep<<6)))return true;
     return false;
   }
   equalsForRepetition(other:Board96):boolean{
-    const w=this.words,v=other.words;
+    const w=this.#words,v=other.#words;
     for(let i=0;i<16;i++)if(w[i]!==v[i])return false;
     if(this.turn!==other.turn||this.castlingRights!==other.castlingRights)return false;
     for(let i=0;i<4;i++)if(this.castleRookSquare(i)!==other.castleRookSquare(i))return false;
     const ep=this.hasLegalEp()?this.epSquare:null,otherEp=other.hasLegalEp()?other.epSquare:null;
     return ep===otherEp;
   }
-  get halfmove():number{return (this.words[18]>>>16);}
-  get fullmove():number{return (this.words[19]&65535);}
-  inCheck():boolean{return !!(this.words[C]|this.words[C+1]);}
-  zobristBigInt():bigint{this.ensureHash();return (BigInt(this.words[H+1])<<32n)|BigInt(this.words[H]);}
-  zobristHex():string{this.ensureHash();return this.words[H+1].toString(16).padStart(8,"0")+this.words[H].toString(16).padStart(8,"0");}
-  roleAt(s:number):number{return Number.isInteger(s)&&s>=0&&s<64?roleAt(this.words,s):-1;}
-  colorAt(s:number):NativeColor|undefined{if(!Number.isInteger(s)||s<0||s>63)return undefined;const w=this.words;return (w[O]&lo[s])|(w[O+1]&hi[s])?0:(w[O+2]&lo[s])|(w[O+3]&hi[s])?1:undefined;}
-  isLegal(word:number):boolean{return legal(this.words,this.words,word);}
+  get halfmove():number{return (this.#words[18]>>>16);}
+  get fullmove():number{return (this.#words[19]&65535);}
+  inCheck():boolean{return !!(this.#words[C]|this.#words[C+1]);}
+  zobristBigInt():bigint{this.ensureHash();return (BigInt(this.#words[H+1])<<32n)|BigInt(this.#words[H]);}
+  zobristHex():string{this.ensureHash();return this.#words[H+1].toString(16).padStart(8,"0")+this.#words[H].toString(16).padStart(8,"0");}
+  roleAt(s:number):number{return Number.isInteger(s)&&s>=0&&s<64?roleAt(this.#words,s):-1;}
+  colorAt(s:number):NativeColor|undefined{if(!Number.isInteger(s)||s<0||s>63)return undefined;const w=this.#words;return (w[O]&lo[s])|(w[O+1]&hi[s])?0:(w[O+2]&lo[s])|(w[O+3]&hi[s])?1:undefined;}
+  isLegal(word:number):boolean{return legal(this.#words,this.#words,word);}
   /** Checked transition, no mutation on illegal input. */
   play(word:number):boolean{if(!this.isLegal(word))return false;this.playTrusted(word);return true;}
   /** Only for canonical legal moves2 words from trusted sources. */
   playTrusted(word:number):void{this.transition(word,-1);}
   private transition(word:number,knownRole:number,maintainCaches=true,maintainHash=maintainCaches):void{
-    const w=this.words,m=this.words,side=byte(m,70),enemy=1-side,own=O+side*2,opp=O+enemy*2,rights=byte(m,71),ep=byte(m,72),hash=maintainHash&&z.zobristTablesLoaded();
+    const w=this.writableWords(),m=w,side=byte(m,70),enemy=1-side,own=O+side*2,opp=O+enemy*2,rights=byte(m,71),ep=byte(m,72),hash=maintainHash&&z.zobristTablesLoaded();
     if(hash&&!this.hashReady)this.ensureHash();
     if(!hash)this.hashReady=false;
     if(hash&&ep!==255&&epHashable(w,ep,side))xorKey(w,z.IDX_EP+(ep&7));
@@ -554,7 +563,7 @@ export class Board96 {
   /** Restricted certified endpoint kernel. No intermediate caches escape.
    * Only ordinary moves with no remaining rights use the narrow path. */
   private positionTransition(word:number,facts:number):void{
-    const w=this.words,from=word&63,to=(word>>>6)&63,side=byte(w,70),role=facts&7;
+    const w=this.writableWords(),from=word&63,to=(word>>>6)&63,side=byte(w,70),role=facts&7;
     if(word>=4096||(w[17]>>>24)!==0||(facts&128)){this.transition(word,word===65535?-1:role,false);return;}
     const own=O+side*2,opp=O+(1-side)*2;
     let half=minClock((w[18]>>>16)+1),ep=255;
@@ -582,13 +591,13 @@ export class Board96 {
   private static admitOwnedWords(words:Uint16Array,start:Board96):ValidatedReplay{
     const validation=start.clone(),facts=new Uint8Array(words.buffer,words.byteLength,words.length);
     for(let i=0;i<words.length;i++){
-      const word=words[i],role=word===65535?-1:roleAt(validation.words,word&63);
-      if(!legal(validation.words,validation.words,word,role))throw Error("moves2: illegal move at ply "+(i+1));
+      const word=words[i],role=word===65535?-1:roleAt(validation.#words,word&63);
+      if(!legal(validation.#words,validation.#words,word,role))throw Error("moves2: illegal move at ply "+(i+1));
       // Cache exact role and capture identity only after legality succeeds.
       // Bits 0..2 mover, 3..5 victim (7 absent), 6 castle, 7 EP.
       if(word===65535)facts[i]=63;
       else{
-        const w=validation.words,side=byte(w,70),from=word&63,to=(word>>>6)&63,opp=O+2*(1-side);
+        const w=validation.#words,side=byte(w,70),from=word&63,to=(word>>>6)&63,opp=O+2*(1-side);
         const castle=role===5&&castleIndex(w,side,from,to)>=0;
         const ep=role===0&&to===(w[18]&255)&&(from&7)!==(to&7);
         const victim=ep?0:((w[opp]&lo[to])|(w[opp+1]&hi[to]))?roleAt(w,to):7;
@@ -619,7 +628,7 @@ export class Board96 {
     };
     const scanKeys=(observer:(ply:number,word:number|undefined,hashLo:number,hashHi:number,checkersLo:number,checkersHi:number)=>boolean|void,signal?:AbortSignal):ReplayScanResult=>{
       const b=start.clone();let ply=0;
-      const observe=(word:number|undefined)=>{b.ensureHash();return observer(ply,word,b.words[H],b.words[H+1],b.words[C],b.words[C+1])===false;};
+      const observe=(word:number|undefined)=>{b.ensureHash();return observer(ply,word,b.#words[H],b.#words[H+1],b.#words[C],b.#words[C+1])===false;};
       checkCancelled(signal);
       if(!z.zobristTablesLoaded())throw Error("Board96 hash tables not loaded");
       let stop=observe(undefined);checkCancelled(signal);
@@ -651,7 +660,7 @@ export class Board96 {
       const observe=(word:number|undefined)=>{
         // Exact logical Board96 words 0..19, never hash/checker caches.
         if(out.length!==20)throw Error("Replay position workspace detached");
-        for(let i=0;i<20;i++)out[i]=b.words[i];
+        for(let i=0;i<20;i++)out[i]=b.#words[i];
         return observer(ply,word)===false;
       };
       checkCancelled(signal);let stop=observe(undefined);checkCancelled(signal);
@@ -678,8 +687,8 @@ export class Board96 {
     let ply=0,stop=observer(b.clone(),undefined,0)===false;
     checkCancelled(signal);
     for(;ply<words.length&&!stop;){
-      const word=words[ply],role=word===65535?-1:roleAt(b.words,word&63);
-      if(!legal(b.words,b.words,word,role))throw Error("moves2: illegal move at ply "+(ply+1));
+      const word=words[ply],role=word===65535?-1:roleAt(b.#words,word&63);
+      if(!legal(b.#words,b.#words,word,role))throw Error("moves2: illegal move at ply "+(ply+1));
       const event=moveEventTrusted(b,word);
       b.transition(word,role);ply++;
       stop=observer(b.clone(),event,ply)===false;checkCancelled(signal);
@@ -689,8 +698,8 @@ export class Board96 {
       const tail=b.clone();
       for(;validated<words.length;validated++){
         checkCancelled(signal);
-        const word=words[validated],role=word===65535?-1:roleAt(tail.words,word&63);
-        if(!legal(tail.words,tail.words,word,role))throw Error("moves2: illegal move at ply "+(validated+1));
+        const word=words[validated],role=word===65535?-1:roleAt(tail.#words,word&63);
+        if(!legal(tail.#words,tail.#words,word,role))throw Error("moves2: illegal move at ply "+(validated+1));
         tail.transition(word,role,true,false);
       }
     }
@@ -702,7 +711,7 @@ export class Board96 {
   static fromMoves2(input:Uint16Array|Uint8Array,fen?:string,checked=true,chess960=false):Board96{
     if(checked)assertStableMoves2(input);
     if(input.byteLength&1)throw Error("moves2: truncated 16-bit word");
-    const b=Board96.fromFen(fen,chess960),w=b.words;
+    const b=Board96.fromFen(fen,chess960),w=input.byteLength?b.writableWords():b.#words;
     // Endpoint-only trusted replay never exposes intermediate caches.
     // Checked replay still maintains checkers for every legality decision.
     const deferHash=checked&&input.byteLength>=48,deferCaches=!checked&&input.byteLength>=48;
@@ -733,7 +742,7 @@ export class Board96 {
   /** Initial direct generator: piece targets followed by exact targeted
    * legality. Optimize fused geometry in subsequent A/B rounds. */
   legalMovesIntoReference(out:Uint16Array):number{
-    const w=this.words,m=this.words,side=this.turn,own=O+2*side,o=occ(w);let n=0;
+    const w=this.#words,m=this.#words,side=this.turn,own=O+2*side,o=occ(w);let n=0;
     const emit=(from:number,to:number,role:number)=>{
       const base=from|(to<<6);
       if(role===0&&(to>>>3)===(side?7:0)){
@@ -758,7 +767,7 @@ export class Board96 {
   }
   legalMovesInto(out:Uint16Array):number{
     if(out.length<256)throw Error("Board96 move buffer requires 256 words");
-    const w=this.words,m=this.words,side=this.turn;
+    const w=this.#words,m=this.#words,side=this.turn;
     return nativeMovesInto(w,out);
   }
   /** Caller-owned packed list for a single origin, using the same legal
@@ -766,9 +775,9 @@ export class Board96 {
   legalMovesFromInto(from:number,out:Uint16Array):number{
     if(out.length<256)throw Error("Board96 move buffer requires 256 words");
     if(!Number.isInteger(from)||from<0||from>=64)return 0;
-    return nativeMovesInto(this.words,out,from);
+    return nativeMovesInto(this.#words,out,from);
   }
-  countLegalMoves():number{return nativeMovesInto(this.words,null);}
+  countLegalMoves():number{return nativeMovesInto(this.#words,null);}
   /** Caller owns a reusable prior state; no Undo allocation. */
   makeMove(word:number,prior:Board96):void{
     if(prior===this)throw Error("Board96 undo aliases board");
@@ -779,7 +788,7 @@ export class Board96 {
     if(!Number.isInteger(depth)||depth<0)throw Error("Board96 perft depth");
     if(depth===0)return 1;
     if(depth===1)return this.countLegalMoves();
-    const compact=compactPerft96(this.words,depth);if(compact!==undefined)return compact;
+    const compact=compactPerft96(this.#words,depth);if(compact!==undefined)return compact;
     const boards=Array.from({length:depth},()=>this.clone()),moves=Array.from({length:depth},()=>new Uint16Array(256));
     const visit=(b:Board96,ply:number):number=>{
       const out=moves[ply],n=b.legalMovesInto(out);if(ply===depth-1)return n;
@@ -814,7 +823,7 @@ export class Board96 {
     return null;
   }
   private sanBody(word:number,role:number,castle:number):string{
-    const w=this.words,m=this.words,side=this.turn,from=word&63,to=(word>>>6)&63,promo=word>>>12;
+    const w=this.#words,m=this.#words,side=this.turn,from=word&63,to=(word>>>6)&63,promo=word>>>12;
     let san="";
     if(castle>=0)san=castle%2?"O-O-O":"O-O";
     else {
@@ -854,7 +863,7 @@ export class Board96 {
    * the suffix from the resulting board. Caller guarantees legality. */
   playWithSanTrusted(word:number):string{
     if(word===65535){this.transition(word,-1);return "--";}
-    const w=this.words,from=word&63,to=(word>>>6)&63,side=this.turn,role=roleAt(w,from);
+    const w=this.#words,from=word&63,to=(word>>>6)&63,side=this.turn,role=roleAt(w,from);
     const castle=role===5?castleIndex(w,side,from,to):-1;
     let san=this.sanBody(word,role,castle);
     this.transition(word,role);
@@ -863,7 +872,7 @@ export class Board96 {
   }
   toSan(word:number):string{
     if(word===65535)return "--";
-    const w=this.words,m=w,side=this.turn,from=word&63,to=(word>>>6)&63,role=roleAt(w,from),promo=word>>>12;
+    const w=this.#words,m=w,side=this.turn,from=word&63,to=(word>>>6)&63,role=roleAt(w,from),promo=word>>>12;
     const castle=role===5?castleIndex(m,side,from,to):-1;
     let san=this.sanBody(word,role,castle);
     const targetKing=byte(m,64+1-side);
@@ -888,7 +897,7 @@ export class Board96 {
     if(p===2){const first=token.charCodeAt(0),last=token.charCodeAt(1);
       if(first===45&&last===45||first===90&&(last===79||last===48))return this.isLegal(65535)?65535:-1;
     }
-    const w=this.words,side=this.turn,own=O+2*side,rights=byte(w,71);
+    const w=this.#words,side=this.turn,own=O+2*side,rights=byte(w,71);
     if((p===3||p===5)&&(token.charCodeAt(0)===79||token.charCodeAt(0)===48)&&token.charCodeAt(1)===45&&
         (token.charCodeAt(2)===79||token.charCodeAt(2)===48)&&
         (p===3||token.charCodeAt(3)===45&&(token.charCodeAt(4)===79||token.charCodeAt(4)===48))){
@@ -950,7 +959,7 @@ export class Board96 {
     return n;
   }
   repetitionKeyHex():string{
-    this.ensureHash();const w=this.words,m=this.words,ep=byte(m,72),side=this.turn;
+    this.ensureHash();const w=this.#words,m=this.#words,ep=byte(m,72),side=this.turn;
     if(!epHashable(w,ep,side))return this.zobristHex();
     const step=side?8:-8;
     for(const f of [ep-step-1,ep-step+1]){
@@ -963,7 +972,7 @@ export class Board96 {
   /** FEN using the notation convention that records only a legal EP capture. */
   toFenWithLegalEp():string{return this.formatFen(true);}
   private formatFen(legalEp:boolean):string{
-    const w=this.words;let s="";
+    const w=this.#words;let s="";
     for(let rank=7;rank>=0;rank--){
       const h=rank>>>2,shift=(rank&3)*8,occupied=w[O+h]|w[O+2+h],white=w[O+2+h];
       let bits=(occupied>>>shift)&255,prev=0;
@@ -974,7 +983,7 @@ export class Board96 {
       }
       if(prev<8)s+=8-prev;if(rank)s+="/";
     }
-    const m=this.words,rights=byte(m,71),ep=byte(m,72);
+    const m=this.#words,rights=byte(m,71),ep=byte(m,72);
     let castle="";
     for(let i=0;i<4;i++)if(rights&(1<<i)){
       const c=i<2?1:0,rook=byte(w,66+i),h=c?0:1,shift=c?0:24;
