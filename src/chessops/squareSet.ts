@@ -2,6 +2,15 @@
 // the engine's {lo,hi} bitboards (ADR-014). Same bit layout: square s is
 // `lo` bit s for s < 32, `hi` bit s-32 otherwise; iteration is ascending.
 import type { Color, Square } from "./types.js";
+import {popcountParts} from "../squareSet.js";
+
+function reverse32(v:number):number {
+  v=((v>>>1)&0x55555555)|((v&0x55555555)<<1);
+  v=((v>>>2)&0x33333333)|((v&0x33333333)<<2);
+  v=((v>>>4)&0x0f0f0f0f)|((v&0x0f0f0f0f)<<4);
+  v=((v>>>8)&0x00ff00ff)|((v&0x00ff00ff)<<8);
+  return (v>>>16)|(v<<16);
+}
 
 export class SquareSet implements Iterable<Square> {
   readonly lo: number;
@@ -18,7 +27,7 @@ export class SquareSet implements Iterable<Square> {
     return square < 32 ? new SquareSet(1 << square, 0) : new SquareSet(0, 1 << (square - 32));
   }
   static fromRank(rank: number): SquareSet {
-    return new SquareSet(0xff << (8 * rank), 0);
+    return rank<4?new SquareSet(0xff<<(8*rank),0):new SquareSet(0,0xff<<(8*(rank-4)));
   }
   static fromFile(file: number): SquareSet {
     return new SquareSet(0x01010101 << file, 0x01010101 << file);
@@ -93,36 +102,17 @@ export class SquareSet implements Iterable<Square> {
     return new SquareSet(b(this.hi), b(this.lo));
   }
   rbit64(): SquareSet {
-    // reverse all 64 bits
-    const lo = this.lo >>> 0, hi = this.hi >>> 0;
-    let outLo = 0, outHi = 0;
-    for (let i = 0; i < 32; i++) {
-      if ((lo >>> i) & 1) outHi = (outHi | (1 << (31 - i))) >>> 0;
-      if ((hi >>> i) & 1) outLo = (outLo | (1 << (31 - i))) >>> 0;
-    }
-    return new SquareSet(outLo, outHi);
+    return new SquareSet(reverse32(this.hi),reverse32(this.lo));
   }
   minus64(other: SquareSet): SquareSet {
-    // 64-bit integer subtraction a - b (signed representation, baseline-exact)
-    const lo = this.lo - other.lo;
-    const hi = this.hi - other.hi - (this.lo < other.lo ? 1 : 0);
-    return new SquareSet(lo, hi);
+    // The halves are signed representations of unsigned words. Borrow is
+    // determined by unsigned comparison, including the sign-bit boundary.
+    return new SquareSet(this.lo-other.lo,this.hi-other.hi-((this.lo>>>0)<(other.lo>>>0)?1:0));
   }
   equals(other: SquareSet): boolean {
     return this.lo === other.lo && this.hi === other.hi;
   }
-  size(): number {
-    // unsigned popcount (lo/hi may hold signed int32 representations)
-    let v = this.lo >>> 0;
-    v = v - ((v >>> 1) & 0x55555555);
-    v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
-    let n = ((v + (v >>> 4)) & 0x0f0f0f0f) % 255;
-    let w = this.hi >>> 0;
-    w = w - ((w >>> 1) & 0x55555555);
-    w = (w & 0x33333333) + ((w >>> 2) & 0x33333333);
-    n += ((w + (w >>> 4)) & 0x0f0f0f0f) % 255;
-    return n;
-  }
+  size(): number { return popcountParts(this.lo,this.hi); }
   isEmpty(): boolean {
     return this.lo === 0 && this.hi === 0;
   }
@@ -184,7 +174,7 @@ export class SquareSet implements Iterable<Square> {
     }
   }
   *reversed(): Iterable<Square> {
-    for (let s = 63; s >= 0; s--) if (this.has(s)) yield s;
+    for(let h=1;h>=0;h--){let bits=h?this.hi:this.lo;while(bits){const i=31-Math.clz32(bits);yield h*32+i;bits&=~(1<<i);}}
   }
 }
 

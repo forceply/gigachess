@@ -67,6 +67,7 @@ export class Castles {
   }
   /** Reconstitute public castling metadata from the authoritative native rights. */
   static fromNative(native:Board96):Castles {
+    if(native.castlingRights===15&&native.kingSquare(1)===4&&native.kingSquare(0)===60&&native.castleRookSquare(0)===7&&native.castleRookSquare(1)===0&&native.castleRookSquare(2)===63&&native.castleRookSquare(3)===56)return Castles.default();
     const c=Castles.empty();let lo=0,hi=0;
     for(let i=0;i<4;i++){
       const sq=native.castleRookSquare(i);if(sq===undefined)continue;

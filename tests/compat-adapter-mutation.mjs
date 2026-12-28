@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {Chess as Peer} from "chessops/chess";
 import {parseFen as peerFen} from "chessops/fen";
+import {SquareSet as PeerSet} from "chessops/squareSet";
 import {Board96} from "../dist/nativeBoard96.js";
 import {Chess,parseFen,SquareSet} from "../dist/chessops/index.js";
 const norm=m=>[...m].map(([k,v])=>[k,[...v]]).sort((a,b)=>a[0]-b[0]);
@@ -50,3 +51,15 @@ a.turn="black";b.turn="black";check(a,b);
 a.turn="white";b.turn="white";a.castles.castlingRights=SquareSet.empty();b.castles.castlingRights=b.castles.castlingRights.diff(b.castles.castlingRights);check(a,b);
 a.reset();b.reset();check(a,b);
 console.log("Adapter generation, mutation, ownership, stale context and clone tests PASS");
+
+const bits=s=>[s.lo,s.hi];
+for(let r=0;r<8;r++)assert.deepEqual(bits(SquareSet.fromRank(r)),bits(PeerSet.fromRank(r)));
+let seed=0x19a47b21;const next=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed|0};
+for(let i=0;i<10000;i++){
+ const l=next(),h=next(),m=next(),n=next(),a=new SquareSet(l,h),b=new PeerSet(l,h),x=new SquareSet(m,n),y=new PeerSet(m,n);
+ assert.deepEqual(bits(a.minus64(x)),bits(b.minus64(y)));
+ assert.deepEqual(bits(a.rbit64()),bits(b.rbit64()));
+ assert.deepEqual([...a.reversed()],[...b.reversed()]);
+ assert.equal(a.size(),b.size());
+}
+console.log("10,000 independently checked SquareSet arithmetic and scan cases PASS");

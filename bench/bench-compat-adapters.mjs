@@ -11,11 +11,12 @@ import {Chess as RefOps} from "chessops/chess";
 import * as RefFen from "chessops/fen";
 import * as RefSan from "chessops/san";
 import * as RefDebug from "chessops/debug";
+import {SquareSet as RefSet} from "chessops/squareSet";
 
 const base=process.env.BASELINE_DIST;
 if(!base) throw new Error("BASELINE_DIST must be the dist directory of the installed published 0.8.0 package");
-const load=async d=>({js:(await import(pathToFileURL(resolve(d,"chessjs.js")))).Chess,ops:(await import(pathToFileURL(resolve(d,"chessops/chess.js")))).Chess,fen:await import(pathToFileURL(resolve(d,"chessops/fen.js"))),san:await import(pathToFileURL(resolve(d,"chessops/san.js"))),debug:await import(pathToFileURL(resolve(d,"chessops/debug.js")))});
-const ref={js:RefJs,ops:RefOps,fen:RefFen,san:RefSan,debug:RefDebug},old=await load(base),candidate=await load("./dist");
+const load=async d=>({js:(await import(pathToFileURL(resolve(d,"chessjs.js")))).Chess,ops:(await import(pathToFileURL(resolve(d,"chessops/chess.js")))).Chess,fen:await import(pathToFileURL(resolve(d,"chessops/fen.js"))),san:await import(pathToFileURL(resolve(d,"chessops/san.js"))),debug:await import(pathToFileURL(resolve(d,"chessops/debug.js"))),set:(await import(pathToFileURL(resolve(d,"chessops/squareSet.js")))).SquareSet});
+const ref={js:RefJs,ops:RefOps,fen:RefFen,san:RefSan,debug:RefDebug,set:RefSet},old=await load(base),candidate=await load("./dist");
 const variants=[ref,old,candidate], labels=["reference","published080","candidate"];
 const start="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const fens=[start,"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1","8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1","4k3/P7/8/8/8/8/7p/4K3 w - - 0 1","4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1","4k3/8/8/8/4r3/8/4R3/4K3 w - - 0 1"];
@@ -59,6 +60,12 @@ lane("chessops/clone","clone",pq,(_v,s,i)=>s[i%s.length].clone(),p=>[p.turn,p.bo
 lane("chessops/san-render","makeSan",v=>v.ops.default(),(v,s)=>v.san.makeSan(s,normalMoves[0]));
 lane("chessops/san-parse","parseSan",v=>v.ops.default(),(v,s)=>v.san.parseSan(s,"e4"),x=>[x.from,x.to,x.promotion??null]);
 lane("chessops/checked-replay","default + isLegal + play + FEN",retain,v=>{const p=v.ops.default();for(const m of normalMoves){assert(p.isLegal(m));p.play(m)}return v.fen.makeFen(p.toSetup())});
+const sets=v=>Array.from({length:64},(_,i)=>new v.set((0x9e3779b9*(i+1))|0,(0x811c9dc5*(i+3))|0));
+const bits=s=>[s.lo,s.hi];
+lane("chessops/set-size","SquareSet.size",sets,(_v,s,i)=>s[i%64].size());
+lane("chessops/set-rbit","SquareSet.rbit64",sets,(_v,s,i)=>s[i%64].rbit64(),bits);
+lane("chessops/set-minus","SquareSet.minus64",sets,(_v,s,i)=>s[i%64].minus64(s[(i+17)%64]),bits);
+lane("chessops/set-reversed","SquareSet.reversed complete array",sets,(_v,s,i)=>[...s[i%64].reversed()]);
 function med(a){const x=[...a].sort((a,b)=>a-b);return x[Math.floor(x.length/2)]}
 function ratioCI(a,b){const x=a.map((y,i)=>Math.log(y/b[i])),m=x.reduce((s,v)=>s+v,0)/x.length,sd=Math.sqrt(x.reduce((s,v)=>s+(v-m)**2,0)/(x.length-1));const t=x.length===9?2.306:2.262;return {ratio:Math.exp(m),low:Math.exp(m-t*sd/Math.sqrt(x.length)),high:Math.exp(m+t*sd/Math.sqrt(x.length))}}
 let sink=0;const blocks=9, result=[];
