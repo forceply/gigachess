@@ -1,0 +1,42 @@
+name: Native SAN token residual browser calibration
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/calibrate-native-san-token-browser]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: {browser: [chromium, webkit]}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Exact same-source control and browser environment
+        shell: bash
+        run: |
+          mkdir -p tmp/parent-src tmp/browser-tools tmp/guard-evidence
+          git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          test "$(git rev-parse HEAD:src)" = "$(git rev-parse cecdf4b8f34af39006b80b3e510c23f2093b3205:src)"
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - name: Independent actual browser workflows A/A/B
+        env:
+          BROWSER: ${{ matrix.browser }}
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          BROWSER_REPORT: tmp/guard-evidence/browser-guards.json
+        run: node bench/calibrate-native-san-token-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-token-browser-guards-${{ matrix.browser }}
+          path: tmp/guard-evidence
+          if-no-files-found: error
