@@ -101,8 +101,22 @@ jobs:
           BLOCKS: '12'
           MINIMUM_MS: '45'
         run: |
-          COMPAT_REPORT=tmp/combined-evidence/isolated-0151.json node bench/bench-compat-adapters-isolated.mjs
-          CHESSOPS_REFERENCE_DIST=tmp/native-pack/node_modules/chessops/dist COMPAT_PREFIX=chessops/ COMPAT_REPORT=tmp/combined-evidence/isolated-0152.json node bench/bench-compat-adapters-isolated.mjs
+          COMPAT_REPORT=tmp/combined-evidence/isolated-0151.json node bench/bench-compat-adapters-duplicate-controls.mjs
+          CHESSOPS_REFERENCE_DIST=tmp/native-pack/node_modules/chessops/dist COMPAT_PREFIX=chessops/ COMPAT_REPORT=tmp/combined-evidence/isolated-0152.json node bench/bench-compat-adapters-duplicate-controls.mjs
+      - name: Node22 hot e2 mixed and lone duplicate controls (raw and same useful result)
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '22'
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/parent-src/dist
+          CANDIDATE_DIST: tmp/candidate-pack/consumer/node_modules/gigachess/dist
+          CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
+          COMPAT_PREFIX: chessops/
+          BLOCKS: '12'
+          MINIMUM_MS: '45'
+        run: |
+          COMPAT_LANES=chessops/dests-hot-e2 ORDER_SEED=91337 COMPAT_REPORT=tmp/combined-evidence/hot-e2-raw-lone.json node bench/bench-compat-adapters-duplicate-controls.mjs
+          TIMED_NORMALIZED=1 ORDER_SEED=22719 COMPAT_REPORT=tmp/combined-evidence/hot-e2-normalized-mixed.json node bench/bench-compat-adapters-duplicate-controls.mjs
+          TIMED_NORMALIZED=1 COMPAT_LANES=chessops/dests-hot-e2 ORDER_SEED=91337 COMPAT_REPORT=tmp/combined-evidence/hot-e2-normalized-lone.json node bench/bench-compat-adapters-duplicate-controls.mjs
       - name: Targeted SAN and Chess.js paired guards plus native duplicate controls
         shell: bash
         env:
