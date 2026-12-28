@@ -1,0 +1,141 @@
+name: Cold startup and package-entry qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [perf/optimize-cold-source]
+permissions:
+  contents: read
+jobs:
+  node:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: macos-15, node: '24'}
+          - {os: windows-latest, node: '24'}
+          - {os: windows-11-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact immutable released and f55 baseline
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/cold-evidence tmp/parent-src tmp/candidate-pack
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/cold-evidence/registry-pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          cp tmp/native-pack/package-lock.json tmp/cold-evidence/registry-lock.json
+          git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          npx --no-install esbuild tmp/parent-src/dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/parent-src/dist/fast --entry-names=index --chunk-names=[name]-[hash]
+          git rev-parse HEAD > tmp/cold-evidence/commit.txt
+          node -p 'JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpu:require("os").cpus()[0].model},null,2)' > tmp/cold-evidence/environment.json
+      - name: Full correctness and generated canonical proof
+        shell: bash
+        run: |
+          npm test
+          npm run test:board96
+          node scripts/generate-canonical-start.mjs --check
+          node tests/final-shared-boundaries.mjs
+          node tests/native-destination-projection.mjs
+          node tests/adapter-square-set-size.mjs
+          node tests/native-startup-san-fen.mjs
+          node tests/native-existence-verbose.mjs
+          node tests/cold-node-entrypoints.mjs
+      - name: Actual archived package, external consumer and truthful size
+        shell: bash
+        run: |
+          npm pack --pack-destination tmp/candidate-pack --json > tmp/cold-evidence/candidate-pack.json
+          npm install --prefix tmp/candidate-pack/consumer --ignore-scripts --no-audit --no-fund --offline ./tmp/candidate-pack/gigachess-0.9.0.tgz
+          cp tests/cold-node-entrypoints.mjs tmp/candidate-pack/consumer/test.mjs
+          node tmp/candidate-pack/consumer/test.mjs
+          node bench/bench-bundle.mjs --entry core > tmp/cold-evidence/bundle-size.txt
+      - name: Paired cold import, useful result and fully-ready package paths
+        shell: bash
+        env:
+          COLD_ARMS: '{"released":"tmp/native-pack/node_modules/gigachess/dist","baseline":"tmp/parent-src/dist","candidate":"tmp/candidate-pack/consumer/node_modules/gigachess/dist"}'
+          COLD_FAST_ARMS: '{"candidate":"tmp/candidate-pack/consumer/node_modules/gigachess/dist"}'
+          COLD_CHESSOPS152: tmp/native-pack/node_modules/chessops
+          COLD_BLOCKS: '20'
+          COLD_REPORT: tmp/cold-evidence/cold.json
+        run: node bench/bench-cold-startup-review.mjs
+      - name: Isolated warmed same-binary and candidate guard
+        env:
+          PARENT_DIST: tmp/parent-src/dist
+          CANDIDATE_DIST: tmp/candidate-pack/consumer/node_modules/gigachess/dist
+          WARM_REPORT: tmp/cold-evidence/warm.json
+        run: node bench/bench-cold-startup-warm-guard.mjs
+      - name: Matched warmed compatibility public entrypoints (both peers)
+        env:
+          BASELINE_DIST: tmp/parent-src/dist
+          BASELINE_LABEL: f55
+          CANDIDATE_DIST: tmp/candidate-pack/consumer/node_modules/gigachess/dist
+        shell: bash
+        run: |
+          COMPAT_REPORT=tmp/cold-evidence/adapters-0151.json node --expose-gc bench/bench-compat-adapters.mjs
+          CHESSOPS_REFERENCE_DIST=tmp/native-pack/node_modules/chessops/dist COMPAT_PREFIX=chessops/ COMPAT_REPORT=tmp/cold-evidence/adapters-0152.json node --expose-gc bench/bench-compat-adapters.mjs
+          node -e 'for(const p of ["adapters-0151","adapters-0152"]){const bad=require("./tmp/cold-evidence/"+p+".json").result.filter(x=>x.status!=="matched");if(bad.length)throw Error(JSON.stringify(bad))}'
+      - name: Quick existing 24 gates
+        shell: bash
+        env: {BENCH_ALLOW_NODE: '1'}
+        run: node --expose-gc bench/bench-real.mjs --quick | tee tmp/cold-evidence/quick.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cold-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/cold-evidence
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: {browser: [chromium, webkit]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Prepare exact browser baseline and tools
+        shell: bash
+        run: |
+          mkdir -p tmp/cold-browser tmp/browser-tools tmp/parent-src tmp/candidate-pack
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+          git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          npm pack --pack-destination tmp/candidate-pack --json > tmp/cold-browser/package.json
+          tar -xzf tmp/candidate-pack/gigachess-0.9.0.tgz -C tmp/candidate-pack
+          git rev-parse HEAD > tmp/cold-browser/commit.txt
+      - name: Direct browser ESM cold and exact optional preload
+        env:
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          BROWSER: ${{ matrix.browser }}
+          PARENT_DIST: tmp/parent-src/dist
+          CANDIDATE_DIST: tmp/candidate-pack/package/dist
+          BROWSER_READY_REPORT: tmp/cold-browser/ready.json
+        run: node bench/bench-cold-browser-ready.mjs
+      - name: Browser adapter parity and warm paths
+        env:
+          BASELINE_DIST: tmp/parent-src/dist
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          BROWSER: ${{ matrix.browser }}
+          BROWSER_REPORT: tmp/cold-browser/adapters.json
+        run: node bench/compat-adapter-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cold-browser-${{ matrix.browser }}
+          path: tmp/cold-browser
+          if-no-files-found: error
