@@ -880,22 +880,39 @@ export class Board96 {
   private resolveSan(san:string,strictCapture:boolean,all?:false):number;
   private resolveSan(san:string,strictCapture:boolean,all:true):number|number[];
   private resolveSan(san:string,strictCapture:boolean,all=false):number|number[]{
-    const token=san.trim().replace(/0/g,"O").replace(/[!?+#]+$/,"");
-    if(token==="--"||token==="ZO")return this.isLegal(65535)?65535:-1;
+    // Read the exact existing SAN grammar from its fixed destination suffix.
+    // No normalization/replacement strings, regexp match or capture array.
+    const token=san.trim();let p=token.length;
+    while(p){const c=token.charCodeAt(p-1);if(c!==33&&c!==63&&c!==43&&c!==35)break;p--;}
+    if(p===2){const first=token.charCodeAt(0),last=token.charCodeAt(1);
+      if(first===45&&last===45||first===90&&(last===79||last===48))return this.isLegal(65535)?65535:-1;
+    }
     const w=this.words,side=this.turn,own=O+2*side,rights=byte(w,71);
-    if(token==="O-O"||token==="O-O-O"){
-      const i=(side?0:2)+(token==="O-O-O"?1:0);
+    if((p===3||p===5)&&(token.charCodeAt(0)===79||token.charCodeAt(0)===48)&&token.charCodeAt(1)===45&&
+        (token.charCodeAt(2)===79||token.charCodeAt(2)===48)&&
+        (p===3||token.charCodeAt(3)===45&&(token.charCodeAt(4)===79||token.charCodeAt(4)===48))){
+      const i=(side?0:2)+(p===5?1:0);
       if(!(rights&(1<<i)))return -1;
       const word=byte(w,64+side)|(byte(w,66+i)<<6);
       return legal(w,w,word)?word:-1;
     }
-    const match=/^([NBRQK])?([a-h])?([1-8])?(x)?([a-h])([1-8])(?:=?([NBRQ]))?$/.exec(token);
-    if(!match)return -1;
-    const [,piece,file,rank,capture,dFile,dRank,prom]=match,role=piece?"PNBRQK".indexOf(piece):0,promo=prom?" NBRQ".indexOf(prom):0;
-    if(role!==0&&promo||role===0&&rank||role===0&&!!file!==!!capture)return -1;
-    const to=(dRank.charCodeAt(0)-49)*8+dFile.charCodeAt(0)-97,ep=byte(w,72);
-    const opp=O+2*(1-side),actualCapture=!!((w[opp]&lo[to])|(w[opp+1]&hi[to]))||(role===0&&to===ep&&!!file);
-    if(strictCapture&&!!capture!==actualCapture)return -1;
+    if(p<2)return -1;
+    const trailing=token.charCodeAt(p-1);
+    const promo=trailing===78?1:trailing===66?2:trailing===82?3:trailing===81?4:0;
+    if(promo){p--;if(p&&token.charCodeAt(p-1)===61)p--;if(p<2)return -1;}
+    const dRank=token.charCodeAt(--p)-49,dFile=token.charCodeAt(--p)-97;
+    if(dRank<0||dRank>7||dFile<0||dFile>7)return -1;
+    const capture=p!==0&&token.charCodeAt(p-1)===120;if(capture)p--;
+    let rank=-1,file=-1,role=0;
+    if(p){const c=token.charCodeAt(p-1)-49;if(c>=0&&c<=7){rank=c;p--;}}
+    if(p){const c=token.charCodeAt(p-1)-97;if(c>=0&&c<=7){file=c;p--;}}
+    if(p===1){const c=token.charCodeAt(0);role=c===78?1:c===66?2:c===82?3:c===81?4:c===75?5:-1;
+      if(role<0)return -1;
+    }else if(p!==0)return -1;
+    if(role!==0&&promo||role===0&&rank>=0||role===0&&(file>=0)!==capture)return -1;
+    const to=dRank*8+dFile,ep=byte(w,72);
+    const opp=O+2*(1-side),actualCapture=!!((w[opp]&lo[to])|(w[opp+1]&hi[to]))||(role===0&&to===ep&&file>=0);
+    if(strictCapture&&capture!==actualCapture)return -1;
     const o=occ(w);
     // The SAN file hint is not a direction constraint in tolerant mode.
     // Include both reverse pawn attacks and possible straight origins;
@@ -908,7 +925,7 @@ export class Board96 {
       let bits=w[role*2+h]&w[own+h]&(h?at.hi:at.lo);
       while(bits){
         const from=h*32+31-Math.clz32(bits&-bits);bits&=bits-1;
-        if(file&&(from&7)!==file.charCodeAt(0)-97||rank&&(from>>>3)!==rank.charCodeAt(0)-49)continue;
+        if(file>=0&&(from&7)!==file||rank>=0&&(from>>>3)!==rank)continue;
         const word=from|(to<<6)|(promo<<12);
         if(legal(w,w,word,role)){
           if(unique===-1)unique=word;

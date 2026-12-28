@@ -27,3 +27,6 @@ function verify(b){
 for(const words of games){const b=Board96.fromFen();for(let i=0;i<words.length;i++){if(i%13===0)verify(b);b.playTrusted(words[i]);}}
 for(const fen of ["4k3/P7/8/3pP3/8/8/8/4K3 w - d6 17 42","k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 1","1r5k/P7/8/8/8/8/8/7K w - - 0 1","4k3/8/8/8/8/8/p7/4K3 b - - 0 1"])verify(Board96.fromFen(fen));
 console.log({positions,queries});
+
+// Exhaustive bounded spelling and diagnostic grammar regression.
+await import("./san-token-grammar.mjs");
