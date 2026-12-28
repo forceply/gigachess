@@ -1,0 +1,46 @@
+name: Published native 0.9.0 competition
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/native-090-public-api-matrix]
+    paths: ['bench/bench-native-090-competition.mjs', '.github/workflows/native-090-competition.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: macos-15, node: '24'}
+          - {os: windows-latest, node: '24'}
+          - {os: windows-11-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}'}
+      - name: Verify actual registry tarballs
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/native-evidence
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/native-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          cp tmp/native-pack/package-lock.json tmp/native-evidence/registry-lock.json
+          node bench/verify-native-090-pack.mjs
+          git rev-parse HEAD > tmp/native-evidence/commit.txt
+          node -p 'JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpus:require("os").cpus().map(x=>x.model)},null,2)' > tmp/native-evidence/environment.json
+      - name: Native equivalent public API matrix
+        shell: bash
+        run: node bench/bench-native-090-competition.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native090-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/native-evidence
+          if-no-files-found: error
