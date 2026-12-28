@@ -23,10 +23,11 @@ import { makeUci as coMakeUci } from "chessops/util";
 const PAWN = 0, KNIGHT = 1, BISHOP = 2, ROOK = 3, QUEEN = 4, KING = 5;
 const CO_ROLE = { [KNIGHT]: "knight", [BISHOP]: "bishop", [ROOK]: "rook", [QUEEN]: "queen" };
 
-// Chess960 / X-FEN samples: SP000 (bbqnnrkr, rooks a/h), standard SP518,
+// Chess960 / X-FEN samples: SP000 (bbqnnrkr, rooks f/h, see 960-pos0
+// in tests/position-keys-v1.tsv), standard SP518,
 // and a Shredder-castling sample (rooks d/h → D/H files).
 const CHESS960_SAMPLES = [
-  "bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w HAha - 0 1",
+  "bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w HFhf - 0 1",
   "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
   "bbnrkqnr/pppppppp/8/8/8/8/PPPPPPPP/BBNRKQNR w DHdh - 0 1",
 ];
