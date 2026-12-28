@@ -1,0 +1,71 @@
+name: Cold native dependency-graph isolation
+on:
+  push:
+    branches: [perf/cold-native-dependency-graph]
+permissions:
+  contents: read
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest,node: '22'}
+          - {os: ubuntu-latest,node: '24'}
+          - {os: ubuntu-24.04-arm,node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Build candidate and two exact earlier source trees
+        shell: bash
+        run: |
+          npm run build
+          mkdir -p tmp/graph-evidence tmp/source tmp/ctx
+          git archive 27bfa39e7ef87813500005d15b24a7ca5f102ce8 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/source
+          git archive 6cee4c6cef8774e3bb48b3716d2a580c8e9a57e4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/ctx
+          for p in tmp/source tmp/ctx;do
+            npx --no-install tsc -p "$p/tsconfig.build.json"
+            npx --no-install esbuild "$p/dist/fast.js" --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir="$p/dist/fast" --entry-names=index --chunk-names=[name]-[hash]
+          done
+          node -p 'JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpu:require("os").cpus()[0].model},null,2)' > tmp/graph-evidence/env.json
+      - name: Exact independent attacks, mutation, Chess960 and perft contract
+        shell: bash
+        run: |
+          node tests/cold-readonly-attackers.mjs
+          node tests/castling.mjs
+          node tests/compat-adapter-mutation.mjs
+          node tests/chessops-board96.mjs
+          node tests/board96-960.mjs
+          node tests/perft-compact-differential.mjs
+          node scripts/generate-canonical-start.mjs --check
+      - name: Warm current-source control, read-only context, and native clearance split
+        env:
+          WARM_ARMS: '{"A":"tmp/source/dist","A2":"tmp/source/dist","ctx":"tmp/ctx/dist","B":"dist"}'
+          WARM_REPORT: tmp/graph-evidence/warm.json
+        run: node bench/bench-cold-startup-warm-guard.mjs
+      - name: Context operation parity and warm measurement
+        env:
+          BASELINE_DIST: tmp/source/dist
+          BASELINE_LABEL: source-only
+          CANDIDATE_DIST: dist
+          COMPAT_PREFIX: chessops/context
+          COMPAT_REPORT: tmp/graph-evidence/context.json
+        run: node --expose-gc bench/bench-compat-adapters.mjs
+      - name: Actual import and useful cold operations, candidate vs source-only
+        env:
+          COLD_ARMS: '{"baseline":"tmp/source/dist","ctx":"tmp/ctx/dist","candidate":"dist"}'
+          COLD_CASES: index.js,core.js,fast/index.js,chessjs.js,chessops/chess.js
+          COLD_BLOCKS: '20'
+          COLD_REPORT: tmp/graph-evidence/cold.json
+        run: node bench/bench-cold-startup-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graph-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/graph-evidence
+          if-no-files-found: error
