@@ -8,7 +8,6 @@ import { Board, boardEquals } from "./board.js";
 import { canonicalStartDestinations } from "./canonicalStart.js";
 import { SquareSet } from "./squareSet.js";
 import type { Setup } from "./setup.js";
-import { boardToEngine } from "./convert.js";
 import { isDrop } from "./types.js";
 import type { ByCastlingSide, ByColor, CastlingSide, Color, Move, Rules, Square } from "./types.js";
 import { Board96, type Variant } from "../nativeBoard96.js";
@@ -258,7 +257,7 @@ export abstract class Position {
 
   kingAttackers(square: Square, attacker: Color, occupied: SquareSet): SquareSet {
     const r = engineAttacks.attackersTo(
-      boardToEngine(this.board),
+      this.board._b,
       square,
       attacker === "white" ? (0 as never) : (1 as never),
       { lo: occupied.lo >>> 0, hi: occupied.hi >>> 0 },
@@ -276,7 +275,7 @@ export abstract class Position {
     let bl=0,bh=0,cl=0,ch=0;
     if(king!==undefined){
       const enemy=state[them];
-      const check=engineAttacks.attackersTo(boardToEngine(this.board),king,them==="white"?(0 as never):(1 as never),o);
+      const check=engineAttacks.attackersTo(this.board._b,king,them==="white"?(0 as never):(1 as never),o);
       cl=check.lo;ch=check.hi;
       // Potential opposing sliders on empty rays, not occupied attacks.
       // A single intervening piece (either colour) is a context blocker.
