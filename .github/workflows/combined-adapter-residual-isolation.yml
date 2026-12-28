@@ -12,9 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, node: '22'}
           - {os: ubuntu-latest, node: '24'}
           - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: macos-15, node: '24'}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +41,8 @@ jobs:
           BASELINE_DIST: tmp/parent-src/dist
           CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
           RESIDUAL_OUTPUT: tmp/adapter-residual
+          RESIDUAL_RAW: '1'
+          RESIDUAL_VARIANTS: combined,board-revert,board-order,dest-revert,castle-revert,size-revert,board-dest,canonical-first,canonical-first-board-order
         run: node bench/qualify-combined-adapter-residuals.mjs
       - uses: actions/upload-artifact@v4
         if: always()

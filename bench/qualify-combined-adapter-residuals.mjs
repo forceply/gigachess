@@ -53,8 +53,9 @@ try{
 assert.equal(git("diff","--",...paths),"");
 const baseDist=resolve(process.env.BASELINE_DIST);
 const ref=resolve(process.env.CHESSOPS_REFERENCE_DIST);
-const common={BASELINE_DIST:baseDist,CHESSOPS_REFERENCE_DIST:ref,COMPAT_EXTRA_CTOR:"1",TIMED_NORMALIZED:"1",BLOCKS:"12",MINIMUM_MS:"40",MAXIMUM_ITERATIONS:"2000000",ORDER_SEED:"713724"};
-const lanes="chessops/default-dest-count,chessops/default,diagnostic/default-occupied-count,chessops/dests-hot-e2,chessops/dests-mixed,chessops/all-dests,chessops/set-size,diagnostic/set-size-sparse";
+const rawMixed=process.env.RESIDUAL_RAW==="1";
+const common={BASELINE_DIST:baseDist,CHESSOPS_REFERENCE_DIST:ref,COMPAT_EXTRA_CTOR:"1",TIMED_NORMALIZED:rawMixed?"0":"1",BLOCKS:"12",MINIMUM_MS:rawMixed?"45":"40",MAXIMUM_ITERATIONS:rawMixed?"200000":"2000000",ORDER_SEED:"713724"};
+const lanes=(rawMixed?"chessops/fen-start,chessops/fen-mixed,":"")+"chessops/default-dest-count,chessops/default,diagnostic/default-occupied-count,chessops/dests-hot-e2,chessops/dests-mixed,chessops/all-dests,chessops/set-size,diagnostic/set-size-sparse";
 for(const name of selected.filter(n=>n!=="native-chess-revert")){
  const candidate=resolve(out,name);
  run("bench/bench-compat-adapters-duplicate-controls.mjs",[],{...common,CANDIDATE_DIST:candidate,COMPAT_EXTRA_SPARSE:"1",COMPAT_LANES:lanes,COMPAT_REPORT:resolve(out,name+".json")});
@@ -64,6 +65,7 @@ if(selected.includes("native-chess-revert")){
   run("bench/bench-chessjs-residuals.mjs",[],{BASELINE_DIST:baseDist,CANDIDATE_DIST:resolve(out,name),COMPAT_LANES:"chessjs/perft-d2",ORDER_SEED:"787813",COMPAT_REPORT:resolve(out,name+"-perft.json")});
  }
 }
+if(rawMixed)process.exit(0);
 const cold={baseline:baseDist,...Object.fromEntries(selected.filter(n=>n!=="native-chess-revert").map(n=>[n,resolve(out,n)]))};
 run("bench/bench-cold-startup-review.mjs",[],{COLD_ARMS:JSON.stringify(cold),COLD_CASES:"chessops/chess.js",COLD_CHESSOPS152:resolve(ref,".."),COLD_BLOCKS:"12",COLD_REPORT:resolve(out,"cold.json")});
 
