@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://forceply.com/libraries/gigachess"><strong>Project website</strong></a> · <a href="https://forceply.com/developers">Developer recipes</a> · <a href="https://forceply.com/benchmarks">Benchmarks</a>
+  <a href="https://forceply.com/libraries/gigachess"><strong>Project website</strong></a> · <a href="https://forceply.com/developers">Developer recipes</a> · <a href="https://forceply.com/benchmarks/gigachess">Benchmarks</a>
 </p>
 
 ---
