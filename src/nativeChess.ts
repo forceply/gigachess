@@ -35,8 +35,7 @@ const ROLE_CHARS: Record<number, PieceChar> = {
 
 export type HistoryEntry={readonly before:Board96;readonly after:Board96;readonly word:number;readonly san:string;readonly verbose:VerboseMove};
 function fenOf(b:Board96):string{
-  const fen=b.toFen();if(b.epSquare===null||b.hasLegalEp())return fen;
-  const fields=fen.split(" ");fields[3]="-";return fields.join(" ");
+  return b.toFenWithLegalEp();
 }
 function describe(b:Board96,word:number,after:Board96,san:string):VerboseMove{
  const color=b.turn?"w":"b",before=fenOf(b),end=fenOf(after);
