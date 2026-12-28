@@ -1,0 +1,64 @@
+name: Native owned projections bounded constructor screen
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/optimize-native-owned-projection-residuals]
+permissions:
+  contents: read
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+        variant: [iterator, copy-set, adopt-typed, adopt-slice, adopt-buffer]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.os == 'ubuntu-latest' && '22' || '24' }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Exact peers and frozen baseline
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/parent-src tmp/candidate-src tmp/owned-evidence
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/owned-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          git archive f6fc07fb9439701516d53bbaa7145505479cadd3 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          git archive HEAD src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/candidate-src
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          node bench/screen-native-owned-constructor.mjs tmp/candidate-src ${{ matrix.variant }}
+          npx --no-install tsc -p tmp/candidate-src/tsconfig.build.json
+          git rev-parse HEAD > tmp/owned-evidence/commit.txt
+          git rev-parse HEAD:src > tmp/owned-evidence/runtime-tree-before-screen.txt
+          sha256sum tmp/candidate-src/src/nativeBoard96.ts tmp/candidate-src/src/squareSet.ts > tmp/owned-evidence/scratch-source-sha256.txt
+          diff -u src/nativeBoard96.ts tmp/candidate-src/src/nativeBoard96.ts > tmp/owned-evidence/scratch.patch || test "$?" = 1
+      - name: Exact iterator and independent state parity checks
+        shell: bash
+        run: |
+          cp -a tmp/candidate-src/dist ./dist
+          node tests/native-square-iteration.mjs
+          node tests/native-board.mjs
+          node tests/board96-native.mjs
+          node tests/board96-960.mjs
+          node tests/move-list-ownership.mjs
+          node tests/initial-template-ownership.mjs
+          node tests/explicit-variant.mjs
+      - name: Isolated matched useful output and first mutation guards
+        env:
+          NATIVE_OWNED_ARMS: '{"A":"tmp/parent-src/dist","A2":"tmp/parent-src/dist","B":"tmp/candidate-src/dist","B2":"tmp/candidate-src/dist"}'
+          NATIVE_OWNED_VARIANT: ${{ matrix.variant }}
+          NATIVE_OWNED_REPORT: tmp/owned-evidence/projection.json
+        run: node bench/bench-native-owned-projection.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-owned-${{ matrix.os }}-${{ matrix.variant }}
+          path: tmp/owned-evidence
+          if-no-files-found: error

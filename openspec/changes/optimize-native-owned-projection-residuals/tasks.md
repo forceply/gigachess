@@ -1,0 +1,5 @@
+- [x] Identify exact native loss cells and distinguish API/ownership vs work composition.
+- [x] Implement native scalar ascending and additive descending owned output, test exact 100,006 signed/unsigned masks and iterator independence.
+- [ ] Screen independent typed allocation/copy variants and public complete output against actual peer, frozen source and A/A+B/B controls.
+- [ ] Retain only measured useful improvements, verify full ownership/variant/replay/hash/binary/native/adapter correctness and broad original guards.
+- [ ] Qualify immutable selected source on full six-platform standard matrix and both browsers, retain all remaining losses and obtain independent review. No publication.

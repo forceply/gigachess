@@ -150,19 +150,31 @@ export function equals(a: SquareSet, b: SquareSet): boolean {
   return (a.lo >>> 0) === (b.lo >>> 0) && (a.hi >>> 0) === (b.hi >>> 0);
 }
 
+/** Ascending native squares; numeric local masks are independent of caller edits. */
 export function* iter(set: SquareSet): Iterable<number> {
-  let cur: SquareSet = { lo: set.lo >>> 0, hi: set.hi >>> 0 };
-  let sq: number | undefined;
-  while ((sq = first(cur)) !== undefined) {
-    yield sq;
-    cur = minus(cur, singleton(sq));
-  }
+  let lo=set.lo>>>0,hi=set.hi>>>0;
+  while(lo){const bit=lo&-lo;yield 31-Math.clz32(bit);lo^=bit;}
+  while(hi){const bit=hi&-hi;yield 63-Math.clz32(bit);hi^=bit;}
+}
+
+/** Descending native squares, without allocating per-square intermediates. */
+export function* iterReversed(set: SquareSet): Iterable<number> {
+  let lo=set.lo>>>0,hi=set.hi>>>0;
+  while(hi){const c=Math.clz32(hi);yield 63-c;hi^=0x80000000>>>c;}
+  while(lo){const c=Math.clz32(lo);yield 31-c;lo^=0x80000000>>>c;}
+}
+/** Complete descending native square array. The return value is independently owned. */
+export function toArrayDescending(set: SquareSet): number[] {
+  const out:number[]=[];
+  let lo=set.lo>>>0,hi=set.hi>>>0;
+  while(hi){const c=Math.clz32(hi);out.push(63-c);hi^=0x80000000>>>c;}
+  while(lo){const c=Math.clz32(lo);out.push(31-c);lo^=0x80000000>>>c;}
+  return out;
 }
 
 /**
- * Non-generator square iteration for hot loops. `iter` allocates 2 objects per
- * square (minus + singleton) plus the generator machinery; this allocates
- * nothing. Prefer `forEachSquare` over `for...of sq.iter(...)` wherever the
+ * Non-generator square iteration for hot loops. `iter` allocates generator
+ * machinery but no per-square objects; this allocates nothing. Prefer `forEachSquare` over `for...of sq.iter(...)` wherever the
  * callback can be a plain statement (see board.ts FP policy).
  */
 export function forEachSquare(set: SquareSet, fn: (sqIdx: number) => void): void {
