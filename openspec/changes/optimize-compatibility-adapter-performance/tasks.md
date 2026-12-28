@@ -15,5 +15,7 @@
 - [x] Re-run matched reference and baseline matrices (>=9 paired blocks, CIs, raw samples, output parity) across specified platforms; investigate confirmed regressions, inconclusive cells and destination-count target.
 - [x] Run npm test, npm run test:board96, extended movegen/perft, final shared boundary tests, bench-real --quick and approved full/native release qualification; assert zero correctness regressions.
 - [x] Validate packaged exports and downstream import-swap smoke (GigaBoard, BlindBase as applicable; private consumers locally, no forced migration); measure cold import, first use, browser and memory.
-- [ ] Prepare exact revision and owner/independent acceptance of disclosed residuals; receipt with every win/nonwin, N/A, residual tradeoff and raw artifact; reconcile existing concurrent OpenSpec changes without silently closing them.
-- [ ] Update bounded public benchmark wording, README and migration/changelog upon acceptance; obtain explicit owner decision for unresolved tradeoffs or unavailable platform cells and release authorization separately.
+- [x] Prepare exact revision and owner/independent acceptance of disclosed residuals; receipt with every win/nonwin, N/A, residual tradeoff and raw artifact; reconcile existing concurrent OpenSpec changes without silently closing them.
+- [x] Update bounded public benchmark wording, README and migration/changelog upon acceptance; obtain explicit owner decision for unresolved tradeoffs or unavailable platform cells and release authorization separately.
+
+Owner requested a new release after the full report was delivered on 2026-12-28; disclosed residuals stay visible. The separate `close-pure-typescript-performance-gaps` proposal remains unimplemented and is not absorbed in this release. The actual release package/rehearsal and registry verification remain gated by the release pipeline.

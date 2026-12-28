@@ -7,7 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.8.0] — Unreleased
+## [0.9.0] - 2026-12-28
+
+### Changed
+- Faster chessops-compatible destination queries using the sole Board96 rules engine: shared per-origin generation, generation-scoped numeric projections, reduced setup and castling conversion allocation, and an immutable canonical-start projection.
+- Reuse canonical first-move legality without weakening checked play, public adapter mutation semantics, variant identity, or independent result ownership.
+- Keep the chess.js-compatible surface and native/fast entries, Board96 v1 and moves2 wire encoding; no new runtime dependencies or copied GPL code.
+
+### Fixed
+- X-ray context blockers include either side's single intervening piece; stale external contexts no longer serve stale destinations.
+- Correct upper-rank SquareSet masks and unsigned subtraction, and preserve mutable castling object identity and retained paths across play.
+
+### Qualification
+- 185/204 nominal and 181/204 conclusive matched adapter wins versus chess.js 1.4.0 and chessops 0.15.1 across six Node/platform configurations; separate chessops 0.15.2 matrix 125/144 nominal, 123/144 conclusive. Chromium/WebKit 12/12 nominal and all matched output checks passed.
+- All 144/144 official quick gates passed. Residual tiny SquareSet, cold-start and borderline cells, including a small adverse isolated ARM64 perft timing signal, are disclosed; no universal fastest claim.
+- [Complete evidence](docs/COMPATIBILITY-ADAPTER-QUALIFICATION.md) · [Migration](docs/MIGRATION-v0.9.0.md).
+
+## [0.8.0] - 2026-12-15
 
 ### Added
 - Explicit Standard/Chess960 identity and checked native Board96 boundaries.
@@ -21,8 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Qualification
 - Real million-game endpoint and certified logical-observation qualification passed on Linux x64/ARM64, with identical output digests. Checked endpoint throughput 1.16× and trusted 2.20–2.34× versus 0.7.1; direct logical observation 14.33–17.31× versus complete snapshots for equivalent logical output, excluding admission (three blocks).
-- Exact 0.8.0 package and cross-platform competitor qualification passed. Residual primitive performance exceptions and independent review remain outstanding.
-- [Migration guide](docs/MIGRATION-v0.8.0.md) and [benchmark evidence](docs/BENCHMARKS-v0.8.0.md). No publication authorized.
+- Exact 0.8.0 package and cross-platform competitor qualification passed. Residual primitive performance exceptions remain documented.
+- [Migration guide](docs/MIGRATION-v0.8.0.md) and [benchmark evidence](docs/BENCHMARKS-v0.8.0.md). Published to npm on 2026-12-15.
 
 ## [0.7.1] - 2026-12-04
 

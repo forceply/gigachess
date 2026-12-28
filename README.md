@@ -22,90 +22,64 @@
 
 ---
 
-## GigaChess 0.8.0
+## GigaChess 0.9.0: switch imports, keep your API
 
-**Pure TypeScript, immediate synchronous first use, and high-throughput chess replay — without WebAssembly.**
+Build chess apps with familiar APIs, exceptional throughput and no required
+WebAssembly or native binaries. GigaChess is MIT-licensed and ships **zero
+runtime dependencies**, so it is straightforward to integrate in open-source
+and commercial applications. Pick the native Board96 API for maximum control,
+or one of the two compatibility adapters for supported existing workflows.
+
+### Faster in the vast majority of matched adapter benchmarks
+
+The 0.9.0 adapter candidate outperformed the pinned reference libraries in
+**185 of 204** matched workload/platform cells (181 conclusive wins). Across
+six Node 22/24 configurations on Linux, Windows and macOS (x64/ARM64):
+
+| Same public API workload | Peer | Observed speedup range |
+|---|---|---:|
+| Mixed FEN round trip | chess.js 1.4.0 | **2.78–4.08×** |
+| SAN replay | chess.js 1.4.0 | **17.14–37.00×** |
+| Verbose legal-move list | chess.js 1.4.0 | **37.83–47.82×** |
+| Fresh default + destination count | chessops 0.15.2 | **5.19–8.22×** |
+| Repeated e2 destinations | chessops 0.15.2 | **18.73–27.66×** |
+| All destinations map | chessops 0.15.2 | **6.19–12.26×** |
+| Fresh mixed-position destinations | chessops 0.15.2 | **1.25–1.58×** |
+| Checked eight-move replay | chessops 0.15.2 | **1.63–2.17×** |
+
+All 60 chess.js cells were conclusive wins; chessops 0.15.1 contributed
+125/144 nominal wins. In a separate comparison against chessops 0.15.2,
+GigaChess won 125/144 measured cells (123 conclusive). Chromium and WebKit
+won all 12/12 measured adapter cells, with equivalent checked outputs.
+All official quick gates passed across the six configurations (144/144).
+
+Ranges are paired geometric speed ratios for identical API outputs, not native
+packed-list versus object-list comparisons. A conclusive win requires at least
+1.05× and a paired 95% confidence interval above 1. Small SquareSet operations,
+some cold-start and borderline cells remain slower; the native ARM64 perft
+control also showed a small adverse timing signal. Read the [complete qualification,
+including limitations and raw receipt links](docs/COMPATIBILITY-ADAPTER-QUALIFICATION.md).
+No blanket claim of fastest across every chess workload or platform.
+
+- [Installation and drop-in examples](#-installation) · [Migration guide](docs/MIGRATION-v0.9.0.md)
+- [Detailed adapter results](docs/COMPATIBILITY-ADAPTER-QUALIFICATION.md)
+- [Previous 0.8.0 native replay qualification](docs/BENCHMARKS-v0.8.0.md)
+
+### Native Board96 for demanding applications
 
 Native Board96 supports validated replay records, prepared starts, event and
 logical-position projections, exact SEE, geometry and conservative reachability.
-Designed for game databases, viewers, opening explorers, position analysis and
-accessibility-focused chess apps.
+It uses a checked 96-byte little-endian interchange format shared with
+[GigaChess Rust](https://github.com/forceply/gigachess-rs); canonical moves2
+store moves in two bytes. JS object overhead is additional. Neither library
+requires the other. The independently qualified 0.8.0 native replay and
+WASM startup comparisons remain available in the [historical report](docs/BENCHMARKS-v0.8.0.md);
+they are not 0.9.0 adapter results.
 
-[Migration and API examples](docs/MIGRATION-v0.8.0.md) ·
-[Complete benchmark evidence](docs/BENCHMARKS-v0.8.0.md).
-
-### Fast startup, even against Rust/WASM
-
-Fresh local Node 24.13.0 processes on Linux x64 (24 samples per entry,
-local package files; process launch and network transfers excluded):
-
-| Time to first legal-move list | Median |
-|---|---:|
-| GigaChess /fast, synchronous fallback | **12.04 ms** |
-| GigaChess root, synchronous fallback | 26.20 ms |
-| GigaChess /fast, attack and hash tables loaded | 56.95 ms |
-| UltraChess 1.4.0 inline WASM | 587.74 ms |
-| UltraChess 1.4.0 default WASM | 591.67 ms |
-
-On this host, the fast entry produced its first list about 49× sooner
-than UltraChess; with both optional tables loaded, about 10× sooner.
-This is time to usable output, not import time alone or a universal
-browser/network latency claim. Warm WASM perft and move generation can
-be much faster. See [all warm and cold results](docs/BENCHMARKS-v0.8.0.md#rustwebassembly-comparison).
-Across five hosted Linux/Windows/macOS configurations, the first legal list arrived 28.36–59.79× sooner than either UltraChess entry.
-
-### Real-game replay
-
-On one million real source records (67.5 million plies), the final 0.8.0
-qualification achieved 1.18–1.20× checked and 1.95–2.31× trusted endpoint
-throughput versus published 0.7.1. Certified position observation achieved
-14.54–19.02× versus the candidate's full-snapshot control (same logical
-output; admission excluded; three measured blocks).
-
-![Round 17 certified logical-position observation](assets/benchmark-080-projection.svg)
-
-### Measured pure-JavaScript performance
-
-Fresh final 0.8.0 qualification, five Node 24 configurations
-(Linux x64/ARM64, Windows x64/ARM64, macOS ARM64). Higher is better;
-ranges include slower configurations. Output representations differ for
-native move lists and are not directly equivalent.
-
-| Workload | chess.js 1.4.0 | chessops 0.15.1 | drumevp 1.3.2 |
-|---|---:|---:|---:|
-| Native move list (API-specific output) | 91.86–208.91× | 2.21–2.55× | 6.51–11.37× |
-| FEN round trip | 4.36–18.33× | — | 2.76–6.42× |
-| Validated UCI replay | 343.09–469.96× | — | 8.18–9.74× |
-| Mixed perft | — | 5.54–13.16× | 1.76–3.69× |
-| Starting-position perft d4 | — | 10.23–13.87× | 1.89–2.18× |
-
-Cached drumevp move-list retrieval is faster than fresh generation;
-some endgame/promotion perft and existing-primitive comparisons also lose. No claim
-of universal nonregression. See the [full results and limitations](docs/BENCHMARKS-v0.8.0.md).
-Final refresh: 6/6 jobs and 120/120 official gates passed.
-
-- **Pure TypeScript, zero runtime dependencies:** no WASM or native binaries.
-- **Complete chess rules:** standard chess, Chess960, SAN, UCI, FEN, PGN and annotated study trees.
-- **Developer-friendly:** chess.js and chessops-style interfaces over the same engine, plus a high-throughput stateful Board API.
-- **Compact and correct:** packed 16-bit moves, checked replay, incremental Polyglot hashes, FIDE repetition keys and reversible moves.
-- **MIT licensed:** open-source or commercial use.
-
-### GigaChess 0.7.0 — shared native Board96
-
-Version 0.7.0 replaces the old native API with a single directly
-operated **96-byte Board96** payload matching the GigaChess Rust
-Board96 v1 little-endian interchange format. JavaScript object overhead is additional.
-There is no legacy playable fallback. The chess.js and chessops-style
-interfaces also use Board96 for play.
-
-Across ten independently tested Node 22/24 configurations (Linux and
-Windows x64/ARM64, macOS ARM64), 0.7.0 improves median throughput
-versus npm 0.6.0 by 1.84× for checked replay, 1.67× for trusted replay,
-2.08× for SAN and 1.29× for make/undo. FEN parsing and some clone/perft
-lanes remain slower; see the full ranges, not just the wins.
-
-[0.7.0 benchmark and correctness evidence](bench/results/native-board96-round4/REPORT.md) ·
-[Migration guide](docs/MIGRATION-v0.7.0.md)
+- **Pure TypeScript:** synchronous use without downloading a WASM runtime.
+- **Chess rules:** standard chess, Chess960, SAN, UCI, FEN, PGN and annotated trees.
+- **One engine:** native Board96 and the two compatibility adapters.
+- **MIT licensed:** open-source or commercial integration.
 
 ### Optimized pure-JavaScript Board
 
@@ -127,10 +101,10 @@ Both entry points work without awaiting attack tables; the synchronous fallback 
 
 ## 📦 Installation
 
-Install the current release from npm. This README documents version 0.8.0; older benchmark reports remain version-specific.
+Install from npm. This README documents version 0.9.0; older benchmark reports remain version-specific.
 
 ```bash
-npm install gigachess
+npm install gigachess@0.9.0
 ```
 
 ---
@@ -161,11 +135,11 @@ console.log(board.toFen());    // startpos restored
 
 ## Performance comparisons
 
-[Full GigaChess 0.8.0 report](docs/BENCHMARKS-v0.8.0.md) includes
-the pure-JavaScript peer comparisons, separate Rust/WASM results,
-methodology, negative results and raw evidence. Historical 0.6.0
-comparisons remain available in [the historical report](docs/BENCHMARKS.md)
-and are not presented as current measurements.
+The [0.9.0 equivalent adapter benchmark qualification](docs/COMPATIBILITY-ADAPTER-QUALIFICATION.md)
+includes corresponding reference versions, platform-specific methodology, exact
+output checks, raw evidence and nonwins. The [0.8.0 native benchmark report](docs/BENCHMARKS-v0.8.0.md)
+retains separate native pure-JS and Rust/WASM comparisons, including unfavorable
+cells. These are different API workloads; don't combine their measurements.
 
 ---
 
@@ -184,6 +158,29 @@ chess.move("e5");
 console.log(chess.fen());     // 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2'
 console.log(chess.history()); // ['e4', 'e5']
 ```
+
+---
+
+## Drop-in `chessops` Compatibility
+
+For supported chessops-style APIs, change the package import (including supported
+subpaths such as `gigachess/chessops/chess`, `gigachess/chessops/fen` and
+`gigachess/chessops/san`):
+
+```ts
+import { Chess, parseSan, makeFen } from "gigachess/chessops";
+
+const position = Chess.default();
+const move = parseSan(position, "e4");
+if (!move) throw new Error("Illegal move");
+position.play(move);
+console.log(makeFen(position.toSetup()));
+```
+
+The adapters support the documented interfaces, not every optional API or
+variant of either upstream project. The native API remains the best route to
+packed moves, buffer reuse and replay throughput. Both adapters are independently
+implemented under MIT; chessops is used only as a development oracle.
 
 ---
 

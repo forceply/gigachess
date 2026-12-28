@@ -1,5 +1,7 @@
-# Compatibility adapters — development qualification (unreleased)
-This is candidate evidence, not a published release benchmark. Published baseline:
+# GigaChess 0.9.0 — matched compatibility adapter qualification
+The runtime tested here is the selected 0.9.0 runtime. The earlier
+qualification archive carried the development version 0.8.0; package metadata
+and documentation changed for the release, not measured runtime source. Published baseline:
 gigachess 0.8.0, chess.js 1.4.0 (BSD-2-Clause), chessops 0.15.1
 (GPL-3.0-or-later, independent black-box oracle only). Current stable chessops
 0.15.2 is separately pinned and measured. No new runtime dependency, no borrowed
@@ -45,16 +47,15 @@ and optimizations independently authored; no copied GPL source.
 V5 native A/A2/B over pinned 256-game corpus: all 7 lane digests identical,
 legal generation ratio 1.05, perft 0.998; FEN write 0.993 within same-binary
 A2 0.991. V5 official quick 24/24 gates passed (full raw logs). Final native
-qualification pending. Same-binary adapter control exposes a repeatable
+qualification is described below. Same-binary adapter control exposes a repeatable
 third-import ordering artifact for chess.js initial FEN (0.82× despite
 identical archive bytes); do not label this as a measured code regression.
 Use independent cold processes and corroborating native guards.
 
-## Remaining acceptance
-Hosted cross-platform qualification, browser/isolated cold measurement,
-full native and package tests, and independent evidence review. No tag,
-merge, publication or public website performance update in this development
-change.
+## Development qualification plan
+Hosted cross-platform qualification, isolated cold measurement, full native
+and package tests, and independent evidence review were required before release.
+The following section records the completed runtime qualification.
 
 ## Completed qualification — December 28, 2026
 
@@ -122,4 +123,6 @@ moves. Private applications were not repinned to the unpublished candidate.
 All raw hosted artifacts retained (deterministic gzip, original byte
 SHA-256 in `bench/results/compat-adapters-20261228/hosted-manifest.json`).
 Full evidence includes slower cells and the same-binary timing controls.
-No release, merge, tag, publication or website claim was made.
+The development receipt predates release packaging and is intentionally preserved
+as evidence for the exact runtime revision, not as a fresh measurement of the
+versioned package.
