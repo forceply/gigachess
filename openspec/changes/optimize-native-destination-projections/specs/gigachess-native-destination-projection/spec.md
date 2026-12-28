@@ -1,6 +1,6 @@
 ## ADDED Requirements
 ### Requirement: Native destination projection SHALL expose independent unique destination masks
-Native Board96 SHALL provide per-origin unique legal destination masks and
+Native-core helpers SHALL provide per-origin unique legal destination masks and
 caller-owned full per-origin projection using the existing legal generator,
 without changing Board96, moves2, packed move order or existing state APIs.
 

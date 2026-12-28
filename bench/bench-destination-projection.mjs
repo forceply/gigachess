@@ -23,11 +23,11 @@ async function api(kind){
   const {Chess}=await load('chessops/dist/chess.js'),F=await load('chessops/dist/fen.js');
   return {new:f=>Chess.fromSetup(F.parseFen(f).unwrap()).unwrap(),move:p=>{const m={from:12,to:28};assert(p.isLegal(m));p.play(m)},dests:(p,o)=>[...p.dests(o)].map(t=>sq(castle(o,t,p.board.get(o)?.role==='king'))).sort(),all:p=>[...p.allDests()].map(([o,ds])=>[sq(o),[...ds].map(t=>sq(castle(o,t,p.board.get(o)?.role==='king'))).sort()]).sort((a,b)=>coord(a[0])-coord(b[0]))}
  }
- const {Board}=kind==='candidate'?await import(pathToFileURL(resolve(process.env.CANDIDATE_DIST??'dist','index.js')).href):await load('gigachess/dist/index.js');
+ const {Board,legalDestinations,legalDestinationsInto}=kind==='candidate'?await import(pathToFileURL(resolve(process.env.CANDIDATE_DIST??'dist','index.js')).href):await load('gigachess/dist/index.js');
  const words=new Uint16Array(256),mask=new Uint32Array(128);
- const one=(p,o)=>{if(kind==='candidate'){const m=p.legalDestinations(o);return norm(m.lo,m.hi,o,p.roleAt(o)===5);}
+ const one=(p,o)=>{if(kind==='candidate'){const m=legalDestinations(p,o);return norm(m.lo,m.hi,o,p.roleAt(o)===5);}
   const n=p.legalMovesFromInto(o,words);let l=0,h=0;for(let i=0;i<n;i++){const t=(words[i]>>>6)&63;if(t<32)l|=1<<t;else h|=1<<(t-32)}return norm(l,h,o,p.roleAt(o)===5)};
- const all=(p)=>{if(kind==='candidate')p.legalDestinationsInto(mask);else{mask.fill(0);const n=p.legalMovesInto(words);for(let i=0;i<n;i++){const w=words[i],f=w&63,t=(w>>>6)&63;mask[2*f+(t>>>5)]|=1<<(t&31);}}
+ const all=(p)=>{if(kind==='candidate')legalDestinationsInto(p,mask);else{mask.fill(0);const n=p.legalMovesInto(words);for(let i=0;i<n;i++){const w=words[i],f=w&63,t=(w>>>6)&63;mask[2*f+(t>>>5)]|=1<<(t&31);}}
   const a=[],own=p.colorMask(p.turn),ks=p.kingSquare(p.turn);for(let h=0;h<2;h++){let bits=h?own.hi:own.lo;while(bits){const o=h*32+31-Math.clz32(bits&-bits);bits&=bits-1;a.push([sq(o),norm(mask[2*o],mask[2*o+1],o,o===ks)])}}return a};
  const oldOne=(p,o)=>{const a=new Uint16Array(256),n=p.legalMovesFromInto(o,a);return [...new Set(Array.from(a.subarray(0,n),w=>sq(castle(o,(w>>>6)&63,p.roleAt(o)===5))))].sort()};
  const oldAll=p=>{const own=new Map();for(let i=0;i<64;i++)if(p.colorAt(i)===p.turn)own.set(i,new Set());for(const w of p.legalMoves()){const f=w&63,t=(w>>>6)&63;own.get(f).add(sq(castle(f,t,p.roleAt(f)===5)))}return [...own].map(([k,v])=>[sq(k),[...v].sort()])};
