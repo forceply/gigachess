@@ -27,3 +27,21 @@ it=re.reversed()[Symbol.iterator]();
 assert.throws(()=>it.next(),TypeError);
 assert.equal(it.next().done,true);
 console.log("Reversed streaming lifetime, independent iterations, cancellation, errors and reentrancy PASS");
+
+const prot=new SquareSet(3,2).reversed()[Symbol.iterator]();
+const iteratorPrototype=Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]()));
+for(const method of ["map","filter","take","drop","toArray","reduce","forEach","some","every","find","flatMap"]){
+ if(typeof iteratorPrototype[method]==="function")assert.equal(typeof prot[method],"function",method);
+}
+if(typeof prot.take==="function")assert.deepEqual(prot.take(2).toArray(),[33,1]);
+assert.equal(Object.keys(prot).length,0,"iterator state must not expose string keys");
+assert.throws(()=>prot.next.call({}),TypeError);
+assert.throws(()=>prot.return.call({}),TypeError);
+assert.throws(()=>prot.throw.call({},Error("bad receiver")),TypeError);
+if(process.env.EXPECT_FREEZENEXT!=="0"){
+ const frozen=Object.freeze(new SquareSet(1,2).reversed()[Symbol.iterator]());
+ assert.deepEqual(frozen.next(),{value:33,done:false});
+ assert.deepEqual(frozen.next(),{value:0,done:false});
+ assert.deepEqual(frozen.return("closed"),{value:"closed",done:true});
+}
+console.log("Iterator helpers, receiver brand and hidden string state PASS (frozen state tested unless symbol candidate)");

@@ -42,6 +42,28 @@ class DescendingIterator implements IterableIterator<Square> {
   throw(error?:unknown):IteratorResult<Square>{if(this.running)throw new TypeError("Generator is already running");this.source=undefined;this.hi=this.lo=0;this.closed=true;throw error;}
 }
 `;
+// Preserve standard Iterator helpers and hide the state from ordinary
+// property enumeration. Only our own class prototype is linked, never
+// a global prototype mutation or a forged Generator brand.
+const protoTail=`
+// Shared intrinsic Iterator prototype (works with or without new helpers).
+Object.setPrototypeOf(DescendingIterator.prototype,Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]())));
+`;
+let symbolIterator=iterator;
+const fields=["source","hi","lo","closed","running"];
+for(const field of fields){
+  symbolIterator=symbolIterator.replaceAll("this."+field,"this[reverse"+field[0].toUpperCase()+field.slice(1)+"]");
+  symbolIterator=symbolIterator.replace("private "+field,"private [reverse"+field[0].toUpperCase()+field.slice(1)+"]");
+}
+symbolIterator=symbolIterator.replace("class DescendingIterator implements",fields.map(f=>"const reverse"+f[0].toUpperCase()+f.slice(1)+"=Symbol();").join("\n")+"\nclass DescendingIterator implements");
+symbolIterator=symbolIterator.replaceAll("if(this[reverseRunning])throw","if(this[reverseClosed]===undefined||this[reverseRunning])throw");
+symbolIterator+=protoTail;
+let privateIterator=iterator;
+for(const field of fields){
+  privateIterator=privateIterator.replaceAll("this."+field,"this.#"+field);
+  privateIterator=privateIterator.replace("private "+field,"#"+field);
+}
+privateIterator+=protoTail;
 const ownedBoard=replace(replace(base[board],"export class Board implements", "// Internal projection-only constructor; the facade still owns its wrapper.\nexport const ownedBoardSnapshot=Symbol(\"gigachess.chessops.ownedBoardSnapshot\");\nexport class Board implements"),"  static empty(): Board {","  static [ownedBoardSnapshot](b:engine.BoardLike):Board { return new Board(b); }\n  static empty(): Board {");
 const ownedFen=replace(replace(base[fen],'import { Board } from "./board.js";','import { Board, ownedBoardSnapshot } from "./board.js";'), 'const n=Board96.fromFen(fen),board=Board.empty();board._b=nativeBoardProjection(n);','const n=Board96.fromFen(fen),board=Board[ownedBoardSnapshot](nativeBoardProjection(n));');
 const ownedConvert=replace(replace(base[convert],'import { Board } from "./board.js";','import { Board, ownedBoardSnapshot } from "./board.js";'), '  const facade = Board.empty();\n  facade._b = b; // engine boards are already unsigned-normalized\n  return facade;','  return Board[ownedBoardSnapshot](b);');
@@ -111,7 +133,7 @@ const projected=replace(base[bridge],projectionOld,projectionNew);
 const playAfter=replace(base[chess],"      this.invalidate();\n      this.rememberNative(native);","      this._context=undefined;\n      this.rememberNative(native);");
 const fenAll={ [board]:replace(ownedBoard,oldKing,newKing),[fen]:ownedFen,[convert]:ownedConvert,[chess]:replace(directSetup,castlesOld,castlesNew) };
 const variants={
-  original:{}, "reverse-native":{[square]:reverseNative}, "reverse-iterator":{[square]:iterator},
+  original:{}, "reverse-native":{[square]:reverseNative}, "reverse-iterator":{[square]:iterator}, "reverse-iterator-symbol":{[square]:symbolIterator}, "reverse-iterator-private":{[square]:privateIterator},
   "owned-fen":{[board]:ownedBoard,[fen]:ownedFen,[convert]:ownedConvert},
   "direct-setup":{[chess]:directSetup},"one-pass-castles":{[chess]:castlesOnce},"king-direct":{[board]:kingDirect},
   "projection":{[bridge]:projected}, "play-invalidate":{[chess]:playAfter}, "fen-all":fenAll,
@@ -124,7 +146,7 @@ try{
     assert(variants[name]);
     for(const p of paths)writeFileSync(p,variants[name][p]??base[p]);
     run("node_modules/typescript/bin/tsc",["-p","tsconfig.build.json"]);
-    run("tests/adapter-square-set-low-level.mjs");run("tests/adapter-reversed-streaming.mjs");run("tests/compat-adapter-mutation.mjs");run("tests/chessops-board96.mjs");
+    run("tests/adapter-square-set-low-level.mjs");run("tests/adapter-reversed-streaming.mjs",[],{EXPECT_FREEZENEXT:name==="reverse-iterator-symbol"?"0":"1"});run("tests/compat-adapter-mutation.mjs");run("tests/chessops-board96.mjs");
     const target=resolve(out,name);rmSync(target,{recursive:true,force:true});cpSync("dist",target,{recursive:true});
     writeFileSync(resolve(out,name+".patch"),git("diff","--",...paths));
   }

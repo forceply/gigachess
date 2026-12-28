@@ -100,7 +100,7 @@ if(process.argv[2]==='worker'){
   const normalized=timedNormalized?last:lane.norm(last);
   const sink=typeof normalized==="number"?normalized:typeof normalized==="string"?normalized.length:Array.isArray(normalized)?normalized.length:typeof normalized==="boolean"?Number(normalized):1;
   const lastDigest=createHash('sha256').update(JSON.stringify(normalized)).digest('hex');
-  process.send({ms,cpuMs:(usage.user+usage.system)/1000,sink,lastDigest});
+  process.send({ms,cpuMs:(usage.user+usage.system)/1000,sink,lastDigest,memory:process.memoryUsage()});
  });
 }else{
  const workers=[],result=[];
