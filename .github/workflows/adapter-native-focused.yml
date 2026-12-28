@@ -1,0 +1,47 @@
+name: Adapter native isolated calibration
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/optimize-compatibility-adapter-performance]
+    paths: ['.github/workflows/adapter-native-focused.yml']
+permissions:
+  contents: read
+jobs:
+  isolated:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04-arm, lane: perft}
+          - {os: windows-latest, lane: fenWrite}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Independent identical package controls and candidate process
+        shell: bash
+        env:
+          PRIMITIVE_LANES: ${{ matrix.lane }}
+          REPLAY_BLOCKS: '20'
+          PRIMITIVE_WARMUPS: '8'
+          PRIMITIVE_REPS_MULTIPLIER: '3'
+        run: |
+          mkdir -p tmp/adapter-baseline tmp/adapter-calibration
+          npm pack gigachess@0.8.0 --pack-destination tmp/adapter-baseline --json > tmp/adapter-calibration/npm-pack.json
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const expected="sha512-vAWDcWZZJUU+EN9yDQ/+kv/Xg+LNOQ6qqG9JMe3FJuAHfJwnHQJrLX5ABdmq2FbK5DSm1owBN9jNqwTjk2yYEw==";const actual="sha512-"+crypto.createHash("sha512").update(fs.readFileSync("tmp/adapter-baseline/gigachess-0.8.0.tgz")).digest("base64");if(actual!==expected)throw Error(actual)'
+          tar -xzf tmp/adapter-baseline/gigachess-0.8.0.tgz -C tmp/adapter-baseline
+          mkdir -p tmp/adapter-baseline/a2 tmp/adapter-baseline/f
+          cp -a tmp/adapter-baseline/package/dist/. tmp/adapter-baseline/a2/
+          cp -a dist/. tmp/adapter-baseline/f/
+          git rev-parse HEAD > tmp/adapter-calibration/commit.txt
+          node bench/compact-core/primitive-isolated.mjs A=tmp/adapter-baseline/package/dist A2=tmp/adapter-baseline/a2 B=dist F=tmp/adapter-baseline/f > tmp/adapter-calibration/isolated.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adapter-native-isolated-${{ matrix.os }}-${{ matrix.lane }}
+          path: tmp/adapter-calibration/
+          if-no-files-found: warn
