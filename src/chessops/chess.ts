@@ -10,9 +10,7 @@ import type { Setup } from "./setup.js";
 import { boardToEngine } from "./convert.js";
 import { isDrop } from "./types.js";
 import type { ByCastlingSide, ByColor, CastlingSide, Color, Move, Rules, Square } from "./types.js";
-import { makeFen as makeFenInternal, parseFen as parseFenInternal } from "./fen.js";
-import { INITIAL_FEN } from "./fenInternal.js";
-import type { Board96, Variant } from "../nativeBoard96.js";
+import { Board96, type Variant } from "../nativeBoard96.js";
 import { nativeFromSetup, nativeBoardProjection, nativeRights, nativeWord, nativePosition } from "./nativeBridge.js";
 
 export enum IllegalSetup {
@@ -39,6 +37,11 @@ const between = (a: number, b: number): SquareSet => {
 };
 
 const toFacadeSet = (s: { lo: number; hi: number }): SquareSet => new SquareSet(s.lo | 0, s.hi | 0);
+// Internal synchronous scratch; only numeric copies escape into an owned
+// generation projection, and no user callbacks run while filling it.
+const destinationScratch = new Uint16Array(256);
+type NativeSnapshot = { board: Board["_b"]; rights: SquareSet; turn: Color; ep: Square|undefined; half: number; full: number; position: Board96|null; destinations?:Int32Array };
+
 
 export class Castles {
   castlingRights: SquareSet;
@@ -130,18 +133,20 @@ export abstract class Position {
   fullmoves: number;
 
   private variantIdentity?: Variant;
-  private _native: { board: Board["_b"]; rights: SquareSet; turn: Color; ep: Square|undefined; half: number; full: number; position: Board96|null }|undefined;
+  private _native: NativeSnapshot|undefined;
+  private _context: {board:Board["_b"];turn:Color;king:Square|undefined;blockersLo:number;blockersHi:number;checkersLo:number;checkersHi:number}|undefined;
 
-  protected constructor(rules: Rules) {
+  protected constructor(rules: Rules, initial?: Board96) {
     this.rules = rules;
-    this.board = Board.empty();
+    this.board = initial ? Board.fromOwnedProjection(nativeBoardProjection(initial)) : Board.empty();
     this.pockets = undefined;
     this.turn = "white";
-    this.castles = Castles.empty();
+    this.castles = initial ? Castles.default() : Castles.empty();
     this.epSquare = undefined;
     this.remainingChecks = undefined;
     this.halfmoves = 0;
     this.fullmoves = 1;
+    if(initial)this.rememberNative(initial);
   }
 
   reset(): void {
@@ -184,6 +189,21 @@ export abstract class Position {
   }
   private invalidate(): void {
     this._native = undefined;
+    this._context = undefined;
+  }
+
+  private rememberNative(position: Board96):void {
+    this._native={board:this.board._b,rights:this.castles.castlingRights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position};
+  }
+
+  private destinationProjection():Int32Array|undefined {
+    const native=this[nativePosition]();
+    if(!native)return undefined;
+    const generation=this._native!;
+    if(generation.destinations)return generation.destinations;
+    const dest=new Int32Array(128),n=native.legalMovesInto(destinationScratch);
+    for(let i=0;i<n;i++){const w=destinationScratch[i],from=w&63,to=(w>>>6)&63;dest[(from<<1)+(to>>>5)]|=1<<(to&31);}
+    return generation.destinations=dest;
   }
 
   /** Internal playable native projection. Public facade setters replace
@@ -231,30 +251,31 @@ export abstract class Position {
   }
 
   ctx(): Context {
-    const us = this.turn;
-    const them: Color = us === "white" ? "black" : "white";
-    const king = this.board.kingOf(us);
-    const occupied = this.board.occupied;
-    let checkers = SquareSet.empty();
-    let blockers = SquareSet.empty();
-    if (king !== undefined) {
-      checkers = this.kingAttackers(king, them, occupied);
-      // pinned own pieces: enemy sliders x-raying our king with exactly one
-      // blocker between (same definition as the engine's pin analysis)
-      const occWithoutKing = occupied.without(king);
-      const themRQ = this.board.rooksAndQueens().intersect(this.board[them]);
-      const themBQ = this.board.bishopsAndQueens().intersect(this.board[them]);
-      const snipers = toFacadeSet(engineAttacks.rookAttacks(king, occWithoutKing))
-        .intersect(themRQ)
-        .union(toFacadeSet(engineAttacks.bishopAttacks(king, occWithoutKing)).intersect(themBQ));
-      for (const sniper of snipers) {
-        const btwn = between(king, sniper).intersect(occupied);
-        if (btwn.size() === 1 && btwn.intersect(this.board[us]).nonEmpty()) {
-          blockers = blockers.union(btwn);
+    const us=this.turn, state=this.board._b, cached=this._context;
+    if(cached&&cached.board===state&&cached.turn===us)return {
+      king:cached.king,blockers:new SquareSet(cached.blockersLo,cached.blockersHi),
+      checkers:new SquareSet(cached.checkersLo,cached.checkersHi),variantEnd:false,mustCapture:false
+    };
+    const them:Color=us==="white"?"black":"white",king=this.board.kingOf(us),o=state.occupied;
+    let bl=0,bh=0,cl=0,ch=0;
+    if(king!==undefined){
+      const enemy=state[them];
+      const check=engineAttacks.attackersTo(boardToEngine(this.board),king,them==="white"?(0 as never):(1 as never),o);
+      cl=check.lo;ch=check.hi;
+      // Potential opposing sliders on empty rays, not occupied attacks.
+      // A single intervening piece (either colour) is a context blocker.
+      const r=engineAttacks.emptyRookRays[king],b=engineAttacks.emptyBishopRays[king];
+      const sl=((r.lo&(state.rook.lo|state.queen.lo))|(b.lo&(state.bishop.lo|state.queen.lo)))&enemy.lo;
+      const sh=((r.hi&(state.rook.hi|state.queen.hi))|(b.hi&(state.bishop.hi|state.queen.hi)))&enemy.hi;
+      for(let h=0;h<2;h++){
+        let bits=h?sh:sl;
+        while(bits){const sq=h*32+31-Math.clz32(bits&-bits);bits&=bits-1;const ray=engineAttacks.between(king,sq),l=ray.lo&o.lo,k=ray.hi&o.hi;
+          if((l===0||k===0)&&(l|k)!==0&&(((l|k)&((l|k)-1))===0)){bl|=l;bh|=k;}
         }
       }
     }
-    return { king, blockers, checkers, variantEnd: false, mustCapture: false };
+    this._context={board:state,turn:us,king,blockersLo:bl,blockersHi:bh,checkersLo:cl,checkersHi:ch};
+    return {king,blockers:new SquareSet(bl,bh),checkers:new SquareSet(cl,ch),variantEnd:false,mustCapture:false};
   }
 
   clone(): Position {
@@ -284,13 +305,9 @@ export abstract class Position {
   }
 
   dests(square: Square, _ctx?: Context): SquareSet {
-    const native=this[nativePosition]();
-    if(native){
-      let lo=0,hi=0;
-      for(const word of native.legalMoves())if((word&63)===square){const to=(word>>>6)&63;if(to<32)lo|=1<<to;else hi|=1<<(to-32);}
-      return new SquareSet(lo,hi);
-    }
-    return SquareSet.empty();
+    if(!Number.isInteger(square)||square<0||square>=64)return SquareSet.empty();
+    const dest=this.destinationProjection();
+    return dest?new SquareSet(dest[square<<1],dest[(square<<1)+1]):SquareSet.empty();
   }
 
   isVariantEnd(): boolean {
@@ -358,18 +375,13 @@ export abstract class Position {
   }
 
   allDests(_ctx?: Context): Map<Square, SquareSet> {
-    // baseline-exact: one entry per OWN piece, including empty dests for
-    // pieces with no legal moves (e.g. the black backrank after 1.d4).
-    const native=this[nativePosition]();
-    if(native){
-      const out=new Map<Square,SquareSet>();
-      for(const [s,piece] of this.board)if(piece.color===this.turn)out.set(s,SquareSet.empty());
-      for(const word of native.legalMoves()){
-        const from=word&63,to=(word>>>6)&63;out.set(from,out.get(from)!.with(to));
-      }
-      return out;
-    }
-    return new Map();
+    // One entry per own piece, including empty destinations. The internal
+    // projection never escapes; callers own every returned SquareSet and Map.
+    const dest=this.destinationProjection(),out=new Map<Square,SquareSet>();
+    if(!dest)return out;
+    const own=this.board._b[this.turn];
+    for(let h=0;h<2;h++){let bits=h?own.hi:own.lo;while(bits){const sq=h*32+31-Math.clz32(bits&-bits);bits&=bits-1;out.set(sq,new SquareSet(dest[sq<<1],dest[(sq<<1)+1]));}}
+    return out;
   }
 
   play(move: Move): void {
@@ -382,7 +394,7 @@ export abstract class Position {
       this.epSquare=native.epSquare??undefined;this.halfmoves=native.halfmove;this.fullmoves=native.fullmove;
       this.castles=Castles.fromSetup({...this.toSetupRaw(),castlingRights:nativeRights(native)});
       this.invalidate();
-      this._native={board:this.board._b,rights:this.castles.castlingRights,turn:this.turn,ep:this.epSquare,half:this.halfmoves,full:this.fullmoves,position:native};
+      this.rememberNative(native);
       return;
     }
     throw new PositionError("Illegal move or non-playable setup");
@@ -390,14 +402,12 @@ export abstract class Position {
 }
 
 export class Chess extends Position {
-  private constructor() {
-    super("chess");
+  private constructor(initial?:Board96) {
+    super("chess",initial);
   }
 
   static default(): Chess {
-    const parsed = parseFenInternal(INITIAL_FEN);
-    if (parsed.isErr) throw new PositionError(parsed.error.message);
-    return Chess.fromSetupUnchecked(parsed.unwrap());
+    return new Chess(Board96.fromFen());
   }
 
   static fromSetup(setup: Setup): Result<Chess, PositionError> {
@@ -405,12 +415,6 @@ export class Chess extends Position {
     pos.setupUnchecked(setup);
     if(pos[nativePosition]())return Result.ok(pos);
     return Result.err(new PositionError("Invalid playable Board96 setup"));
-  }
-
-  private static fromSetupUnchecked(setup: Setup): Chess {
-    const pos = new Chess();
-    pos.setupUnchecked(setup);
-    return pos;
   }
 
   clone(): Chess {

@@ -1,0 +1,45 @@
+// Independent public-API oracle and ownership checks for cached destinations.
+import assert from "node:assert/strict";
+import {Chess as Peer} from "chessops/chess";
+import {parseFen as peerFen} from "chessops/fen";
+import {Chess,parseFen,SquareSet} from "../dist/chessops/index.js";
+const norm=m=>[...m].map(([k,v])=>[k,[...v]]).sort((a,b)=>a[0]-b[0]);
+function check(a,b){
+  assert.deepEqual(norm(a.allDests()),norm(b.allDests()));
+  const ac=a.ctx(),bc=b.ctx();
+  assert.deepEqual([ac.king,[...ac.blockers],[...ac.checkers]],[bc.king,[...bc.blockers],[...bc.checkers]]);
+  for(let i=0;i<64;i++){
+    assert.deepEqual([...a.dests(i)],[...b.dests(i)]);
+    assert.deepEqual([...a.dests(i,ac)],[...b.dests(i,bc)]);
+  }
+  // Set / map result ownership, even when JS callers disregard TS readonly.
+  const m=a.allDests(); const origin=[...m.keys()][0];
+  if(origin!==undefined){const d=m.get(origin);d.lo=0;d.hi=0;m.clear();assert.deepEqual(norm(a.allDests()),norm(b.allDests()));}
+}
+const fens=[
+ "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+ "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+ "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+ "4k3/P7/8/8/8/8/8/4K3 w - - 0 1",
+ "4k3/8/8/8/8/8/8/RK5R w AH - 0 1",
+ "4k3/8/8/8/4r3/8/4R3/4K3 w - - 0 1",
+ "4k3/8/8/8/4r3/8/4p3/4K3 w - - 0 1"
+];
+for(const fen of fens){
+ const a=Chess.fromSetup(parseFen(fen).unwrap()).unwrap(),b=Peer.fromSetup(peerFen(fen).unwrap()).unwrap();
+ check(a,b);check(a.clone(),b.clone());
+ for(const [f,d] of b.allDests())for(const t of d){
+   const m={from:f,to:t,...(b.board.get(f).role==="pawn"&&(t<8||t>=56)?{promotion:"queen"}:{})};
+   const aa=a.clone(),bb=b.clone(),stale=aa.ctx(); aa.play(m);bb.play(m);
+   // GigaChess follows current position, never a stale external context.
+   for(let i=0;i<64;i++)assert.deepEqual([...aa.dests(i,stale)],[...bb.dests(i)]);
+   check(aa,bb);check(a,b);
+ }
+}
+const a=Chess.default(),b=Peer.default(),other=Chess.default();
+check(a,b);a.board.take(12);b.board.take(12);check(a,b);assert.equal(other.dests(12).size(),2);
+a.board.set(12,{role:"pawn",color:"white"});b.board.set(12,{role:"pawn",color:"white"});check(a,b);
+a.turn="black";b.turn="black";check(a,b);
+a.turn="white";b.turn="white";a.castles.castlingRights=SquareSet.empty();b.castles.castlingRights=b.castles.castlingRights.diff(b.castles.castlingRights);check(a,b);
+a.reset();b.reset();check(a,b);
+console.log("Adapter generation, mutation, ownership, stale context and clone tests PASS");

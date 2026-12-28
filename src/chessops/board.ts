@@ -19,6 +19,9 @@ export class Board implements Iterable<[Square, Piece]>, ByRole<SquareSet>, ByCo
     this._b = b;
   }
 
+  /** @internal Takes ownership of a freshly constructed projection. */
+  static fromOwnedProjection(b:engine.BoardLike):Board { return new Board(b); }
+
   static empty(): Board {
     return new Board(engine.emptyBoard());
   }
