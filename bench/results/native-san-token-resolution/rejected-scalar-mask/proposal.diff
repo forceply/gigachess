@@ -1,0 +1,25 @@
+--- /home/debian/worktrees/gigachess-native-san-token-resolution/src/nativeBoard96.ts	2026-12-28 22:07:26.076670783 +0000
++++ /tmp/gigachess-san-scalar-mask.oTLppO/src/nativeBoard96.ts	2026-12-28 22:12:10.282486345 +0000
+@@ -913,16 +913,17 @@
+     const to=dRank*8+dFile,ep=byte(w,72);
+     const opp=O+2*(1-side),actualCapture=!!((w[opp]&lo[to])|(w[opp+1]&hi[to]))||(role===0&&to===ep&&file>=0);
+     if(strictCapture&&capture!==actualCapture)return -1;
+-    const o=occ(w);
+     // The SAN file hint is not a direction constraint in tolerant mode.
+     // Include both reverse pawn attacks and possible straight origins;
+     // the same legality gate decides the actual move.
+-    const step=side?8:-8,f1=to-step,f2=to-2*step;
+-    const pawnRay=role===0?a.pawnAttacks(side as Color,to):undefined;
+-    const at=pawnRay?{lo:pawnRay.lo|(lo[f1]||0)|(lo[f2]||0),hi:pawnRay.hi|(hi[f1]||0)|(hi[f2]||0)}:role===1?a.knightAttacks(to):role===2?a.bishopAttacks(to,o):role===3?a.rookAttacks(to,o):role===4?a.queenAttacks(to,o):a.kingAttacks(to);
++    let atLo:number,atHi:number;
++    if(role===0){const step=side?8:-8,f1=to-step,f2=to-2*step,r=a.pawnAttacks(side as Color,to);
++      atLo=r.lo|(lo[f1]||0)|(lo[f2]||0);atHi=r.hi|(hi[f1]||0)|(hi[f2]||0);
++    }else if(role===1||role===5){const at=role===1?a.knightAttacks(to):a.kingAttacks(to);atLo=at.lo;atHi=at.hi;
++    }else{const o=occ(w),at=role===2?a.bishopAttacks(to,o):role===3?a.rookAttacks(to,o):a.queenAttacks(to,o);atLo=at.lo;atHi=at.hi;}
+     let unique=-1,matches:number[]|undefined;
+     for(let h=0;h<2;h++){
+-      let bits=w[role*2+h]&w[own+h]&(h?at.hi:at.lo);
++      let bits=w[role*2+h]&w[own+h]&(h?atHi:atLo);
+       while(bits){
+         const from=h*32+31-Math.clz32(bits&-bits);bits&=bits-1;
+         if(file>=0&&(from&7)!==file||rank>=0&&(from>>>3)!==rank)continue;

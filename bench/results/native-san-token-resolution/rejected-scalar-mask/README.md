@@ -1,0 +1,3 @@
+# Rejected: scalar reverse-pawn masks and delayed occupancy
+
+Scratch-only diff from exact admitted lexical candidate `cecdf4b8f34af39006b80b3e510c23f2093b3205`. The independent 853,960 grammar assertions passed; six-block counterbalanced fresh-process A/A/B on same CPU using the real CC0 corpus did not prove additional improvement. Unique SAN 1.028x [0.883,1.198] and 1.024x [0.887,1.182]; all-candidate 1.043x [0.945,1.151] and 1.020x [0.905,1.151]; diagnostic nominal 0.960x and 0.932x; actual SAN replay nominal 0.963x and 0.944x. No conclusive improvements; possible downside, so reject. Runtime remains byte-identical cecdf4b. CPU data and exact digest/sinks are preserved in raw JSON. This is not an approved production patch.
