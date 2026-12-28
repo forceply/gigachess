@@ -1,0 +1,48 @@
+name: Exact f55 hosted macOS native head-to-head
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/qualify-f55-hosted-mac-native]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact published package archives
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/head-to-head-evidence
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/head-to-head-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          cp tmp/native-pack/package-lock.json tmp/head-to-head-evidence/registry-lock.json
+          git rev-parse HEAD > tmp/head-to-head-evidence/commit.txt
+          git diff --exit-code f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 HEAD -- src package.json package-lock.json tsconfig.json tsconfig.build.json
+          git rev-parse HEAD:src > tmp/head-to-head-evidence/runtime-tree.txt
+          node -e 'const p=require("./package-lock.json").packages;for(const k of ["node_modules/chess.js","node_modules/chessops"]){const q=p[k];console.log(k,q.version,q.integrity);if(q.version!==({"node_modules/chess.js":"1.4.0","node_modules/chessops":"0.15.1"})[k])process.exit(1)}' > tmp/head-to-head-evidence/locked-reference.txt
+      - name: Build exact candidate
+        run: npm run build
+      - name: Exact full 20-workload native head-to-head
+        env:
+          NATIVE_REPORT: tmp/head-to-head-evidence/native-guard.json
+          NATIVE_CANDIDATE_DIST: dist
+        run: node bench/bench-native-090-competition.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-f55-hosted-native-macos
+          path: tmp/head-to-head-evidence
+          if-no-files-found: error
