@@ -161,4 +161,5 @@ console.log("== 6. undo / pgn / board / turn / moveNumber ==");
 }
 
 console.log(`\n==== RESULT: ${pass} passed, ${fail} failed ====`);
+if (fail === 0) await import("./chessjs-fen-history-ownership.mjs");
 process.exit(fail > 0 ? 1 : 0);
