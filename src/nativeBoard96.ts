@@ -877,15 +877,17 @@ export class Board96 {
   }
   // The common unique query never materializes candidate arrays. The same
   // grammar and legality loop can collect all ordered candidates for diagnostics.
-  private resolveSan(san:string,strictCapture:boolean,matches?:number[]):number{
+  private resolveSan(san:string,strictCapture:boolean,all?:false):number;
+  private resolveSan(san:string,strictCapture:boolean,all:true):number|number[];
+  private resolveSan(san:string,strictCapture:boolean,all=false):number|number[]{
     const token=san.trim().replace(/0/g,"O").replace(/[!?+#]+$/,"");
-    if(token==="--"||token==="ZO"){if(!this.isLegal(65535))return -1;matches?.push(65535);return 65535;}
+    if(token==="--"||token==="ZO")return this.isLegal(65535)?65535:-1;
     const w=this.words,side=this.turn,own=O+2*side,rights=byte(w,71);
     if(token==="O-O"||token==="O-O-O"){
       const i=(side?0:2)+(token==="O-O-O"?1:0);
       if(!(rights&(1<<i)))return -1;
       const word=byte(w,64+side)|(byte(w,66+i)<<6);
-      if(!legal(w,w,word))return -1;matches?.push(word);return word;
+      return legal(w,w,word)?word:-1;
     }
     const match=/^([NBRQK])?([a-h])?([1-8])?(x)?([a-h])([1-8])(?:=?([NBRQ]))?$/.exec(token);
     if(!match)return -1;
@@ -901,7 +903,7 @@ export class Board96 {
     const step=side?8:-8,f1=to-step,f2=to-2*step;
     const pawnRay=role===0?a.pawnAttacks(side as Color,to):undefined;
     const at=pawnRay?{lo:pawnRay.lo|(lo[f1]||0)|(lo[f2]||0),hi:pawnRay.hi|(hi[f1]||0)|(hi[f2]||0)}:role===1?a.knightAttacks(to):role===2?a.bishopAttacks(to,o):role===3?a.rookAttacks(to,o):role===4?a.queenAttacks(to,o):a.kingAttacks(to);
-    let unique=-1;
+    let unique=-1,matches:number[]|undefined;
     for(let h=0;h<2;h++){
       let bits=w[role*2+h]&w[own+h]&(h?at.hi:at.lo);
       while(bits){
@@ -909,15 +911,14 @@ export class Board96 {
         if(file&&(from&7)!==file.charCodeAt(0)-97||rank&&(from>>>3)!==rank.charCodeAt(0)-49)continue;
         const word=from|(to<<6)|(promo<<12);
         if(legal(w,w,word,role)){
-          if(matches)matches.push(word);
-          else if(unique!==-1)return -1;
-          unique=word;
+          if(unique===-1)unique=word;
+          else {if(!all)return -1; if(matches)matches.push(word);else matches=[unique,word];}
         }
       }
     }
-    return unique;
+    return matches??unique;
   }
-  parseSanCandidates(san:string,strictCapture=true):Uint16Array{const matches:number[]=[];this.resolveSan(san,strictCapture,matches);return Uint16Array.from(matches);}
+  parseSanCandidates(san:string,strictCapture=true):Uint16Array{const m=this.resolveSan(san,strictCapture,true);return typeof m==="number"?(m<0?new Uint16Array(0):Uint16Array.of(m)):Uint16Array.from(m);}
   parseSan(san:string,strictCapture=true):number|null{const word=this.resolveSan(san,strictCapture);return word<0?null:word;}
   parseSanResult(san:string):{ok:true;moveWord:number}|{ok:false;code:"san/ambiguous"|"san/noLegalMove";candidates:Uint16Array}{
     const candidates=this.parseSanCandidates(san);
