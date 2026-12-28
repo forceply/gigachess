@@ -19,6 +19,10 @@ function check(pos,peer){
  assert.equal(makeFen(pos.toSetup()),oracleMakeFen(peer.toSetup()));
  const a=pos.allDests(),b=peer.allDests();
  assert.equal(a.size,b.size);
+ const ac=pos.ctx(),bc=peer.ctx();assert.deepEqual([ac.king,[...ac.blockers],[...ac.checkers]],[bc.king,[...bc.blockers],[...bc.checkers]]);
+ const native=pos[nativePosition](),buf=new Uint16Array(256),all=[...native.legalMoves()];
+ const origin=positions%64,n=native.legalMovesFromInto(origin,buf);assert.deepEqual([...buf.subarray(0,n)],all.filter(w=>(w&63)===origin));
+ assert.deepEqual([...pos.clone().dests(origin)],[...peer.dests(origin)]);
  for(const [sq,d] of b){assert.equal(a.get(sq).lo,d.lo);assert.equal(a.get(sq).hi,d.hi);}
  assert.equal(pos.isCheck(),peer.isCheck());
  assert.equal(pos.isCheckmate(),peer.isCheckmate());

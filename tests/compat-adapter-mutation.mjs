@@ -63,3 +63,18 @@ for(let i=0;i<10000;i++){
  assert.equal(a.size(),b.size());
 }
 console.log("10,000 independently checked SquareSet arithmetic and scan cases PASS");
+
+// Exhaustively validate the canonical template's fast legality/first move
+// path against the reference, including invalid and promotion candidates.
+for(let from=0;from<64;from++)for(let to=0;to<64;to++){
+ const a=Chess.default(),b=Peer.default(),m={from,to};
+ assert.equal(a.isLegal(m),b.isLegal(m));
+ if(b.isLegal(m)){a.play(m);b.play(m);check(a,b);}
+}
+for(const bad of [{from:12,to:28,promotion:"queen"},{from:12,to:12},{from:64,to:28},{from:12,to:28,promotion:"king"}]){
+ const a=Chess.default();assert.equal(a.isLegal(bad),false);assert.throws(()=>a.play(bad));assert.equal(a.dests(12).size(),2);
+}
+// Warm legality and mutate public state before a checked play.
+const stale=Chess.default();assert(stale.isLegal({from:12,to:28}));stale.board.take(12);
+assert(!stale.isLegal({from:12,to:28}));assert.throws(()=>stale.play({from:12,to:28}));
+console.log("Canonical first-move exhaustive and stale validation PASS");

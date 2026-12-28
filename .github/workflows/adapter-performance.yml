@@ -7,6 +7,7 @@ on:
       - "src/**"
       - "tests/**"
       - "bench/bench-compat-adapters.mjs"
+      - "bench/compat-adapter-*.mjs"
       - "package*.json"
       - ".github/workflows/adapter-performance.yml"
 permissions:
@@ -48,6 +49,21 @@ jobs:
         run: |
           node --expose-gc bench/bench-compat-adapters.mjs
           node -e 'const r=require("./tmp/adapter-evidence/matched.json");const bad=r.result.filter(x=>x.status!=="matched");if(bad.length){console.error(bad);process.exit(1)}'
+      - name: Isolated cold adapter import and first use
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/adapter-baseline/package/dist
+          COLD_REPORT: tmp/adapter-evidence/cold.json
+        run: node bench/compat-adapter-cold.mjs
+      - name: Native same-process A/A2/B guard
+        shell: bash
+        env:
+          REPLAY_BLOCKS: '12'
+          PRIMITIVE_LANES: legalMoves,perft,legality,sanParse,sanWrite,fenParse,fenWrite
+        run: |
+          mkdir -p tmp/adapter-baseline/a2
+          cp -a tmp/adapter-baseline/package/dist/. tmp/adapter-baseline/a2/
+          node bench/compact-core/primitive-regression.mjs A=tmp/adapter-baseline/package/dist A2=tmp/adapter-baseline/a2 B=dist > tmp/adapter-evidence/native-ab.json
       - name: Compatibility and native qualification
         shell: bash
         env:
@@ -61,5 +77,40 @@ jobs:
         if: always()
         with:
           name: adapter-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/adapter-evidence/
+          if-no-files-found: warn
+
+  browser-adapters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Prepare isolated browser tools and registry baseline
+        run: |
+          mkdir -p tmp/adapter-baseline tmp/adapter-evidence tmp/browser-tools
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+          npm pack gigachess@0.8.0 --pack-destination tmp/adapter-baseline --json > tmp/adapter-evidence/npm-pack.json
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const expected="sha512-vAWDcWZZJUU+EN9yDQ/+kv/Xg+LNOQ6qqG9JMe3FJuAHfJwnHQJrLX5ABdmq2FbK5DSm1owBN9jNqwTjk2yYEw==";const actual="sha512-"+crypto.createHash("sha512").update(fs.readFileSync("tmp/adapter-baseline/gigachess-0.8.0.tgz")).digest("base64");if(actual!==expected)throw Error(actual)'
+          tar -xzf tmp/adapter-baseline/gigachess-0.8.0.tgz -C tmp/adapter-baseline
+      - name: Browser import and real API paths
+        env:
+          BASELINE_DIST: tmp/adapter-baseline/package/dist
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          BROWSER: ${{ matrix.browser }}
+          BROWSER_REPORT: tmp/adapter-evidence/browser.json
+        run: node bench/compat-adapter-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adapter-browser-${{ matrix.browser }}
           path: tmp/adapter-evidence/
           if-no-files-found: warn

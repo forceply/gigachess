@@ -107,7 +107,8 @@ export class SquareSet implements Iterable<Square> {
   minus64(other: SquareSet): SquareSet {
     // The halves are signed representations of unsigned words. Borrow is
     // determined by unsigned comparison, including the sign-bit boundary.
-    return new SquareSet(this.lo-other.lo,this.hi-other.hi-((this.lo>>>0)<(other.lo>>>0)?1:0));
+    const lo=this.lo>>>0,sub=other.lo>>>0;
+    return new SquareSet(lo-sub,this.hi-other.hi-(lo<sub?1:0));
   }
   equals(other: SquareSet): boolean {
     return this.lo === other.lo && this.hi === other.hi;
@@ -174,7 +175,9 @@ export class SquareSet implements Iterable<Square> {
     }
   }
   *reversed(): Iterable<Square> {
-    for(let h=1;h>=0;h--){let bits=h?this.hi:this.lo;while(bits){const i=31-Math.clz32(bits);yield h*32+i;bits&=~(1<<i);}}
+    let hi=this.hi,lo=this.lo;
+    while(hi){const c=Math.clz32(hi);yield 63-c;hi^=0x80000000>>>c;}
+    while(lo){const c=Math.clz32(lo);yield 31-c;lo^=0x80000000>>>c;}
   }
 }
 
