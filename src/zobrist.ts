@@ -38,6 +38,10 @@ const IDX_SIDE = 780;
 let keyLo: Uint32Array | null = null;
 let keyHi: Uint32Array | null = null;
 let loadPromise: Promise<void> | null = null;
+// Same immutable initialized buffers; signed views avoid unsigned Number
+// materialization in the native signed-bitwise kernel. No key copies.
+export let signedKeyLo:Int32Array|null=null,signedKeyHi:Int32Array|null=null;
+export let signedCastleKeyLo:Int32Array|null=null,signedCastleKeyHi:Int32Array|null=null;
 
 /**
  * splitmix64 state seed for the 12 derived Chess960 castling keys (ADR-003).
@@ -81,6 +85,7 @@ export function ensureZobristLoaded(): Promise<void> {
       }
       keyLo = lo;
       keyHi = hi;
+      signedKeyLo=new Int32Array(lo.buffer);signedKeyHi=new Int32Array(hi.buffer);
 
       // Initialize the 16 rook-file castling keys (ADR-003, decision D2)
       // Indexed by `colorIdx * 8 + file` (Black = 0, White = 1, file = 0..7)
@@ -118,6 +123,7 @@ export function ensureZobristLoaded(): Promise<void> {
 
       castleKeyLo = cLo;
       castleKeyHi = cHi;
+      signedCastleKeyLo=new Int32Array(cLo.buffer);signedCastleKeyHi=new Int32Array(cHi.buffer);
     });
     // see attacks.ts: fire-and-forget callers must not trigger an
     // unhandled-rejection warning; awaiting callers still observe the error.

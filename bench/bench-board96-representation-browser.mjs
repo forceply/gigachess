@@ -8,7 +8,7 @@ try{
   const context=await browser.newContext(),page=await context.newPage();await page.setContent("<!doctype html><title>Native representation</title>");await page.addScriptTag({content:bundles[path]});await page.evaluate(()=>globalThis.prepare());pages[k]=page;
  }
  const run=(k,lane,n)=>pages[k].evaluate(([l,n])=>globalThis.measure(l,n),[lane,n]);
- for(const lane of names){
+ for(const lane of names){if(process.env.REP_LANES&&!process.env.REP_LANES.split(',').includes(lane))continue;
   const parity=[];for(const k of shuffle(keys))parity.push(await pages[k].evaluate(l=>globalThis.check(l),lane));assert.equal(new Set(parity).size,1,lane);
   for(const k of shuffle(keys))await run(k,lane,1000);
   let n=200;while(n<200000){let peak=0;for(const k of shuffle(keys))peak=Math.max(peak,(await run(k,lane,n)).ms);if(peak>=45)break;n=Math.min(n*2,200000);}

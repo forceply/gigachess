@@ -13,7 +13,7 @@ if(process.argv[2]==="worker"){
  const workers={},results=[],recv=(p,m)=>new Promise((ok,fail)=>{const yes=x=>{p.off("exit",no);ok(x)},no=x=>{p.off("message",yes);fail(Error("exit "+x))};p.once("message",yes);p.once("exit",no);if(m)p.send(m);});
  try{
   for(const k of shuffle(keys)){workers[k]=fork(fileURLToPath(import.meta.url),["worker",k],{stdio:["ignore","inherit","inherit","ipc"]});await recv(workers[k]);}
-  for(const lane of names){const parity=[];for(const k of shuffle(keys))parity.push(await recv(workers[k],{lane,parity:true}));assert.equal(new Set(parity).size,1,lane);
+  for(const lane of names){if(process.env.REP_LANES&&!process.env.REP_LANES.split(',').includes(lane))continue;const parity=[];for(const k of shuffle(keys))parity.push(await recv(workers[k],{lane,parity:true}));assert.equal(new Set(parity).size,1,lane);
    for(const k of shuffle(keys))await recv(workers[k],{lane,n:1000});
    let n=200;while(n<200000){let peak=0;for(const k of shuffle(keys))peak=Math.max(peak,(await recv(workers[k],{lane,n})).ms);if(peak>=35)break;n=Math.min(n*2,200000);}
    const raw=Object.fromEntries(keys.map(k=>[k,[]])),orders=[];

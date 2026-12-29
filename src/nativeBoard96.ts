@@ -35,6 +35,10 @@ const lo=Int32Array.from({length:64},(_,s)=>s<32?1<<s:0);
 const hi=Int32Array.from({length:64},(_,s)=>s>=32?1<<(s-32):0);
 const alg=(s:number)=>String.fromCharCode(97+(s&7),49+(s>>>3));
 const nativeLE=new Uint8Array(new Uint16Array([1]).buffer)[0]===1;
+// Dedicated lazy synchronous transfer scratch; never exposed via overridable
+// caller methods. Native set captures the ordinary TypedArray intrinsic.
+let serialWords:Int32Array|undefined,serialBytes:Uint8Array|undefined;
+const nativeByteSet=Uint8Array.prototype.set;
 function byte(w:ArrayLike<number>,i:number):number{return (w[i>>>2]>>>((i&3)*8))&255;}
 function setByte(w:number[],i:number,n:number):void{const j=i>>>2,shift=(i&3)*8;w[j]=(w[j]&~(255<<shift))|(n<<shift);}
 const startWords=[65280,16711680,66,1107296256,36,603979776,129,-2130706432,8,134217728,16,268435456,0,-65536,65535,0,459836,251738175,255,1,378666140,1178310168,0,0];
@@ -69,18 +73,18 @@ function epHashable(w:ArrayLike<number>,ep:number,side:number){
   if(ep===255)return false;const p=a.pawnAttacks(side as Color,ep),c=O+2*side;
   return !!((p.lo&w[P]&w[c])|(p.hi&w[P+1]&w[c+1]));
 }
-function xorKey(w:number[],i:number){w[H]^=z.keyLo![i];w[H+1]^=z.keyHi![i];}
+function xorKey(w:number[],i:number){w[H]^=z.signedKeyLo![i];w[H+1]^=z.signedKeyHi![i];}
 function xorPiece(w:number[],c:number,r:number,s:number){xorKey(w,(2*r+c)*64+s);}
-function xorCastle(w:number[],i:number,r:number){const k=(i<2?8:0)|(r&7);w[H]^=z.castleKeyLo![k];w[H+1]^=z.castleKeyHi![k];}
+function xorCastle(w:number[],i:number,r:number){const k=(i<2?8:0)|(r&7);w[H]^=z.signedCastleKeyLo![k];w[H+1]^=z.signedCastleKeyHi![k];}
 function computeHash(w:ArrayLike<number>,m:ArrayLike<number>):SquareSet{
   let l=0,h=0;
-  const kl=z.keyLo!,kh=z.keyHi!;
+  const kl=z.signedKeyLo!,kh=z.signedKeyHi!;
   for(let c=0;c<2;c++)for(let r=0;r<6;r++)for(let half=0;half<2;half++){
     let bits=w[r*2+half]&w[O+c*2+half];const base=(2*r+c)*64+32*half;
     while(bits){const idx=base+31-Math.clz32(bits&-bits);l^=kl[idx];h^=kh[idx];bits&=bits-1;}
   }
   const rights=byte(m,71),side=byte(m,70),ep=byte(m,72);
-  for(let i=0;i<4;i++)if(rights&(1<<i)){const k=(i<2?8:0)|(byte(m,66+i)&7);l^=z.castleKeyLo![k];h^=z.castleKeyHi![k];}
+  for(let i=0;i<4;i++)if(rights&(1<<i)){const k=(i<2?8:0)|(byte(m,66+i)&7);l^=z.signedCastleKeyLo![k];h^=z.signedCastleKeyHi![k];}
   if(epHashable(w,ep,side)){l^=kl[z.IDX_EP+(ep&7)];h^=kh[z.IDX_EP+(ep&7)];}
   if(side){l^=kl[z.IDX_SIDE];h^=kh[z.IDX_SIDE];}
   return {lo:l>>>0,hi:h>>>0};
@@ -224,7 +228,7 @@ export class Board96 {
     if(turn!=="w"&&turn!=="b")throw Error("Board96 Turn");
     if(!/^\d+$/.test(half)||!/^\d+$/.test(full)||+half>65535||+full<1||+full>65535)throw Error("Board96 clocks");
     let rank=7,file=0,hashLo=0,hashHi=0;
-    const hashing=z.zobristTablesLoaded(),kl=z.keyLo!,kh=z.keyHi!;
+    const hashing=z.zobristTablesLoaded(),kl=z.signedKeyLo!,kh=z.signedKeyHi!;
     let wl=0,wh=0,bl=0,bh=0,pl=0,ph=0,nl=0,nh=0,il=0,ih=0,rl=0,rh=0,ql=0,qh=0,kll=0,khi=0,bk=255,wk=255;
     for(let i=0;i<placement.length;i++){
       const ch=placement.charCodeAt(i);
@@ -277,7 +281,7 @@ export class Board96 {
       const i=(c?0:2)+((rook&7)>(k&7)?0:1);
       if(rights&(1<<i))throw Error("Board96 Castling duplicate");
       rights|=1<<i;setByte(w,66+i,rook);
-      if(hashing){const idx=(c?8:0)|(rook&7);hashLo^=z.castleKeyLo![idx];hashHi^=z.castleKeyHi![idx];}
+      if(hashing){const idx=(c?8:0)|(rook&7);hashLo^=z.signedCastleKeyLo![idx];hashHi^=z.signedCastleKeyHi![idx];}
       if(rook!==[7,0,63,56][i]||k!==base+4)variant=true;
     }
     // Only active castling rights can carry variant geometry. An inactive
@@ -408,7 +412,12 @@ export class Board96 {
   }
   encodeInto(out:Uint8Array):void{
     if(out.byteLength!==96)throw Error("Board96 Length");
-    this.ensureHash();this.validate(true);if(nativeLE&&!(out.byteOffset&3)){const target=new Int32Array(out.buffer,out.byteOffset,24),source=this.words;target[0]=source[0];target[1]=source[1];target[2]=source[2];target[3]=source[3];target[4]=source[4];target[5]=source[5];target[6]=source[6];target[7]=source[7];target[8]=source[8];target[9]=source[9];target[10]=source[10];target[11]=source[11];target[12]=source[12];target[13]=source[13];target[14]=source[14];target[15]=source[15];target[16]=source[16];target[17]=source[17];target[18]=source[18];target[19]=source[19];target[20]=source[20];target[21]=source[21];target[22]=source[22];target[23]=source[23];}else{const view=new DataView(out.buffer,out.byteOffset,96);for(let i=0;i<24;i++)view.setUint32(i*4,this.words[i],true);}
+    this.ensureHash();this.validate(true);
+    const source=this.words;
+    const target=serialWords??=new Int32Array(24);
+    const bytes=serialBytes??=new Uint8Array(target.buffer);
+    if(nativeLE){target[0]=source[0];target[1]=source[1];target[2]=source[2];target[3]=source[3];target[4]=source[4];target[5]=source[5];target[6]=source[6];target[7]=source[7];target[8]=source[8];target[9]=source[9];target[10]=source[10];target[11]=source[11];target[12]=source[12];target[13]=source[13];target[14]=source[14];target[15]=source[15];target[16]=source[16];target[17]=source[17];target[18]=source[18];target[19]=source[19];target[20]=source[20];target[21]=source[21];target[22]=source[22];target[23]=source[23];}else{const view=new DataView(target.buffer);for(let i=0;i<24;i++)view.setInt32(i*4,source[i],true);}
+    nativeByteSet.call(out,bytes);
   }
   toBinary():Uint8Array{const b=new Uint8Array(96);this.encodeInto(b);return b;}
   /** Checked, transactional replacement; a failed parse leaves this board unchanged. */
@@ -959,7 +968,7 @@ export class Board96 {
     for(const f of [ep-step-1,ep-step+1]){
       if(f>=0&&f<64&&Math.abs((f&7)-(ep&7))===1&&roleAt(w,f)===0&&this.colorAt(f)===side&&legal(w,m,f|(ep<<6)))return this.zobristHex();
     }
-    const i=z.IDX_EP+(ep&7),l=(w[H]^z.keyLo![i])>>>0,h=(w[H+1]^z.keyHi![i])>>>0;
+    const i=z.IDX_EP+(ep&7),l=(w[H]^z.signedKeyLo![i])>>>0,h=(w[H+1]^z.signedKeyHi![i])>>>0;
     return h.toString(16).padStart(8,"0")+l.toString(16).padStart(8,"0");
   }
   toFen():string{return this.formatFen(false);}
