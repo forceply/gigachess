@@ -1,0 +1,51 @@
+name: Browser real replay stage diagnosis (read-only implementation)
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/board96-replay-stage-diagnosis]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: {browser: [chromium, webkit]}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Three exact own runtime variants and pinned peer corpus tokenization
+        shell: bash
+        run: |
+          mkdir -p tmp/replay-evidence tmp/v2-src tmp/signed-src tmp/browser-tools tmp/native-pack
+          git rev-parse HEAD > tmp/replay-evidence/commit.txt
+          git rev-parse HEAD:src > tmp/replay-evidence/runtime-tree.txt
+          test "$(cat tmp/replay-evidence/runtime-tree.txt)" = ee12ae9f613e8e3f1c07414eb464cd8fb924a635
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          git archive 27a6410c5e950bc59998a6fe87367d5866e4c4e3 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/signed-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npx --no-install tsc -p tmp/signed-src/tsconfig.build.json
+          npx --no-install tsc -p tsconfig.build.json
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/replay-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - name: Independent real replay stages and full workflow
+        env:
+          BROWSER: ${{ matrix.browser }}
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          REPLAY_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"tmp/signed-src/dist","B2":"tmp/signed-src/dist","C":"dist","C2":"dist"}'
+          REPLAY_REPORT: tmp/replay-evidence/replay-stages.json
+        run: node bench/bench-board96-replay-stages-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-stage-${{ matrix.browser }}
+          path: tmp/replay-evidence
+
