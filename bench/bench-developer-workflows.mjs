@@ -8,7 +8,7 @@ import {resolve} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 const imp=p=>import(pathToFileURL(resolve(p)).href),sha=x=>createHash("sha256").update(typeof x==="string"?x:JSON.stringify(x)).digest("hex");
 const candidate=process.env.CANDIDATE_DIST??"dist",root=process.env.PEER_ROOT??"tmp/native-pack/node_modules";
-const family=process.env.WORKFLOW_FAMILY??"chessjs",baseline=process.env.WORKFLOW_BASELINE_DIST,keys=["native","adapter","reference",...(baseline?["baseline-native","baseline-adapter"]:[])],blocks=12;
+const family=process.env.WORKFLOW_FAMILY??"chessjs",baseline=process.env.WORKFLOW_BASELINE_DIST,keys=["native","adapter","reference",...(baseline?["baseline-native","baseline-adapter"]:[]),...(process.env.WORKFLOW_ADAPTER_DUPLICATES==="1"?["adapter2","baseline-adapter2"]:[])],blocks=12;
 const start="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const fens=[start,"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1","8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1","4k3/P7/8/8/8/8/7p/4K3 w - - 0 1","4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1","4k3/8/8/8/4r3/8/4R3/4K3 w - - 0 1"];
 const sq=n=>"abcdefgh"[n&7]+(1+(n>>>3)),idx=s=>"abcdefgh".indexOf(s[0])+8*(Number(s[1])-1);
@@ -30,6 +30,7 @@ function fenFromFields(f){
 }
 const records=fens.map(fieldsFromFen);
 async function api(kind){
+ if(kind.endsWith("adapter2"))kind=kind.slice(0,-1);
  const useBaseline=kind.startsWith("baseline-"),active=useBaseline?baseline:candidate;
  if(useBaseline)kind=kind.slice(9);
  if(kind==="native"){
@@ -80,7 +81,7 @@ if(process.argv[2]==="worker"){
 }else{
  const {Chess:R}=await imp(resolve(root,"chess.js/dist/esm/chess.js")),corpus=readFileSync(new URL("./compact-core/real-256.pgn",import.meta.url),"utf8");
  const games=corpus.split(/(?=^\[Event ")/m).filter(t=>t.trim()).slice(0,256).map(text=>{const p=new R();p.loadPgn(text);return p.history()}).filter(g=>g.length);assert.equal(games.length,256);
- let seed=0x2ed7bb;const shuffle=a=>{a=[...a];for(let i=a.length-1;i;i--){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;const j=(seed>>>0)%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+ let seed=+(process.env.WORKFLOW_ORDER_SEED??0x2ed7bb);const shuffle=a=>{a=[...a];for(let i=a.length-1;i;i--){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;const j=(seed>>>0)%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
  const recv=(p,m)=>new Promise((ok,fail)=>{const yes=x=>{p.off("exit",no);ok(x)},no=x=>{p.off("message",yes);fail(Error("exit "+x))};p.once("message",yes);p.once("exit",no);if(m)p.send(m);});
  const ci=(a,b)=>{const x=a.map((v,i)=>Math.log(v/b[i])),m=x.reduce((s,v)=>s+v,0)/x.length,h=2.201*Math.sqrt(x.reduce((s,v)=>s+(v-m)**2,0)/(x.length-1))/Math.sqrt(x.length);return {ratio:Math.exp(m),low:Math.exp(m-h),high:Math.exp(m+h)};};
  const result=[];
