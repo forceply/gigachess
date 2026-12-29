@@ -1,0 +1,106 @@
+name: Exact v3 residual independent controls
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/qualify-v3-residual-controls]
+permissions:
+  contents: read
+jobs:
+  node:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: windows-latest, node: '24'}
+          - {os: macos-15, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact source freeze, compiled source controls, pinned reference
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/v2-src tmp/parent-src tmp/residual-evidence
+          git rev-parse HEAD:src > tmp/residual-evidence/runtime-tree.txt
+          test "$(cat tmp/residual-evidence/runtime-tree.txt)" = e42845150c1a88b21f24ab16c85e5ca9c24db08b
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          npx --no-install tsc -p tsconfig.build.json
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/residual-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+      - name: Exact v2 paired raw full predecessor, normalized/lone and repeated mixed
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/v2-src/dist
+          CANDIDATE_DIST: dist
+          CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
+          BLOCKS: '12'
+          MINIMUM_MS: '45'
+          MAXIMUM_ITERATIONS: '200000'
+        run: |
+          COMPAT_PREFIX=chessops/ COMPAT_LANES=chessops/fen-start,chessops/fen-mixed,chessops/default-dest-count,chessops/default,chessops/dests-hot-e2,chessops/dests-mixed,chessops/all-dests,chessops/fresh-mixed-all-dests,chessops/dests-after-play,chessops/set-size,chessops/set-rbit,chessops/set-minus,chessops/set-reversed ORDER_SEED=713724 COMPAT_REPORT=tmp/residual-evidence/raw-v2-repeat.json node bench/bench-compat-adapters-duplicate-controls.mjs
+          COMPAT_PREFIX=chessops/ COMPAT_LANES=chessops/fen-start,chessops/fen-mixed,chessops/default-dest-count,chessops/default,chessops/dests-hot-e2,chessops/dests-mixed,chessops/all-dests,chessops/fresh-mixed-all-dests,chessops/dests-after-play,chessops/set-size,chessops/set-rbit,chessops/set-minus,chessops/set-reversed ORDER_SEED=923411 COMPAT_REPORT=tmp/residual-evidence/raw-v2-seed2.json node bench/bench-compat-adapters-duplicate-controls.mjs
+          COMPAT_PREFIX=chessops/ COMPAT_LANES=chessops/default-dest-count,chessops/default,chessops/set-rbit COMPAT_REPORT=tmp/residual-evidence/lone-v2.json ORDER_SEED=491237 node bench/bench-compat-adapters-duplicate-controls.mjs
+          TIMED_NORMALIZED=1 MAXIMUM_ITERATIONS=2000000 COMPAT_PREFIX=chessops/ COMPAT_LANES=chessops/default-dest-count,chessops/default,chessops/set-rbit COMPAT_REPORT=tmp/residual-evidence/normalized-v2.json ORDER_SEED=491237 node bench/bench-compat-adapters-duplicate-controls.mjs
+      - name: Exact native owned independent output duplicate controls
+        shell: bash
+        env:
+          NATIVE_OWNED_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          NATIVE_OWNED_LANES: default,default-dest-count,clone,clone-play,default-play,fen-mixed,san-replay,moves-san-native-direct,square-san-native-direct,all-dests
+        run: |
+          ORDER_SEED=209173 NATIVE_OWNED_REPORT=tmp/residual-evidence/native-v2-seed2.json node bench/bench-native-owned-projection.mjs
+          ORDER_SEED=715489 NATIVE_OWNED_REPORT=tmp/residual-evidence/native-v2-seed3.json node bench/bench-native-owned-projection.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3-residual-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/residual-evidence
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: {browser: [chromium, webkit]}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Frozen exact compiled arms and browser
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/v2-src tmp/browser-tools tmp/residual-evidence
+          git rev-parse HEAD:src > tmp/residual-evidence/runtime-tree.txt
+          test "$(cat tmp/residual-evidence/runtime-tree.txt)" = e42845150c1a88b21f24ab16c85e5ca9c24db08b
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npx --no-install tsc -p tsconfig.build.json
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/residual-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - env:
+          BROWSER: ${{ matrix.browser }}
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          RESIDUAL_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist","P":"tmp/native-pack/node_modules/gigachess/dist","P2":"tmp/native-pack/node_modules/gigachess/dist"}'
+          RESIDUAL_REPORT: tmp/residual-evidence/browser.json
+        run: node bench/bench-v3-browser-residuals.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3-residual-${{ matrix.browser }}
+          path: tmp/residual-evidence
