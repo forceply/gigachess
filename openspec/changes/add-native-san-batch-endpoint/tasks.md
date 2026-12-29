@@ -1,0 +1,4 @@
+- [x] Implement checked endpoint-only batch and independently owned Move2 compile, test hash/variant/null/cancellation/error and input ownership.
+- [x] Verify actual complete-workflow endpoint and two conversion lanes parity against both actual peers and adapters locally.
+- [ ] Hosted native duplicate, complete real workloads and practical old/cold/browser gates, independent evidence review.
+- [ ] Full selected integrated qualification; no release actions.
