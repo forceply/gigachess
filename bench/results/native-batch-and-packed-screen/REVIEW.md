@@ -129,3 +129,23 @@ tree9ffb3f0e234e267168d2eb4db3c0b7782354a15e, same complete local tests.
 [52422525564](https://github.com/forceply/gigachess/actions/runs/52422525564)
 pending exact batch comparison. No admission unless material gains and
 old ARM Chess.js and general warm/cold/browser guard repaired.
+
+### Shape-preserving private SAN-only geometry alternative — REJECT
+
+[52422525564](https://github.com/forceply/gigachess/actions/runs/52422525564)
+5/5 correctness green and all timed output parity exact; source5694b42.
+Runtime unchanged since local 1.23M independent ordered non-pawn queries,
+exact public legal() function restored. Browser confirmed complete
+endpoint1.109 [1.088,1.131] Chromium,1.088 [1.065,1.111] WebKit;
+legacy1.109/1.076, compile + checked replay1.068/1.056, prepared parser
+1.147/1.186. Browser old warm no material adverse. Node complete bulk
+wall .974/.989/.997 (x64 22/24/ARM24), CPU .975/.987/1.001; p95
+.163→.163/.135→.131/.133→.130ms; peak RSS74.85→74.73/82.32→81.32/
+78.87→79.15MiB. No robust Node bulk gain. Legacy Node24 x64 wall
+1.111 [1.007,1.227], native synthetic replay1.036–1.049 confirmed.
+ARM old Chess.js replay .948 [.917,.979] confirmed 5.2% adverse
+(first candidate .929), Node24 .961 [.943,.980]; x64 Node24 ready root
+.962 [.933,.991], cold root .958 inconclusive. Existing old regression
+not remedied by preserving public function shape. Reject for integrated
+default; retain provisional exact checked batch before geometry experiment.
+No engine dispatch, no misleading browser-only performance claim.
