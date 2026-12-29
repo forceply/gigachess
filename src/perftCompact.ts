@@ -368,7 +368,7 @@ export function compactPerft(pos: Position, depth: number): number | undefined {
 /** Private perft adapter consumes native Board96 words directly. The
  * compact depth workspace intentionally omits clocks/hash and uses its
  * measured standard-only traversal. No legacy Board is constructed. */
-export function compactPerft96(w: Uint32Array, depth: number): number | undefined {
+export function compactPerft96(w: ArrayLike<number>, depth: number): number | undefined {
     if ((w[19] >>> 16 & 255) || !a.magicTablesLoaded() || depth < 2) return undefined;
     const root=state(), bb=root.bb;
     for(let i=0;i<12;i++)bb[i]=w[i];

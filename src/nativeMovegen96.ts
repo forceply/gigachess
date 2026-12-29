@@ -72,7 +72,7 @@ function emitPromotion(out: Uint16Array | Uint32Array | null, count: number, fro
     }
     return count;
 }
-export function nativeMovesInto(w:Uint32Array, out:Uint16Array | Uint32Array | null, onlyFrom?:number):number {
+export function nativeMovesInto(w:ArrayLike<number>, out:Uint16Array | Uint32Array | null, onlyFrom?:number):number {
     const meta=w;
     const side=((meta[(70)>>>2]>>>(((70)&3)*8))&255),us=(1-side) as Color,own=12+side*2,enemy=12+(1-side)*2;
     const ownLo=w[own],ownHi=w[own+1],enemyLo=w[enemy],enemyHi=w[enemy+1],occ={lo:ownLo|enemyLo,hi:ownHi|enemyHi};

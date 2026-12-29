@@ -1,0 +1,116 @@
+name: Native packed-number Board96 representation experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/experiment-board96-packed-numbers]
+permissions:
+  contents: read
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact v2 fallback and real archive references
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/rep-evidence tmp/v2-src
+          git rev-parse HEAD > tmp/rep-evidence/commit.txt
+          git rev-parse HEAD:src > tmp/rep-evidence/runtime-tree.txt
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/rep-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+      - name: Full correctness, Board96 and 960
+        shell: bash
+        run: |
+          npm test | tee tmp/rep-evidence/npm-test.txt
+          npm run test:board96 | tee tmp/rep-evidence/board96.txt
+      - name: Independent comparable native vs pinned reference and v2
+        env:
+          NATIVE_OWNED_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          NATIVE_OWNED_REPORT: tmp/rep-evidence/native-representation.json
+        run: node bench/bench-native-owned-projection.mjs
+      - name: Independent native exact bytes and unaligned import/export, first mutation
+        env:
+          REP_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          REP_REPORT: tmp/rep-evidence/public-representation.json
+        run: node bench/bench-board96-representation.mjs
+      - name: Retained independently mutable clones and full first mutation after GC
+        env:
+          COW_RETAIN_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          COW_RETAIN_REPORT: tmp/rep-evidence/retained-memory.json
+        run: node bench/bench-board96-retention.mjs
+      - name: Warm official replay and native perft gate
+        env:
+          WARM_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          WARM_REPORT: tmp/rep-evidence/warm-representation.json
+        run: node bench/bench-cold-startup-warm-guard.mjs
+      - name: Cold actual useful and ready comparison
+        env:
+          COLD_ARMS: '{"baseline":"tmp/v2-src/dist","baseline2":"tmp/v2-src/dist","candidate":"dist","candidate2":"dist"}'
+          COLD_REPORT: tmp/rep-evidence/cold-representation.json
+          COLD_CASES: index.js,core.js
+          COLD_BLOCKS: '12'
+        run: node bench/bench-cold-startup-review.mjs
+      - name: V8 opt, deopt and CPU sampling (untimed diagnostics separate from paired evidence)
+        shell: bash
+        run: |
+          node --allow-natives-syntax --trace-opt --trace-deopt --cpu-prof --cpu-prof-dir=tmp/rep-evidence --cpu-prof-name=v2.cpuprofile bench/profile-board96-representation.mjs tmp/v2-src/dist > tmp/rep-evidence/v2-v8.log
+          node --allow-natives-syntax --trace-opt --trace-deopt --cpu-prof --cpu-prof-dir=tmp/rep-evidence --cpu-prof-name=candidate.cpuprofile bench/profile-board96-representation.mjs dist > tmp/rep-evidence/candidate-v8.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: packed-rep-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/rep-evidence
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: {browser: [chromium, webkit]}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact own source and actual browser runtimes
+        shell: bash
+        run: |
+          mkdir -p tmp/rep-evidence tmp/v2-src tmp/browser-tools
+          git rev-parse HEAD > tmp/rep-evidence/commit.txt
+          git rev-parse HEAD:src > tmp/rep-evidence/runtime-tree.txt
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npx --no-install tsc -p tsconfig.build.json
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - name: Chromium and WebKit direct public equal-output independent context measurements
+        env:
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          BROWSER: ${{ matrix.browser }}
+          REP_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          REP_REPORT: tmp/rep-evidence/browser-representation.json
+        run: node bench/bench-board96-representation-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: packed-rep-${{ matrix.browser }}
+          path: tmp/rep-evidence
+          if-no-files-found: error
+

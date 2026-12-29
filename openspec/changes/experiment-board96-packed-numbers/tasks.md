@@ -1,0 +1,3 @@
+- [x] Implement new immediately independent dense unsigned numeric storage and preserve wire/metadata semantics; local exact clone/hash/variant tests pass.
+- [ ] Run full Node and browser correctness, public equal-output guards, memory and cold/ready, separate compiler profiling.
+- [ ] Independently audit actual raw measurements; select only if meaningful allocation gains with no material end-use regression.

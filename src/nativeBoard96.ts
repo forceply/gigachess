@@ -35,24 +35,27 @@ const lo=Int32Array.from({length:64},(_,s)=>s<32?1<<s:0);
 const hi=Int32Array.from({length:64},(_,s)=>s>=32?1<<(s-32):0);
 const alg=(s:number)=>String.fromCharCode(97+(s&7),49+(s>>>3));
 const nativeLE=new Uint8Array(new Uint16Array([1]).buffer)[0]===1;
-function byte(w:Uint32Array,i:number):number{return (w[i>>>2]>>>((i&3)*8))&255;}
-function setByte(w:Uint32Array,i:number,n:number):void{const j=i>>>2,shift=(i&3)*8;w[j]=(w[j]&~(255<<shift))|(n<<shift);}
-const startWords=Uint32Array.of(0x0000ff00,0x00ff0000,0x42,0x42000000,0x24,0x24000000,0x81,0x81000000,8,0x08000000,16,0x10000000,0,0xffff0000,0xffff,0,0x0007043c,0x0f01383f,255,1,0x1691fc9c,0x463b9618,0,0);
+function byte(w:ArrayLike<number>,i:number):number{return (w[i>>>2]>>>((i&3)*8))&255;}
+function setByte(w:number[],i:number,n:number):void{const j=i>>>2,shift=(i&3)*8;w[j]=((w[j]&~(255<<shift))|(n<<shift))>>>0;}
+const startWords=[0x0000ff00,0x00ff0000,0x42,0x42000000,0x24,0x24000000,0x81,0x81000000,8,0x08000000,16,0x10000000,0,0xffff0000,0xffff,0,0x0007043c,0x0f01383f,255,1,0x1691fc9c,0x463b9618,0,0];
+// Seed a non-Smi value then overwrite it before the packed dense array escapes.
+// No holes; all words remain exact uint32 Numbers.
+function zeroWords():number[]{const w=[0x80000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];w[0]=0;return w;}
 export const INITIAL_FEN="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 const minClock=(n:number)=>Math.min(65535,n);
 const legacyColor=(c:number)=>(1-c) as Color;
 const hit=(bb:SquareSet,s:number)=>!!((bb.lo&lo[s])|(bb.hi&hi[s]));
-function roleAt(w:Uint32Array,s:number):number {
+function roleAt(w:ArrayLike<number>,s:number):number {
   const h=s>>>5,b=1<<(s&31);
   if(!((w[O+h]|w[O+2+h])&b))return -1;
   return w[P+h]&b?0:w[N+h]&b?1:w[B+h]&b?2:w[R+h]&b?3:w[Q+h]&b?4:5;
 }
-function clear(w:Uint32Array,i:number,s:number){w[i]&=~lo[s];w[i+1]&=~hi[s];}
-function put(w:Uint32Array,i:number,s:number){w[i]|=lo[s];w[i+1]|=hi[s];}
-function move(w:Uint32Array,i:number,f:number,t:number){w[i]^=lo[f]|lo[t];w[i+1]^=hi[f]|hi[t];}
-function occ(w:Uint32Array):SquareSet{return {lo:w[O]|w[O+2],hi:w[O+1]|w[O+3]};}
-function attackers(w:Uint32Array,ks:number,side:number,o:SquareSet,removed=-1):SquareSet {
+function clear(w:number[],i:number,s:number){w[i]=(w[i]&~lo[s])>>>0;w[i+1]=(w[i+1]&~hi[s])>>>0;}
+function put(w:number[],i:number,s:number){w[i]=(w[i]|lo[s])>>>0;w[i+1]=(w[i+1]|hi[s])>>>0;}
+function move(w:number[],i:number,f:number,t:number){w[i]=(w[i]^(lo[f]|lo[t]))>>>0;w[i+1]=(w[i+1]^(hi[f]|hi[t]))>>>0;}
+function occ(w:ArrayLike<number>):SquareSet{return {lo:w[O]|w[O+2],hi:w[O+1]|w[O+3]};}
+function attackers(w:ArrayLike<number>,ks:number,side:number,o:SquareSet,removed=-1):SquareSet {
   const e=O+side*2,el=w[e]&~(lo[removed]||0),eh=w[e+1]&~(hi[removed]||0);
   const p=a.pawnAttacks(side as Color,ks),n=a.knightAttacks(ks),k=a.kingAttacks(ks);
   let l=(p.lo&w[P])|(n.lo&w[N])|(k.lo&w[K]),h=(p.hi&w[P+1])|(n.hi&w[N+1])|(k.hi&w[K+1]);
@@ -61,15 +64,15 @@ function attackers(w:Uint32Array,ks:number,side:number,o:SquareSet,removed=-1):S
   if((rl&a.emptyRookRays[ks].lo)|(rh&a.emptyRookRays[ks].hi)){const x=a.rookAttacks(ks,o);l|=x.lo&rl;h|=x.hi&rh;}
   return {lo:(l&el)>>>0,hi:(h&eh)>>>0};
 }
-const attacked=(w:Uint32Array,ks:number,side:number,o:SquareSet,removed=-1)=>{const x=attackers(w,ks,side,o,removed);return !!(x.lo|x.hi);};
-function epHashable(w:Uint32Array,ep:number,side:number){
+const attacked=(w:ArrayLike<number>,ks:number,side:number,o:SquareSet,removed=-1)=>{const x=attackers(w,ks,side,o,removed);return !!(x.lo|x.hi);};
+function epHashable(w:ArrayLike<number>,ep:number,side:number){
   if(ep===255)return false;const p=a.pawnAttacks(side as Color,ep),c=O+2*side;
   return !!((p.lo&w[P]&w[c])|(p.hi&w[P+1]&w[c+1]));
 }
-function xorKey(w:Uint32Array,i:number){w[H]^=z.keyLo![i];w[H+1]^=z.keyHi![i];}
-function xorPiece(w:Uint32Array,c:number,r:number,s:number){xorKey(w,(2*r+c)*64+s);}
-function xorCastle(w:Uint32Array,i:number,r:number){const k=(i<2?8:0)|(r&7);w[H]^=z.castleKeyLo![k];w[H+1]^=z.castleKeyHi![k];}
-function computeHash(w:Uint32Array,m:Uint32Array):SquareSet{
+function xorKey(w:number[],i:number){w[H]=(w[H]^z.keyLo![i])>>>0;w[H+1]=(w[H+1]^z.keyHi![i])>>>0;}
+function xorPiece(w:number[],c:number,r:number,s:number){xorKey(w,(2*r+c)*64+s);}
+function xorCastle(w:number[],i:number,r:number){const k=(i<2?8:0)|(r&7);w[H]=(w[H]^z.castleKeyLo![k])>>>0;w[H+1]=(w[H+1]^z.castleKeyHi![k])>>>0;}
+function computeHash(w:ArrayLike<number>,m:ArrayLike<number>):SquareSet{
   let l=0,h=0;
   const kl=z.keyLo!,kh=z.keyHi!;
   for(let c=0;c<2;c++)for(let r=0;r<6;r++)for(let half=0;half<2;half++){
@@ -82,13 +85,13 @@ function computeHash(w:Uint32Array,m:Uint32Array):SquareSet{
   if(side){l^=kl[z.IDX_SIDE];h^=kh[z.IDX_SIDE];}
   return {lo:l>>>0,hi:h>>>0};
 }
-function castleIndex(m:Uint32Array,side:number,from:number,to:number):number{
+function castleIndex(m:ArrayLike<number>,side:number,from:number,to:number):number{
   if(from!==byte(m,64+side))return -1;
   const base=side?0:2,rights=byte(m,71);
   for(let i=base;i<base+2;i++)if((rights&(1<<i))&&byte(m,66+i)===to)return i;
   return -1;
 }
-export function castleLegal(w:Uint32Array,m:Uint32Array,side:number,from:number,to:number,i:number):boolean{
+export function castleLegal(w:ArrayLike<number>,m:ArrayLike<number>,side:number,from:number,to:number,i:number):boolean{
   if(w[C]|w[C+1])return false;
   const rank=side?0:56,kt=rank+(i%2?2:6),rt=rank+(i%2?3:5),o=occ(w);
   if((from>>>3)!==(rank>>>3)||(to>>>3)!==(rank>>>3))return false;
@@ -101,7 +104,7 @@ export function castleLegal(w:Uint32Array,m:Uint32Array,side:number,from:number,
   const final={lo:(o.lo&~(lo[from]|lo[to]))|lo[rt]|lo[kt],hi:(o.hi&~(hi[from]|hi[to]))|hi[rt]|hi[kt]};
   return !attacked(w,kt,1-side,final);
 }
-function legal(w:Uint32Array,m:Uint32Array,word:number,knownRole=-1):boolean{
+function legal(w:ArrayLike<number>,m:ArrayLike<number>,word:number,knownRole=-1):boolean{
   if(!Number.isInteger(word)||word<0||word>65535)return false;
   if(word===65535)return !(w[C]|w[C+1]);
   const side=byte(m,70),enemy=1-side,own=O+2*side,opp=O+2*enemy,from=word&63,to=(word>>>6)&63,promo=word>>>12;
@@ -199,10 +202,10 @@ function checkCancelled(signal?: AbortSignal): void {
 }
 
 export class Board96 {
-  private readonly words: Uint32Array;
+  private readonly words: number[];
   private hashReady=false;
-  private constructor(source?:Uint32Array){
-    this.words=source?new Uint32Array(source):new Uint32Array(24);
+  private constructor(source?:number[]){
+    this.words=source?source.slice():zeroWords();
   }
   static fromFen(fen=INITIAL_FEN,chess960=false):Board96{
     if(fen===INITIAL_FEN){const b=new Board96(startWords);if(chess960)b.words[19]|=0x10000;b.hashReady=true;return b;}
@@ -250,8 +253,8 @@ export class Board96 {
       if(hashing){const idx=(2*role+c)*64+sq;hashLo^=kl[idx];hashHi^=kh[idx];}
     }
     if(rank!==0||file!==8)throw Error("Board96 FEN rank");
-    w[P]=pl;w[P+1]=ph;w[N]=nl;w[N+1]=nh;w[B]=il;w[B+1]=ih;w[R]=rl;w[R+1]=rh;w[Q]=ql;w[Q+1]=qh;w[K]=kll;w[K+1]=khi;
-    w[O]=bl;w[O+1]=bh;w[O+2]=wl;w[O+3]=wh;w[16]=bk|(wk<<8);
+    w[P]=pl>>>0;w[P+1]=ph>>>0;w[N]=nl>>>0;w[N+1]=nh>>>0;w[B]=il>>>0;w[B+1]=ih>>>0;w[R]=rl>>>0;w[R+1]=rh>>>0;w[Q]=ql>>>0;w[Q+1]=qh>>>0;w[K]=kll>>>0;w[K+1]=khi>>>0;
+    w[O]=bl>>>0;w[O+1]=bh>>>0;w[O+2]=wl>>>0;w[O+3]=wh>>>0;w[16]=bk|(wk<<8);
     setByte(w,70,turn==="w"?1:0);
     let rights=0,variant=false;
     if(castling!=="-")for(const ch of castling){
@@ -281,16 +284,16 @@ export class Board96 {
     // king is free to have moved; its square does not imply Chess960.
     let epsq=255;
     if(ep!=="-"){if(!/^[a-h][1-8]$/.test(ep))throw Error("Board96 EnPassant");epsq=(ep.charCodeAt(1)-49)*8+ep.charCodeAt(0)-97;}
-    setByte(w,71,rights);w[18]=epsq|(+half<<16);w[19]=+full|(+Boolean(variant||chess960)<<16);
+    setByte(w,71,rights);w[18]=(epsq|(+half<<16))>>>0;w[19]=+full|(+Boolean(variant||chess960)<<16);
     // The scanner proves a disjoint complete partition, but all playable
     // metadata, king cardinality, pawn and reachability checks still apply.
     b.validate(false,true);
     const side=byte(w,70),x=attackers(w,byte(w,64+side),1-side,occ(w));
-    w[C]=x.lo;w[C+1]=x.hi;
+    w[C]=x.lo>>>0;w[C+1]=x.hi>>>0;
     if(hashing){
       if(epHashable(w,epsq,side)){hashLo^=kl[z.IDX_EP+(epsq&7)];hashHi^=kh[z.IDX_EP+(epsq&7)];}
       if(side){hashLo^=kl[z.IDX_SIDE];hashHi^=kh[z.IDX_SIDE];}
-      w[H]=hashLo;w[H+1]=hashHi;b.hashReady=true;
+      w[H]=hashLo>>>0;w[H+1]=hashHi>>>0;b.hashReady=true;
     }
     return b;
   }
@@ -328,7 +331,7 @@ export class Board96 {
     if(typeof isChess960!=="boolean"||castleRooks.length!==4)throw Error("Board96 Fields metadata");
     if(!Number.isInteger(halfmove)||halfmove<0||halfmove>65535||!Number.isInteger(fullmove)||fullmove<1||fullmove>65535)throw Error("Board96 clocks");
     if(epSquare!==null&&(!Number.isInteger(epSquare)||epSquare<0||epSquare>63))throw Error("Board96 EnPassant");
-    const b=new Board96(),w=b.words;w.set(bitboards);
+    const b=new Board96(),w=b.words;for(let i=0;i<16;i++)w[i]=bitboards[i];
     for(let c=0;c<2;c++){
       const l=w[K]&w[O+2*c],h=w[K+1]&w[O+2*c+1];
       if(popcountParts(l,h)!==1)throw Error("Board96 Kings");
@@ -342,7 +345,7 @@ export class Board96 {
       rights|=1<<i;setByte(w,66+i,r);
     }
     setByte(w,70,turn);setByte(w,71,rights);
-    w[18]=(epSquare??255)|(halfmove<<16);w[19]=fullmove|(+isChess960<<16);
+    w[18]=((epSquare??255)|(halfmove<<16))>>>0;w[19]=fullmove|(+isChess960<<16);
     b.validate(false);b.refresh();return b;
   }
   /** Caller-owned logical mask projection. Never exposes writable backing storage. */
@@ -353,7 +356,7 @@ export class Board96 {
   checkersMask():SquareSet{return {lo:this.words[C],hi:this.words[C+1]};}
   private refresh(){
     const w=this.words,m=this.words,side=byte(m,70),x=attackers(w,byte(m,64+side),1-side,occ(w));
-    w[C]=x.lo;w[C+1]=x.hi;
+    w[C]=x.lo>>>0;w[C+1]=x.hi>>>0;
     if(z.zobristTablesLoaded()){const h=computeHash(w,m);w[H]=h.lo;w[H+1]=h.hi;this.hashReady=true;}
   }
   private ensureHash(){
@@ -400,12 +403,12 @@ export class Board96 {
   static fromBinary(bytes:Uint8Array):Board96{
     if(bytes.byteLength!==96)throw Error("Board96 Length");
     const b=new Board96();
-    if(nativeLE)new Uint8Array(b.words.buffer).set(bytes);else {const view=new DataView(bytes.buffer,bytes.byteOffset,96);for(let i=0;i<24;i++)b.words[i]=view.getUint32(i*4,true);}
+    if(nativeLE&&!(bytes.byteOffset&3)){const view=new Uint32Array(bytes.buffer,bytes.byteOffset,24);for(let i=0;i<24;i++)b.words[i]=view[i];}else {const view=new DataView(bytes.buffer,bytes.byteOffset,96);for(let i=0;i<24;i++)b.words[i]=view.getUint32(i*4,true);}
     b.validate(true);b.hashReady=true;return b;
   }
   encodeInto(out:Uint8Array):void{
     if(out.byteLength!==96)throw Error("Board96 Length");
-    this.ensureHash();this.validate(true);if(nativeLE)out.set(new Uint8Array(this.words.buffer));else{const view=new DataView(out.buffer,out.byteOffset,96);for(let i=0;i<24;i++)view.setUint32(i*4,this.words[i],true);}
+    this.ensureHash();this.validate(true);if(nativeLE&&!(out.byteOffset&3)){new Uint32Array(out.buffer,out.byteOffset,24).set(this.words);}else{const view=new DataView(out.buffer,out.byteOffset,96);for(let i=0;i<24;i++)view.setUint32(i*4,this.words[i],true);}
   }
   toBinary():Uint8Array{const b=new Uint8Array(96);this.encodeInto(b);return b;}
   /** Checked, transactional replacement; a failed parse leaves this board unchanged. */
@@ -415,7 +418,7 @@ export class Board96 {
   }
   isSeventyFiveMoveDraw():boolean{return this.halfmove>=150;}
   clone():Board96{const b=new Board96(this.words);b.hashReady=this.hashReady;return b;}
-  copyInto(target:Board96):void{target.words.set(this.words);target.hashReady=this.hashReady;}
+  copyInto(target:Board96):void{for(let i=0;i<24;i++)target.words[i]=this.words[i];target.hashReady=this.hashReady;}
   get turn():NativeColor{return byte(this.words,70) as NativeColor;}
   get castlingRights():number{return this.words[17]>>>24;}
   castleRookSquare(right:number):number|undefined{return Number.isInteger(right)&&right>=0&&right<4&&(this.castlingRights&(1<<right))?byte(this.words,66+right):undefined;}
@@ -535,7 +538,7 @@ export class Board96 {
       if(!side)full=minClock(full+1);
     }
     if(rights!==nextRights)for(let i=0;i<4;i++)if((rights^nextRights)&(1<<i)){if(hash)xorCastle(w,i,byte(m,66+i));setByte(m,66+i,0);}
-    m[17]=(m[17]&65535)|(enemy<<16)|(nextRights<<24);m[18]=newEp|(half<<16);m[19]=(m[19]&0xffff0000)|full;
+    m[17]=(m[17]&65535)|(enemy<<16)|(nextRights<<24);m[18]=(newEp|(half<<16))>>>0;m[19]=(m[19]&0xffff0000)|full;
     if(hash){if(newEp!==255&&epHashable(w,newEp,enemy))xorKey(w,z.IDX_EP+(newEp&7));xorKey(w,z.IDX_SIDE);}
     if(maintainCaches){
       // A legal starting position has no attack on the nonmoving king.
@@ -545,10 +548,10 @@ export class Board96 {
       if(word===65535){w[C]=w[C+1]=0;}
       else if(!special&&!(a.LINE_RAY_LO[(king<<6)|checkFrom]|a.LINE_RAY_HI[(king<<6)|checkFrom])){
         const direct=checkRole===0?a.pawnAttacks(side as Color,king):checkRole===1?a.knightAttacks(king):checkRole===5?a.kingAttacks(king):undefined;
-        if(direct){w[C]=direct.lo&lo[checkTo];w[C+1]=direct.hi&hi[checkTo];}
+        if(direct){w[C]=(direct.lo&lo[checkTo])>>>0;w[C+1]=(direct.hi&hi[checkTo])>>>0;}
         else if(!(a.LINE_RAY_LO[(king<<6)|checkTo]|a.LINE_RAY_HI[(king<<6)|checkTo])){w[C]=w[C+1]=0;}
-        else{const x=attackers(w,king,side,occ(w));w[C]=x.lo;w[C+1]=x.hi;}
-      }else{const x=attackers(w,king,side,occ(w));w[C]=x.lo;w[C+1]=x.hi;}
+        else{const x=attackers(w,king,side,occ(w));w[C]=x.lo>>>0;w[C+1]=x.hi>>>0;}
+      }else{const x=attackers(w,king,side,occ(w));w[C]=x.lo>>>0;w[C+1]=x.hi>>>0;}
     }
   }
   /** Restricted certified endpoint kernel. No intermediate caches escape.
@@ -563,7 +566,7 @@ export class Board96 {
     move(w,role*2,from,to);move(w,own,from,to);
     if(role===0){half=0;if(Math.abs(to-from)===16)ep=(to+from)>>>1;}
     else if(role===5)setByte(w,64+side,to);
-    w[17]=(1-side)<<16;w[18]=ep|(half<<16);
+    w[17]=(1-side)<<16;w[18]=(ep|(half<<16))>>>0;
     if(!side)w[19]=(w[19]&0xffff0000)|minClock((w[19]&65535)+1);
   }
   /** Own and check the exact stream against this exact start once. No
