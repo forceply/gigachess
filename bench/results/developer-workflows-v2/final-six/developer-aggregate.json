@@ -1,0 +1,3939 @@
+{
+  "runtime_tree": "7af11d75af608bcd9730a3a86712033f4a9b5049",
+  "benchmark_commit": "e6ca0640422e8c6d39090c585aa6f263600ba164",
+  "complete": true,
+  "configurations": [
+    "macos-15-node-24",
+    "ubuntu-24.04-arm-node-24",
+    "ubuntu-latest-node-22",
+    "ubuntu-latest-node-24",
+    "windows-11-arm-node-24",
+    "windows-latest-node-24"
+  ],
+  "rows": [
+    {
+      "config": "macos-15-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 7.366291500000216,
+          "throughput_per_second": 13032.337913860345,
+          "per_invocation_p50_ms": 0.04183324999996785,
+          "per_invocation_p95_ms": 0.19138574999999491,
+          "cpu_median_ms": 10.760000000000002,
+          "peak_rss_kib_cumulative_lane": 74032,
+          "heap_delta_before_gc_bytes": 2587664.0,
+          "heap_delta_retained_after_gc_bytes": 227680.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 14.38545850000014,
+          "throughput_per_second": 6673.405647793504,
+          "per_invocation_p50_ms": 0.06822925000011537,
+          "per_invocation_p95_ms": 0.4507238749999658,
+          "cpu_median_ms": 25.086,
+          "peak_rss_kib_cumulative_lane": 85456,
+          "heap_delta_before_gc_bytes": 2741404.0,
+          "heap_delta_retained_after_gc_bytes": 214976.0,
+          "arraybytes_retained_after_gc": 60992.0
+        },
+        "reference": {
+          "batch_median_ms": 236.02504150000027,
+          "throughput_per_second": 406.7365029994069,
+          "per_invocation_p50_ms": 1.1499585000000252,
+          "per_invocation_p95_ms": 8.976494875000014,
+          "cpu_median_ms": 296.5,
+          "peak_rss_kib_cumulative_lane": 90000,
+          "heap_delta_before_gc_bytes": 6947592.0,
+          "heap_delta_retained_after_gc_bytes": 371448.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 38.832417838569505,
+          "low": 31.364251933315078,
+          "high": 48.078834412993
+        },
+        "adapter_vs_reference": {
+          "ratio": 16.009745584022408,
+          "low": 13.088956112119442,
+          "high": 19.582306753080054
+        },
+        "native_vs_adapter": {
+          "ratio": 2.425548715610067,
+          "low": 1.806359668439194,
+          "high": 3.2569851257148392
+        }
+      }
+    },
+    {
+      "config": "macos-15-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 20.249041500001113,
+          "throughput_per_second": 12642.57372379754,
+          "per_invocation_p50_ms": 0.049301999998533574,
+          "per_invocation_p95_ms": 0.24792187500179352,
+          "cpu_median_ms": 31.388,
+          "peak_rss_kib_cumulative_lane": 86944,
+          "heap_delta_before_gc_bytes": 1315620.0,
+          "heap_delta_retained_after_gc_bytes": 45652.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 100.8961670000026,
+          "throughput_per_second": 2537.2618961827698,
+          "per_invocation_p50_ms": 0.18154150000009395,
+          "per_invocation_p95_ms": 0.9700675000005958,
+          "cpu_median_ms": 176.60000000000002,
+          "peak_rss_kib_cumulative_lane": 202256,
+          "heap_delta_before_gc_bytes": 20278308.0,
+          "heap_delta_retained_after_gc_bytes": 52024.0,
+          "arraybytes_retained_after_gc": 883768.0
+        },
+        "reference": {
+          "batch_median_ms": 2001.6169789999985,
+          "throughput_per_second": 127.89659694428491,
+          "per_invocation_p50_ms": 6.5287292500006515,
+          "per_invocation_p95_ms": 16.772692874998484,
+          "cpu_median_ms": 2187.0505000000003,
+          "peak_rss_kib_cumulative_lane": 141344,
+          "heap_delta_before_gc_bytes": 7270192.0,
+          "heap_delta_retained_after_gc_bytes": 286116.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 97.44592467870802,
+          "low": 78.39058008075764,
+          "high": 121.13328191609244
+        },
+        "adapter_vs_reference": {
+          "ratio": 21.162057098574405,
+          "low": 17.5007795944675,
+          "high": 25.589297792476405
+        },
+        "native_vs_adapter": {
+          "ratio": 4.604747271250514,
+          "low": 4.07301941454222,
+          "high": 5.205891569380652
+        }
+      }
+    },
+    {
+      "config": "macos-15-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 37.96008300000176,
+          "throughput_per_second": 6743.926244839563,
+          "per_invocation_p50_ms": 0.08801025000138907,
+          "per_invocation_p95_ms": 0.42916687500064654,
+          "cpu_median_ms": 56.1555,
+          "peak_rss_kib_cumulative_lane": 92128,
+          "heap_delta_before_gc_bytes": 2335632.0,
+          "heap_delta_retained_after_gc_bytes": 667916.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 138.59972899999775,
+          "throughput_per_second": 1847.0454585088269,
+          "per_invocation_p50_ms": 0.2898229999977957,
+          "per_invocation_p95_ms": 1.4597288749987456,
+          "cpu_median_ms": 240.9095,
+          "peak_rss_kib_cumulative_lane": 271824,
+          "heap_delta_before_gc_bytes": 52133748.0,
+          "heap_delta_retained_after_gc_bytes": 648688.0,
+          "arraybytes_retained_after_gc": 2258928.0
+        },
+        "reference": {
+          "batch_median_ms": 3803.625667000002,
+          "throughput_per_second": 67.30420457013912,
+          "per_invocation_p50_ms": 13.42285400000037,
+          "per_invocation_p95_ms": 30.303500124999573,
+          "cpu_median_ms": 3883.8445,
+          "peak_rss_kib_cumulative_lane": 209120,
+          "heap_delta_before_gc_bytes": 5927168.0,
+          "heap_delta_retained_after_gc_bytes": 907040.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 98.52142209366266,
+          "low": 86.14767449516779,
+          "high": 112.6724623530273
+        },
+        "adapter_vs_reference": {
+          "ratio": 27.840745305039903,
+          "low": 23.742741841894198,
+          "high": 32.646065239711305
+        },
+        "native_vs_adapter": {
+          "ratio": 3.538749448486484,
+          "low": 3.0197373548773974,
+          "high": 4.146965840899042
+        }
+      }
+    },
+    {
+      "config": "macos-15-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 16.617729499999996,
+          "throughput_per_second": 3851.3083270491325,
+          "per_invocation_p50_ms": 0.23053125000001273,
+          "per_invocation_p95_ms": 0.5338585000001324,
+          "cpu_median_ms": 25.567,
+          "peak_rss_kib_cumulative_lane": 81376,
+          "heap_delta_before_gc_bytes": 4000460.0,
+          "heap_delta_retained_after_gc_bytes": 441092.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 25.3562294999997,
+          "throughput_per_second": 2524.0345769863284,
+          "per_invocation_p50_ms": 0.293989750000037,
+          "per_invocation_p95_ms": 0.9122884250004507,
+          "cpu_median_ms": 44.627,
+          "peak_rss_kib_cumulative_lane": 107440,
+          "heap_delta_before_gc_bytes": 7548476.0,
+          "heap_delta_retained_after_gc_bytes": 475060.0,
+          "arraybytes_retained_after_gc": 271056.0
+        },
+        "reference": {
+          "batch_median_ms": 502.85210400000005,
+          "throughput_per_second": 127.2740026160853,
+          "per_invocation_p50_ms": 7.177198249999947,
+          "per_invocation_p95_ms": 15.037291974999896,
+          "cpu_median_ms": 660.668,
+          "peak_rss_kib_cumulative_lane": 109744,
+          "heap_delta_before_gc_bytes": 13555736.0,
+          "heap_delta_retained_after_gc_bytes": 572928.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 28.770530797893887,
+          "low": 24.986693099054705,
+          "high": 33.12737060126919
+        },
+        "adapter_vs_reference": {
+          "ratio": 19.335553045182458,
+          "low": 17.621494737762937,
+          "high": 21.216339313252085
+        },
+        "native_vs_adapter": {
+          "ratio": 1.4879600666535993,
+          "low": 1.2797971017908407,
+          "high": 1.729981382875194
+        }
+      }
+    },
+    {
+      "config": "macos-15-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 4.130708499999969,
+          "throughput_per_second": 23240.565147601366,
+          "per_invocation_p50_ms": 0.02646900000002006,
+          "per_invocation_p95_ms": 0.08690662500011115,
+          "cpu_median_ms": 7.736,
+          "peak_rss_kib_cumulative_lane": 74976,
+          "heap_delta_before_gc_bytes": 2375948.0,
+          "heap_delta_retained_after_gc_bytes": 221660.0,
+          "arraybytes_retained_after_gc": 23384.0
+        },
+        "adapter": {
+          "batch_median_ms": 17.61729149999985,
+          "throughput_per_second": 5449.191778429778,
+          "per_invocation_p50_ms": 0.08092674999988958,
+          "per_invocation_p95_ms": 0.5008230000000253,
+          "cpu_median_ms": 29.314500000000002,
+          "peak_rss_kib_cumulative_lane": 81600,
+          "heap_delta_before_gc_bytes": 2908916.0,
+          "heap_delta_retained_after_gc_bytes": 230148.0,
+          "arraybytes_retained_after_gc": 8720.0
+        },
+        "reference": {
+          "batch_median_ms": 209.53479149999998,
+          "throughput_per_second": 458.15780430907586,
+          "per_invocation_p50_ms": 0.8593127500000435,
+          "per_invocation_p95_ms": 9.055229124999826,
+          "cpu_median_ms": 272.68899999999996,
+          "peak_rss_kib_cumulative_lane": 90448,
+          "heap_delta_before_gc_bytes": 6957744.0,
+          "heap_delta_retained_after_gc_bytes": 376900.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 45.04008838680204,
+          "low": 35.21459331384849,
+          "high": 57.6070705633613
+        },
+        "adapter_vs_reference": {
+          "ratio": 12.398777428519217,
+          "low": 9.487525482102663,
+          "high": 16.203348492918877
+        },
+        "native_vs_adapter": {
+          "ratio": 3.6326233490733104,
+          "low": 2.466764384916667,
+          "high": 5.349498507810824
+        }
+      }
+    },
+    {
+      "config": "macos-15-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 4.721166499999981,
+          "throughput_per_second": 20333.957719983056,
+          "per_invocation_p50_ms": 0.0347500000000025,
+          "per_invocation_p95_ms": 0.11563025000005211,
+          "cpu_median_ms": 8.721,
+          "peak_rss_kib_cumulative_lane": 72496,
+          "heap_delta_before_gc_bytes": 2592052.0,
+          "heap_delta_retained_after_gc_bytes": 226428.0,
+          "arraybytes_retained_after_gc": 27488.0
+        },
+        "adapter": {
+          "batch_median_ms": 13.327562499999999,
+          "throughput_per_second": 7203.117599335963,
+          "per_invocation_p50_ms": 0.08518724999998994,
+          "per_invocation_p95_ms": 0.4075727499999857,
+          "cpu_median_ms": 18.585500000000003,
+          "peak_rss_kib_cumulative_lane": 85888,
+          "heap_delta_before_gc_bytes": 6353928.0,
+          "heap_delta_retained_after_gc_bytes": 256912.0,
+          "arraybytes_retained_after_gc": 12784.0
+        },
+        "reference": {
+          "batch_median_ms": 20.390979000000016,
+          "throughput_per_second": 4707.96424242308,
+          "per_invocation_p50_ms": 0.13044799999998702,
+          "per_invocation_p95_ms": 0.5963385000000017,
+          "cpu_median_ms": 33.732,
+          "peak_rss_kib_cumulative_lane": 93952,
+          "heap_delta_before_gc_bytes": 1848076.0,
+          "heap_delta_retained_after_gc_bytes": 271384.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.8413023949318053,
+          "low": 2.980427598942281,
+          "high": 4.950834603244654
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.3976779670171133,
+          "low": 1.0478184302793523,
+          "high": 1.8643532534203273
+        },
+        "native_vs_adapter": {
+          "ratio": 2.748345817548952,
+          "low": 1.7864241608004023,
+          "high": 4.2282258035821325
+        }
+      }
+    },
+    {
+      "config": "macos-15-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 20.133208499999967,
+          "throughput_per_second": 12715.310627215747,
+          "per_invocation_p50_ms": 0.0466562500000407,
+          "per_invocation_p95_ms": 0.18380237499998486,
+          "cpu_median_ms": 29.847,
+          "peak_rss_kib_cumulative_lane": 93328,
+          "heap_delta_before_gc_bytes": 1170024.0,
+          "heap_delta_retained_after_gc_bytes": 43780.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 43.41829150000001,
+          "throughput_per_second": 5896.132509037117,
+          "per_invocation_p50_ms": 0.10606225000003633,
+          "per_invocation_p95_ms": 0.4399947499998689,
+          "cpu_median_ms": 72.834,
+          "peak_rss_kib_cumulative_lane": 97584,
+          "heap_delta_before_gc_bytes": 3043312.0,
+          "heap_delta_retained_after_gc_bytes": 75468.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 58.23993749999988,
+          "throughput_per_second": 4395.609112733003,
+          "per_invocation_p50_ms": 0.15248974999997245,
+          "per_invocation_p95_ms": 0.700640750000062,
+          "cpu_median_ms": 93.6855,
+          "peak_rss_kib_cumulative_lane": 81712,
+          "heap_delta_before_gc_bytes": 1228272.0,
+          "heap_delta_retained_after_gc_bytes": 34092.0,
+          "arraybytes_retained_after_gc": -16.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.0987331555781563,
+          "low": 2.5196952781224855,
+          "high": 3.8108366725337754
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.425792449489656,
+          "low": 1.1049842875890084,
+          "high": 1.8397402857712235
+        },
+        "native_vs_adapter": {
+          "ratio": 2.173340977284112,
+          "low": 1.7843496688455267,
+          "high": 2.6471330625450236
+        }
+      }
+    },
+    {
+      "config": "macos-15-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 38.53258350000033,
+          "throughput_per_second": 6643.727898493954,
+          "per_invocation_p50_ms": 0.087406250000015,
+          "per_invocation_p95_ms": 0.386708500000168,
+          "cpu_median_ms": 58.835499999999996,
+          "peak_rss_kib_cumulative_lane": 115232,
+          "heap_delta_before_gc_bytes": 4110160.0,
+          "heap_delta_retained_after_gc_bytes": 660960.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 85.99022949999994,
+          "throughput_per_second": 2977.0824137642308,
+          "per_invocation_p50_ms": 0.20043774999987818,
+          "per_invocation_p95_ms": 1.0177863749999716,
+          "cpu_median_ms": 136.499,
+          "peak_rss_kib_cumulative_lane": 134240,
+          "heap_delta_before_gc_bytes": 9941640.0,
+          "heap_delta_retained_after_gc_bytes": 735376.0,
+          "arraybytes_retained_after_gc": 21840.0
+        },
+        "reference": {
+          "batch_median_ms": 142.35158350000017,
+          "throughput_per_second": 1798.3642591513546,
+          "per_invocation_p50_ms": 0.3020934999999554,
+          "per_invocation_p95_ms": 1.829062375000035,
+          "cpu_median_ms": 233.979,
+          "peak_rss_kib_cumulative_lane": 107296,
+          "heap_delta_before_gc_bytes": 7538456.0,
+          "heap_delta_retained_after_gc_bytes": 844252.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.6997869324832697,
+          "low": 3.086269588637842,
+          "high": 4.435264954224395
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.5492915664781182,
+          "low": 1.2227777805675861,
+          "high": 1.9629931097096427
+        },
+        "native_vs_adapter": {
+          "ratio": 2.388050779165927,
+          "low": 1.9381340325300713,
+          "high": 2.9424108075902695
+        }
+      }
+    },
+    {
+      "config": "macos-15-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 23.65468800000002,
+          "throughput_per_second": 2705.59476413301,
+          "per_invocation_p50_ms": 0.29010424999989937,
+          "per_invocation_p95_ms": 0.7643584500000712,
+          "cpu_median_ms": 34.843,
+          "peak_rss_kib_cumulative_lane": 84784,
+          "heap_delta_before_gc_bytes": 7333420.0,
+          "heap_delta_retained_after_gc_bytes": 465280.0,
+          "arraybytes_retained_after_gc": 491100.0
+        },
+        "adapter": {
+          "batch_median_ms": 44.43389550000006,
+          "throughput_per_second": 1440.3418669425441,
+          "per_invocation_p50_ms": 0.5273125000000505,
+          "per_invocation_p95_ms": 1.7215388500000128,
+          "cpu_median_ms": 70.67699999999999,
+          "peak_rss_kib_cumulative_lane": 108448,
+          "heap_delta_before_gc_bytes": 8167756.0,
+          "heap_delta_retained_after_gc_bytes": 555984.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 69.19214599999998,
+          "throughput_per_second": 924.9604716697183,
+          "per_invocation_p50_ms": 0.6867289999998718,
+          "per_invocation_p95_ms": 2.8749428500000525,
+          "cpu_median_ms": 129.469,
+          "peak_rss_kib_cumulative_lane": 100464,
+          "heap_delta_before_gc_bytes": 4621896.0,
+          "heap_delta_retained_after_gc_bytes": 453116.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 2.9174497366950956,
+          "low": 2.429412553724263,
+          "high": 3.5035272017073527
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.3996438982203363,
+          "low": 1.1638728349422853,
+          "high": 1.6831761881636864
+        },
+        "native_vs_adapter": {
+          "ratio": 2.084422859560683,
+          "low": 1.7459078768373377,
+          "high": 2.488572687655004
+        }
+      }
+    },
+    {
+      "config": "macos-15-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 5.075687499999958,
+          "throughput_per_second": 18913.693957715244,
+          "per_invocation_p50_ms": 0.028021000000023832,
+          "per_invocation_p95_ms": 0.09758312499998567,
+          "cpu_median_ms": 7.234999999999999,
+          "peak_rss_kib_cumulative_lane": 75968,
+          "heap_delta_before_gc_bytes": 2377968.0,
+          "heap_delta_retained_after_gc_bytes": 221996.0,
+          "arraybytes_retained_after_gc": 15408.0
+        },
+        "adapter": {
+          "batch_median_ms": 11.327292,
+          "throughput_per_second": 8475.105965309273,
+          "per_invocation_p50_ms": 0.06287525000004734,
+          "per_invocation_p95_ms": 0.34708337499998265,
+          "cpu_median_ms": 17.392,
+          "peak_rss_kib_cumulative_lane": 79616,
+          "heap_delta_before_gc_bytes": 4159764.0,
+          "heap_delta_retained_after_gc_bytes": 238476.0,
+          "arraybytes_retained_after_gc": 3760.0
+        },
+        "reference": {
+          "batch_median_ms": 17.05337499999996,
+          "throughput_per_second": 5629.384212802464,
+          "per_invocation_p50_ms": 0.117739499999999,
+          "per_invocation_p95_ms": 0.501453125000026,
+          "cpu_median_ms": 32.4645,
+          "peak_rss_kib_cumulative_lane": 87248,
+          "heap_delta_before_gc_bytes": 3480756.0,
+          "heap_delta_retained_after_gc_bytes": 280076.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.872944195069245,
+          "low": 2.7118926846222298,
+          "high": 5.531080497092031
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.817411196010147,
+          "low": 1.4821219405637749,
+          "high": 2.2285504080228598
+        },
+        "native_vs_adapter": {
+          "ratio": 2.1310225245512475,
+          "low": 1.6363775991050704,
+          "high": 2.7751889311051263
+        }
+      }
+    },
+    {
+      "config": "ubuntu-24.04-arm-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 5.194505000000049,
+          "throughput_per_second": 18481.067974715414,
+          "per_invocation_p50_ms": 0.04015250000003334,
+          "per_invocation_p95_ms": 0.12381524999992166,
+          "cpu_median_ms": 8.471,
+          "peak_rss_kib_cumulative_lane": 74924,
+          "heap_delta_before_gc_bytes": 2590972.0,
+          "heap_delta_retained_after_gc_bytes": 233636.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 13.09958400000005,
+          "throughput_per_second": 7328.476995910682,
+          "per_invocation_p50_ms": 0.08958650000008106,
+          "per_invocation_p95_ms": 0.36202075000000633,
+          "cpu_median_ms": 21.387999999999998,
+          "peak_rss_kib_cumulative_lane": 84424,
+          "heap_delta_before_gc_bytes": 2709904.0,
+          "heap_delta_retained_after_gc_bytes": 227524.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 183.88862999999992,
+          "throughput_per_second": 522.0551156425497,
+          "per_invocation_p50_ms": 0.8493747499999813,
+          "per_invocation_p95_ms": 6.583858374999977,
+          "cpu_median_ms": 251.7425,
+          "peak_rss_kib_cumulative_lane": 87412,
+          "heap_delta_before_gc_bytes": 7365948.0,
+          "heap_delta_retained_after_gc_bytes": 370404.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 35.29522057178143,
+          "low": 34.45452398005805,
+          "high": 36.156430311785265
+        },
+        "adapter_vs_reference": {
+          "ratio": 14.33571792198435,
+          "low": 13.591085747536154,
+          "high": 15.121147210476503
+        },
+        "native_vs_adapter": {
+          "ratio": 2.462047646574778,
+          "low": 2.3224949335300256,
+          "high": 2.609985721170589
+        }
+      }
+    },
+    {
+      "config": "ubuntu-24.04-arm-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 18.977413500000694,
+          "throughput_per_second": 13489.720293020471,
+          "per_invocation_p50_ms": 0.05423974999985148,
+          "per_invocation_p95_ms": 0.1695639999991272,
+          "cpu_median_ms": 27.3825,
+          "peak_rss_kib_cumulative_lane": 83564,
+          "heap_delta_before_gc_bytes": 820748.0,
+          "heap_delta_retained_after_gc_bytes": 41060.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 82.66145799999958,
+          "throughput_per_second": 3096.9693275916,
+          "per_invocation_p50_ms": 0.20436250000057044,
+          "per_invocation_p95_ms": 0.6422094999993533,
+          "cpu_median_ms": 165.97699999999998,
+          "peak_rss_kib_cumulative_lane": 190664,
+          "heap_delta_before_gc_bytes": 22713484.0,
+          "heap_delta_retained_after_gc_bytes": 56044.0,
+          "arraybytes_retained_after_gc": 850032.0
+        },
+        "reference": {
+          "batch_median_ms": 1810.7207429999999,
+          "throughput_per_second": 141.38016642801557,
+          "per_invocation_p50_ms": 6.7119097500012685,
+          "per_invocation_p95_ms": 13.385463374999517,
+          "cpu_median_ms": 1986.7625,
+          "peak_rss_kib_cumulative_lane": 134912,
+          "heap_delta_before_gc_bytes": 8507016.0,
+          "heap_delta_retained_after_gc_bytes": 287376.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 99.9489023971266,
+          "low": 92.90838915313104,
+          "high": 107.52293933247772
+        },
+        "adapter_vs_reference": {
+          "ratio": 22.41006932611115,
+          "low": 20.890918053451852,
+          "high": 24.039690640504258
+        },
+        "native_vs_adapter": {
+          "ratio": 4.459999696684155,
+          "low": 4.035971296092766,
+          "high": 4.928577493521783
+        }
+      }
+    },
+    {
+      "config": "ubuntu-24.04-arm-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 32.8350350000037,
+          "throughput_per_second": 7796.550239704972,
+          "per_invocation_p50_ms": 0.09146900000087044,
+          "per_invocation_p95_ms": 0.29205962500077476,
+          "cpu_median_ms": 51.413,
+          "peak_rss_kib_cumulative_lane": 86328,
+          "heap_delta_before_gc_bytes": 2340872.0,
+          "heap_delta_retained_after_gc_bytes": 667788.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 140.8312664999994,
+          "throughput_per_second": 1817.778156528906,
+          "per_invocation_p50_ms": 0.3021665000005669,
+          "per_invocation_p95_ms": 1.216366375000689,
+          "cpu_median_ms": 313.65049999999997,
+          "peak_rss_kib_cumulative_lane": 265608,
+          "heap_delta_before_gc_bytes": 53063700.0,
+          "heap_delta_retained_after_gc_bytes": 643180.0,
+          "arraybytes_retained_after_gc": 2398560.0
+        },
+        "reference": {
+          "batch_median_ms": 3874.292761500001,
+          "throughput_per_second": 66.07657597380046,
+          "per_invocation_p50_ms": 14.746649000000616,
+          "per_invocation_p95_ms": 27.453160874999412,
+          "cpu_median_ms": 4086.2625,
+          "peak_rss_kib_cumulative_lane": 204744,
+          "heap_delta_before_gc_bytes": 6611636.0,
+          "heap_delta_retained_after_gc_bytes": 899800.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 123.83417186242953,
+          "low": 110.2562579423607,
+          "high": 139.08418811810617
+        },
+        "adapter_vs_reference": {
+          "ratio": 27.483748797224674,
+          "low": 26.938777432789788,
+          "high": 28.03974493027777
+        },
+        "native_vs_adapter": {
+          "ratio": 4.505723465022151,
+          "low": 4.025415864100158,
+          "high": 5.043340769908111
+        }
+      }
+    },
+    {
+      "config": "ubuntu-24.04-arm-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 18.657286000000113,
+          "throughput_per_second": 3430.295274457368,
+          "per_invocation_p50_ms": 0.26402775000019574,
+          "per_invocation_p95_ms": 0.4326992250000785,
+          "cpu_median_ms": 28.256999999999998,
+          "peak_rss_kib_cumulative_lane": 88072,
+          "heap_delta_before_gc_bytes": 3982704.0,
+          "heap_delta_retained_after_gc_bytes": 470696.0,
+          "arraybytes_retained_after_gc": 86600.0
+        },
+        "adapter": {
+          "batch_median_ms": 35.73397500000027,
+          "throughput_per_second": 1791.0126147454773,
+          "per_invocation_p50_ms": 0.43830374999970445,
+          "per_invocation_p95_ms": 0.873949575000074,
+          "cpu_median_ms": 59.200500000000005,
+          "peak_rss_kib_cumulative_lane": 108152,
+          "heap_delta_before_gc_bytes": 7520300.0,
+          "heap_delta_retained_after_gc_bytes": 482956.0,
+          "arraybytes_retained_after_gc": 263088.0
+        },
+        "reference": {
+          "batch_median_ms": 557.9122904999999,
+          "throughput_per_second": 114.71337177864163,
+          "per_invocation_p50_ms": 8.118314500000224,
+          "per_invocation_p95_ms": 15.147845850000046,
+          "cpu_median_ms": 723.9215,
+          "peak_rss_kib_cumulative_lane": 105748,
+          "heap_delta_before_gc_bytes": 13640640.0,
+          "heap_delta_retained_after_gc_bytes": 575080.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 29.681226085979983,
+          "low": 28.471168592055104,
+          "high": 30.94271241865693
+        },
+        "adapter_vs_reference": {
+          "ratio": 15.642845687773177,
+          "low": 14.882134918466516,
+          "high": 16.442440721851625
+        },
+        "native_vs_adapter": {
+          "ratio": 1.8974313675662946,
+          "low": 1.8032840745187846,
+          "high": 1.9964939775699195
+        }
+      }
+    },
+    {
+      "config": "ubuntu-24.04-arm-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 4.340843499999892,
+          "throughput_per_second": 22115.51741038404,
+          "per_invocation_p50_ms": 0.033397000000036314,
+          "per_invocation_p95_ms": 0.10559099999994714,
+          "cpu_median_ms": 7.385,
+          "peak_rss_kib_cumulative_lane": 74568,
+          "heap_delta_before_gc_bytes": 2377292.0,
+          "heap_delta_retained_after_gc_bytes": 222096.0,
+          "arraybytes_retained_after_gc": 832.0
+        },
+        "adapter": {
+          "batch_median_ms": 13.343603499999745,
+          "throughput_per_second": 7194.458378503366,
+          "per_invocation_p50_ms": 0.08800825000002988,
+          "per_invocation_p95_ms": 0.39906262500002754,
+          "cpu_median_ms": 22.1485,
+          "peak_rss_kib_cumulative_lane": 84060,
+          "heap_delta_before_gc_bytes": 2933560.0,
+          "heap_delta_retained_after_gc_bytes": 241412.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 168.78326049999987,
+          "throughput_per_second": 568.7767834061962,
+          "per_invocation_p50_ms": 0.726357250000035,
+          "per_invocation_p95_ms": 6.312759374999985,
+          "cpu_median_ms": 233.44,
+          "peak_rss_kib_cumulative_lane": 86232,
+          "heap_delta_before_gc_bytes": 7060680.0,
+          "heap_delta_retained_after_gc_bytes": 376256.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 39.26566934334503,
+          "low": 38.39393547906552,
+          "high": 40.157195915005275
+        },
+        "adapter_vs_reference": {
+          "ratio": 12.912160171315538,
+          "low": 12.196486187902817,
+          "high": 13.669828975420293
+        },
+        "native_vs_adapter": {
+          "ratio": 3.040983756581181,
+          "low": 2.8961849510898596,
+          "high": 3.1930219802815585
+        }
+      }
+    },
+    {
+      "config": "ubuntu-24.04-arm-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 5.191202499999974,
+          "throughput_per_second": 18492.82512096195,
+          "per_invocation_p50_ms": 0.040373250000016014,
+          "per_invocation_p95_ms": 0.12160112499999798,
+          "cpu_median_ms": 8.344999999999999,
+          "peak_rss_kib_cumulative_lane": 74932,
+          "heap_delta_before_gc_bytes": 2591268.0,
+          "heap_delta_retained_after_gc_bytes": 233636.0,
+          "arraybytes_retained_after_gc": 10288.0
+        },
+        "adapter": {
+          "batch_median_ms": 11.42360450000001,
+          "throughput_per_second": 8403.652279803622,
+          "per_invocation_p50_ms": 0.09757224999999892,
+          "per_invocation_p95_ms": 0.24529862500000377,
+          "cpu_median_ms": 16.8375,
+          "peak_rss_kib_cumulative_lane": 88640,
+          "heap_delta_before_gc_bytes": 6357432.0,
+          "heap_delta_retained_after_gc_bytes": 239760.0,
+          "arraybytes_retained_after_gc": 19776.0
+        },
+        "reference": {
+          "batch_median_ms": 20.47318100000001,
+          "throughput_per_second": 4689.06126507649,
+          "per_invocation_p50_ms": 0.16049000000002422,
+          "per_invocation_p95_ms": 0.5266127500000124,
+          "cpu_median_ms": 34.5385,
+          "peak_rss_kib_cumulative_lane": 83676,
+          "heap_delta_before_gc_bytes": 1913148.0,
+          "heap_delta_retained_after_gc_bytes": 282956.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.924274594665266,
+          "low": 3.7202501717131966,
+          "high": 4.139488040731272
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.7274958270226697,
+          "low": 1.6439408482497477,
+          "high": 1.8152975732417418
+        },
+        "native_vs_adapter": {
+          "ratio": 2.2716550357338536,
+          "low": 2.199238830410411,
+          "high": 2.3464557509708777
+        }
+      }
+    },
+    {
+      "config": "ubuntu-24.04-arm-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 17.219498000000044,
+          "throughput_per_second": 14866.86777976915,
+          "per_invocation_p50_ms": 0.049191250000035325,
+          "per_invocation_p95_ms": 0.15018450000002304,
+          "cpu_median_ms": 26.15,
+          "peak_rss_kib_cumulative_lane": 91360,
+          "heap_delta_before_gc_bytes": 967152.0,
+          "heap_delta_retained_after_gc_bytes": 42124.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 35.913437999999985,
+          "throughput_per_second": 7128.250990618055,
+          "per_invocation_p50_ms": 0.10604100000000471,
+          "per_invocation_p95_ms": 0.3063281249999221,
+          "cpu_median_ms": 63.7125,
+          "peak_rss_kib_cumulative_lane": 95272,
+          "heap_delta_before_gc_bytes": 3094964.0,
+          "heap_delta_retained_after_gc_bytes": 91412.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 56.390277999999995,
+          "throughput_per_second": 4539.789642462838,
+          "per_invocation_p50_ms": 0.1795254999999969,
+          "per_invocation_p95_ms": 0.5026641250000239,
+          "cpu_median_ms": 91.31049999999999,
+          "peak_rss_kib_cumulative_lane": 78168,
+          "heap_delta_before_gc_bytes": 1477136.0,
+          "heap_delta_retained_after_gc_bytes": 99672.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.2827928096213643,
+          "low": 3.0428810277321765,
+          "high": 3.541620106959456
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.6374983977018767,
+          "low": 1.4775641813198226,
+          "high": 1.8147441826053696
+        },
+        "native_vs_adapter": {
+          "ratio": 2.004760929371627,
+          "low": 1.821707198319441,
+          "high": 2.20620876266101
+        }
+      }
+    },
+    {
+      "config": "ubuntu-24.04-arm-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 29.418080000000145,
+          "throughput_per_second": 8702.13147832893,
+          "per_invocation_p50_ms": 0.08722474999996166,
+          "per_invocation_p95_ms": 0.24509999999997945,
+          "cpu_median_ms": 48.979,
+          "peak_rss_kib_cumulative_lane": 102500,
+          "heap_delta_before_gc_bytes": 15835148.0,
+          "heap_delta_retained_after_gc_bytes": 673344.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 77.79547550000007,
+          "throughput_per_second": 3290.6798030947157,
+          "per_invocation_p50_ms": 0.23090275000009797,
+          "per_invocation_p95_ms": 0.6859561249999899,
+          "cpu_median_ms": 132.6855,
+          "peak_rss_kib_cumulative_lane": 125888,
+          "heap_delta_before_gc_bytes": 10154844.0,
+          "heap_delta_retained_after_gc_bytes": 728976.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 119.34655199999986,
+          "throughput_per_second": 2145.0137914332063,
+          "per_invocation_p50_ms": 0.37869099999988975,
+          "per_invocation_p95_ms": 1.0618347499999388,
+          "cpu_median_ms": 201.043,
+          "peak_rss_kib_cumulative_lane": 102292,
+          "heap_delta_before_gc_bytes": 11302464.0,
+          "heap_delta_retained_after_gc_bytes": 870248.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 4.326323382997053,
+          "low": 3.739331809802992,
+          "high": 5.005459522259722
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.6375264899461606,
+          "low": 1.5074724736877476,
+          "high": 1.7788006428506289
+        },
+        "native_vs_adapter": {
+          "ratio": 2.641986807272532,
+          "low": 2.2214524108491274,
+          "high": 3.1421309120612846
+        }
+      }
+    },
+    {
+      "config": "ubuntu-24.04-arm-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 16.79690599999992,
+          "throughput_per_second": 3810.2255260582097,
+          "per_invocation_p50_ms": 0.2540452500000754,
+          "per_invocation_p95_ms": 0.3888996000000076,
+          "cpu_median_ms": 24.151,
+          "peak_rss_kib_cumulative_lane": 89048,
+          "heap_delta_before_gc_bytes": 7301132.0,
+          "heap_delta_retained_after_gc_bytes": 469848.0,
+          "arraybytes_retained_after_gc": 464312.0
+        },
+        "adapter": {
+          "batch_median_ms": 38.05318,
+          "throughput_per_second": 1681.8568119668319,
+          "per_invocation_p50_ms": 0.5500860000000785,
+          "per_invocation_p95_ms": 0.8693160750000941,
+          "cpu_median_ms": 57.001000000000005,
+          "peak_rss_kib_cumulative_lane": 126372,
+          "heap_delta_before_gc_bytes": 8235792.0,
+          "heap_delta_retained_after_gc_bytes": 554656.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 54.344814999999926,
+          "throughput_per_second": 1177.6652473653667,
+          "per_invocation_p50_ms": 0.7738002500000221,
+          "per_invocation_p95_ms": 1.3998852749999426,
+          "cpu_median_ms": 97.101,
+          "peak_rss_kib_cumulative_lane": 99792,
+          "heap_delta_before_gc_bytes": 4648272.0,
+          "heap_delta_retained_after_gc_bytes": 484552.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.1932905623636407,
+          "low": 2.933123522189073,
+          "high": 3.476534328861237
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.3751853545790902,
+          "low": 1.2771500614113802,
+          "high": 1.4807459331434571
+        },
+        "native_vs_adapter": {
+          "ratio": 2.3220801121322494,
+          "low": 2.215095359291519,
+          "high": 2.4342320182932107
+        }
+      }
+    },
+    {
+      "config": "ubuntu-24.04-arm-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 4.3167360000000485,
+          "throughput_per_second": 22239.025041141947,
+          "per_invocation_p50_ms": 0.0332170000000076,
+          "per_invocation_p95_ms": 0.10124062499999553,
+          "cpu_median_ms": 7.2364999999999995,
+          "peak_rss_kib_cumulative_lane": 73912,
+          "heap_delta_before_gc_bytes": 2383596.0,
+          "heap_delta_retained_after_gc_bytes": 222200.0,
+          "arraybytes_retained_after_gc": 13040.0
+        },
+        "adapter": {
+          "batch_median_ms": 10.013931000000014,
+          "throughput_per_second": 9586.644845066325,
+          "per_invocation_p50_ms": 0.07854800000002626,
+          "per_invocation_p95_ms": 0.21897912500003258,
+          "cpu_median_ms": 15.122,
+          "peak_rss_kib_cumulative_lane": 82008,
+          "heap_delta_before_gc_bytes": 4174468.0,
+          "heap_delta_retained_after_gc_bytes": 237876.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 17.903793499999978,
+          "throughput_per_second": 5361.992138705136,
+          "per_invocation_p50_ms": 0.14089800000000707,
+          "per_invocation_p95_ms": 0.510052624999993,
+          "cpu_median_ms": 30.314999999999998,
+          "peak_rss_kib_cumulative_lane": 81964,
+          "heap_delta_before_gc_bytes": 3459800.0,
+          "heap_delta_retained_after_gc_bytes": 281464.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 4.273840780276705,
+          "low": 4.059209414664,
+          "high": 4.4998208146568714
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.837894713367768,
+          "low": 1.7202891323359528,
+          "high": 1.9635402642103847
+        },
+        "native_vs_adapter": {
+          "ratio": 2.325400225155062,
+          "low": 2.2325712858226368,
+          "high": 2.422088934624416
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-22",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 10.274456499999928,
+          "throughput_per_second": 9343.55992455666,
+          "per_invocation_p50_ms": 0.06249275000010357,
+          "per_invocation_p95_ms": 0.18595287500005497,
+          "cpu_median_ms": 24.875,
+          "peak_rss_kib_cumulative_lane": 74588,
+          "heap_delta_before_gc_bytes": 2644548.0,
+          "heap_delta_retained_after_gc_bytes": 174732.0,
+          "arraybytes_retained_after_gc": 148984.0
+        },
+        "adapter": {
+          "batch_median_ms": 20.24045899999993,
+          "throughput_per_second": 4742.9754433928765,
+          "per_invocation_p50_ms": 0.1286912499999744,
+          "per_invocation_p95_ms": 0.6526897499998086,
+          "cpu_median_ms": 55.83,
+          "peak_rss_kib_cumulative_lane": 79608,
+          "heap_delta_before_gc_bytes": 2799248.0,
+          "heap_delta_retained_after_gc_bytes": 162180.0,
+          "arraybytes_retained_after_gc": 96048.0
+        },
+        "reference": {
+          "batch_median_ms": 186.28757600000017,
+          "throughput_per_second": 515.3322731516992,
+          "per_invocation_p50_ms": 0.8251822500000117,
+          "per_invocation_p95_ms": 6.021576625000023,
+          "cpu_median_ms": 332.52549999999997,
+          "peak_rss_kib_cumulative_lane": 83892,
+          "heap_delta_before_gc_bytes": 7307932.0,
+          "heap_delta_retained_after_gc_bytes": 192524.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 20.141841898134288,
+          "low": 17.58183400219819,
+          "high": 23.07460046538464
+        },
+        "adapter_vs_reference": {
+          "ratio": 9.379372579437776,
+          "low": 8.127765901015206,
+          "high": 10.823716019296391
+        },
+        "native_vs_adapter": {
+          "ratio": 2.147461541541794,
+          "low": 1.7553365370920808,
+          "high": 2.627183434602629
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-22",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 19.745782500000132,
+          "throughput_per_second": 12964.793874337383,
+          "per_invocation_p50_ms": 0.046853000000055545,
+          "per_invocation_p95_ms": 0.23664412500011167,
+          "cpu_median_ms": 49.5715,
+          "peak_rss_kib_cumulative_lane": 75664,
+          "heap_delta_before_gc_bytes": 3591356.0,
+          "heap_delta_retained_after_gc_bytes": 32972.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 67.92297750000034,
+          "throughput_per_second": 3768.974939297953,
+          "per_invocation_p50_ms": 0.123429500000384,
+          "per_invocation_p95_ms": 0.6022256250003011,
+          "cpu_median_ms": 190.8475,
+          "peak_rss_kib_cumulative_lane": 128988,
+          "heap_delta_before_gc_bytes": 26045376.0,
+          "heap_delta_retained_after_gc_bytes": 35512.0,
+          "arraybytes_retained_after_gc": 1167600.0
+        },
+        "reference": {
+          "batch_median_ms": 1512.1956199999995,
+          "throughput_per_second": 169.2902668240767,
+          "per_invocation_p50_ms": 5.427502499999264,
+          "per_invocation_p95_ms": 11.901150124999958,
+          "cpu_median_ms": 1765.516,
+          "peak_rss_kib_cumulative_lane": 102064,
+          "heap_delta_before_gc_bytes": 5492212.0,
+          "heap_delta_retained_after_gc_bytes": 29300.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 78.49361551163238,
+          "low": 75.707087018823,
+          "high": 81.38270693939273
+        },
+        "adapter_vs_reference": {
+          "ratio": 21.754121633971536,
+          "low": 20.495712731191535,
+          "high": 23.089795132882706
+        },
+        "native_vs_adapter": {
+          "ratio": 3.608218103784787,
+          "low": 3.4212597788504886,
+          "high": 3.8053929622539875
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-22",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 29.239960500000052,
+          "throughput_per_second": 8755.141786186734,
+          "per_invocation_p50_ms": 0.04903874999990876,
+          "per_invocation_p95_ms": 0.410513749999609,
+          "cpu_median_ms": 81.48,
+          "peak_rss_kib_cumulative_lane": 78840,
+          "heap_delta_before_gc_bytes": 2594520.0,
+          "heap_delta_retained_after_gc_bytes": 641736.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 126.87161800000104,
+          "throughput_per_second": 2017.787776616815,
+          "per_invocation_p50_ms": 0.2250442499998826,
+          "per_invocation_p95_ms": 1.09196487500094,
+          "cpu_median_ms": 338.5135,
+          "peak_rss_kib_cumulative_lane": 147160,
+          "heap_delta_before_gc_bytes": 35476032.0,
+          "heap_delta_retained_after_gc_bytes": 639804.0,
+          "arraybytes_retained_after_gc": 1366656.0
+        },
+        "reference": {
+          "batch_median_ms": 3210.9479454999982,
+          "throughput_per_second": 79.72723455662765,
+          "per_invocation_p50_ms": 12.065615999998954,
+          "per_invocation_p95_ms": 22.92560637499855,
+          "cpu_median_ms": 3509.001,
+          "peak_rss_kib_cumulative_lane": 105728,
+          "heap_delta_before_gc_bytes": 3457888.0,
+          "heap_delta_retained_after_gc_bytes": 625272.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 109.12536113559015,
+          "low": 106.36605338391298,
+          "high": 111.95624980078479
+        },
+        "adapter_vs_reference": {
+          "ratio": 25.49715802865942,
+          "low": 24.714675487541854,
+          "high": 26.304414470913677
+        },
+        "native_vs_adapter": {
+          "ratio": 4.2799029214522895,
+          "low": 4.1254928133394895,
+          "high": 4.440092334624186
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-22",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 22.37624699999992,
+          "throughput_per_second": 2860.1757926608616,
+          "per_invocation_p50_ms": 0.3220652500001506,
+          "per_invocation_p95_ms": 0.6046569250002221,
+          "cpu_median_ms": 73.4075,
+          "peak_rss_kib_cumulative_lane": 82608,
+          "heap_delta_before_gc_bytes": 7184092.0,
+          "heap_delta_retained_after_gc_bytes": 364368.0,
+          "arraybytes_retained_after_gc": 552426.0
+        },
+        "adapter": {
+          "batch_median_ms": 34.26399349999974,
+          "throughput_per_second": 1867.8499924417883,
+          "per_invocation_p50_ms": 0.4918662500001574,
+          "per_invocation_p95_ms": 0.9563972999999009,
+          "cpu_median_ms": 111.09100000000001,
+          "peak_rss_kib_cumulative_lane": 98444,
+          "heap_delta_before_gc_bytes": 16338244.0,
+          "heap_delta_retained_after_gc_bytes": 348544.0,
+          "arraybytes_retained_after_gc": 679360.0
+        },
+        "reference": {
+          "batch_median_ms": 510.81579250000027,
+          "throughput_per_second": 125.28978340073533,
+          "per_invocation_p50_ms": 7.028303750000077,
+          "per_invocation_p95_ms": 14.685427500000145,
+          "cpu_median_ms": 757.6904999999999,
+          "peak_rss_kib_cumulative_lane": 102040,
+          "heap_delta_before_gc_bytes": 15713332.0,
+          "heap_delta_retained_after_gc_bytes": 332944.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 23.682254687155094,
+          "low": 19.882127748094618,
+          "high": 28.208710565247618
+        },
+        "adapter_vs_reference": {
+          "ratio": 15.662761080142056,
+          "low": 13.774617587106391,
+          "high": 17.809720168438236
+        },
+        "native_vs_adapter": {
+          "ratio": 1.5120102110974876,
+          "low": 1.251798814984828,
+          "high": 1.826311745223035
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-22",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 5.874254500000006,
+          "throughput_per_second": 16342.499290761049,
+          "per_invocation_p50_ms": 0.04836525000007441,
+          "per_invocation_p95_ms": 0.15064212499990504,
+          "cpu_median_ms": 17.874000000000002,
+          "peak_rss_kib_cumulative_lane": 76620,
+          "heap_delta_before_gc_bytes": 2414508.0,
+          "heap_delta_retained_after_gc_bytes": 175576.0,
+          "arraybytes_retained_after_gc": 139776.0
+        },
+        "adapter": {
+          "batch_median_ms": 17.992365999999947,
+          "throughput_per_second": 5335.596218974219,
+          "per_invocation_p50_ms": 0.1251207500001783,
+          "per_invocation_p95_ms": 0.4695674999999824,
+          "cpu_median_ms": 62.69799999999999,
+          "peak_rss_kib_cumulative_lane": 83496,
+          "heap_delta_before_gc_bytes": 3083396.0,
+          "heap_delta_retained_after_gc_bytes": 133484.0,
+          "arraybytes_retained_after_gc": 96048.0
+        },
+        "reference": {
+          "batch_median_ms": 152.3995104999999,
+          "throughput_per_second": 629.9232831197319,
+          "per_invocation_p50_ms": 0.5836117499999887,
+          "per_invocation_p95_ms": 4.859417375000078,
+          "cpu_median_ms": 293.524,
+          "peak_rss_kib_cumulative_lane": 85912,
+          "heap_delta_before_gc_bytes": 6857196.0,
+          "heap_delta_retained_after_gc_bytes": 197504.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 25.6365542073851,
+          "low": 20.747720102085918,
+          "high": 31.677355795932407
+        },
+        "adapter_vs_reference": {
+          "ratio": 9.016942262200061,
+          "low": 7.460136839603907,
+          "high": 10.898626862743502
+        },
+        "native_vs_adapter": {
+          "ratio": 2.8431538610218383,
+          "low": 2.2070750332075715,
+          "high": 3.6625505503070706
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-22",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 9.299978500000009,
+          "throughput_per_second": 10322.604509246974,
+          "per_invocation_p50_ms": 0.060946500000028436,
+          "per_invocation_p95_ms": 0.19367162500003587,
+          "cpu_median_ms": 23.8575,
+          "peak_rss_kib_cumulative_lane": 75640,
+          "heap_delta_before_gc_bytes": 2646524.0,
+          "heap_delta_retained_after_gc_bytes": 182956.0,
+          "arraybytes_retained_after_gc": 94072.0
+        },
+        "adapter": {
+          "batch_median_ms": 19.651977999999957,
+          "throughput_per_second": 4885.004450951462,
+          "per_invocation_p50_ms": 0.13727974999999049,
+          "per_invocation_p95_ms": 0.39745149999990304,
+          "cpu_median_ms": 62.0375,
+          "peak_rss_kib_cumulative_lane": 81248,
+          "heap_delta_before_gc_bytes": 4407412.0,
+          "heap_delta_retained_after_gc_bytes": 168940.0,
+          "arraybytes_retained_after_gc": 96752.0
+        },
+        "reference": {
+          "batch_median_ms": 30.79259399999995,
+          "throughput_per_second": 3117.6327658527293,
+          "per_invocation_p50_ms": 0.215845250000001,
+          "per_invocation_p95_ms": 0.7013554999999769,
+          "cpu_median_ms": 103.09899999999999,
+          "peak_rss_kib_cumulative_lane": 81664,
+          "heap_delta_before_gc_bytes": 2977964.0,
+          "heap_delta_retained_after_gc_bytes": 157808.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.1529885803444455,
+          "low": 2.5280956145735627,
+          "high": 3.9323421671531116
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.4470931038906338,
+          "low": 1.131980691841944,
+          "high": 1.8499241784065876
+        },
+        "native_vs_adapter": {
+          "ratio": 2.1788429312995587,
+          "low": 1.7009655691663599,
+          "high": 2.790977433835256
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-22",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 19.7767419999999,
+          "throughput_per_second": 12944.498138267734,
+          "per_invocation_p50_ms": 0.04555899999999724,
+          "per_invocation_p95_ms": 0.2254107500000373,
+          "cpu_median_ms": 51.205,
+          "peak_rss_kib_cumulative_lane": 76872,
+          "heap_delta_before_gc_bytes": 3720504.0,
+          "heap_delta_retained_after_gc_bytes": 32892.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 41.698225500000035,
+          "throughput_per_second": 6139.349982650935,
+          "per_invocation_p50_ms": 0.10303999999999292,
+          "per_invocation_p95_ms": 0.5098304999999641,
+          "cpu_median_ms": 145.253,
+          "peak_rss_kib_cumulative_lane": 86436,
+          "heap_delta_before_gc_bytes": 2456136.0,
+          "heap_delta_retained_after_gc_bytes": 34648.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 61.12917700000003,
+          "throughput_per_second": 4187.852880793731,
+          "per_invocation_p50_ms": 0.17642324999999914,
+          "per_invocation_p95_ms": 0.5832484999999963,
+          "cpu_median_ms": 176.26850000000002,
+          "peak_rss_kib_cumulative_lane": 75172,
+          "heap_delta_before_gc_bytes": 1118576.0,
+          "heap_delta_retained_after_gc_bytes": 38220.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.1749772177807745,
+          "low": 3.024175797352287,
+          "high": 3.3332983956331392
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.4897274461098315,
+          "low": 1.3750175272669645,
+          "high": 1.6140069633178125
+        },
+        "native_vs_adapter": {
+          "ratio": 2.1312470452710555,
+          "low": 1.9486433355415613,
+          "high": 2.3309622059258195
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-22",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 29.187290500000074,
+          "throughput_per_second": 8770.940899772775,
+          "per_invocation_p50_ms": 0.05244399999997995,
+          "per_invocation_p95_ms": 0.40040112499994507,
+          "cpu_median_ms": 80.652,
+          "peak_rss_kib_cumulative_lane": 93372,
+          "heap_delta_before_gc_bytes": 7313560.0,
+          "heap_delta_retained_after_gc_bytes": 642032.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 71.77182599999992,
+          "throughput_per_second": 3566.859229692725,
+          "per_invocation_p50_ms": 0.17908974999994598,
+          "per_invocation_p95_ms": 0.9124160000000074,
+          "cpu_median_ms": 220.39,
+          "peak_rss_kib_cumulative_lane": 104428,
+          "heap_delta_before_gc_bytes": 8226576.0,
+          "heap_delta_retained_after_gc_bytes": 644472.0,
+          "arraybytes_retained_after_gc": 37584.0
+        },
+        "reference": {
+          "batch_median_ms": 114.94533449999994,
+          "throughput_per_second": 2227.145635040978,
+          "per_invocation_p50_ms": 0.31155200000000605,
+          "per_invocation_p95_ms": 1.192903624999957,
+          "cpu_median_ms": 283.7455,
+          "peak_rss_kib_cumulative_lane": 101292,
+          "heap_delta_before_gc_bytes": 9080220.0,
+          "heap_delta_retained_after_gc_bytes": 632904.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.976609984793847,
+          "low": 3.817552116898444,
+          "high": 4.142294980378599
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.5829091269372206,
+          "low": 1.5401942930061765,
+          "high": 1.6268085887077794
+        },
+        "native_vs_adapter": {
+          "ratio": 2.5122162208314585,
+          "low": 2.3946959594520125,
+          "high": 2.6355038163813154
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-22",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 21.988268999999946,
+          "throughput_per_second": 2910.6429432894492,
+          "per_invocation_p50_ms": 0.3285250000000417,
+          "per_invocation_p95_ms": 0.6017408750000128,
+          "cpu_median_ms": 69.5675,
+          "peak_rss_kib_cumulative_lane": 83036,
+          "heap_delta_before_gc_bytes": 7168844.0,
+          "heap_delta_retained_after_gc_bytes": 371116.0,
+          "arraybytes_retained_after_gc": 547482.0
+        },
+        "adapter": {
+          "batch_median_ms": 51.88893900000005,
+          "throughput_per_second": 1233.4035197751864,
+          "per_invocation_p50_ms": 0.701554749999957,
+          "per_invocation_p95_ms": 1.2946249749999081,
+          "cpu_median_ms": 183.58350000000002,
+          "peak_rss_kib_cumulative_lane": 105008,
+          "heap_delta_before_gc_bytes": 7527992.0,
+          "heap_delta_retained_after_gc_bytes": 368512.0,
+          "arraybytes_retained_after_gc": 98880.0
+        },
+        "reference": {
+          "batch_median_ms": 74.24897899999996,
+          "throughput_per_second": 861.964714693249,
+          "per_invocation_p50_ms": 1.0113190000000145,
+          "per_invocation_p95_ms": 2.0195998749998108,
+          "cpu_median_ms": 255.607,
+          "peak_rss_kib_cumulative_lane": 102044,
+          "heap_delta_before_gc_bytes": 6237224.0,
+          "heap_delta_retained_after_gc_bytes": 365580.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 4.292530554846998,
+          "low": 3.046408846652123,
+          "high": 6.048373508547378
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.5784935253893568,
+          "low": 1.2537602261015162,
+          "high": 1.98733518405167
+        },
+        "native_vs_adapter": {
+          "ratio": 2.7193843280340264,
+          "low": 1.7449443111711687,
+          "high": 4.237986895177002
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-22",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 6.452427,
+          "throughput_per_second": 14878.1226040992,
+          "per_invocation_p50_ms": 0.050593499999990854,
+          "per_invocation_p95_ms": 0.16198525000001496,
+          "cpu_median_ms": 16.755000000000003,
+          "peak_rss_kib_cumulative_lane": 76552,
+          "heap_delta_before_gc_bytes": 2413936.0,
+          "heap_delta_retained_after_gc_bytes": 182300.0,
+          "arraybytes_retained_after_gc": 139200.0
+        },
+        "adapter": {
+          "batch_median_ms": 15.317834499999918,
+          "throughput_per_second": 6267.204414566596,
+          "per_invocation_p50_ms": 0.12492825000001062,
+          "per_invocation_p95_ms": 0.3286186249999048,
+          "cpu_median_ms": 48.8485,
+          "peak_rss_kib_cumulative_lane": 83132,
+          "heap_delta_before_gc_bytes": 2334952.0,
+          "heap_delta_retained_after_gc_bytes": 147488.0,
+          "arraybytes_retained_after_gc": 53840.0
+        },
+        "reference": {
+          "batch_median_ms": 29.88937450000006,
+          "throughput_per_second": 3211.8437272750493,
+          "per_invocation_p50_ms": 0.20508925000000033,
+          "per_invocation_p95_ms": 0.7825690000000094,
+          "cpu_median_ms": 102.3945,
+          "peak_rss_kib_cumulative_lane": 80628,
+          "heap_delta_before_gc_bytes": 1425020.0,
+          "heap_delta_retained_after_gc_bytes": 158636.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 4.673126891931338,
+          "low": 3.8692704647626552,
+          "high": 5.643987709562043
+        },
+        "adapter_vs_reference": {
+          "ratio": 2.0204306087992587,
+          "low": 1.6748496825260362,
+          "high": 2.4373171440771872
+        },
+        "native_vs_adapter": {
+          "ratio": 2.312936099650844,
+          "low": 1.8080034199837096,
+          "high": 2.9588845584795753
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 4.451133500000026,
+          "throughput_per_second": 21567.54004345173,
+          "per_invocation_p50_ms": 0.03313499999998726,
+          "per_invocation_p95_ms": 0.11457487500001662,
+          "cpu_median_ms": 8.4805,
+          "peak_rss_kib_cumulative_lane": 80944,
+          "heap_delta_before_gc_bytes": 2592840.0,
+          "heap_delta_retained_after_gc_bytes": 233732.0,
+          "arraybytes_retained_after_gc": 75808.0
+        },
+        "adapter": {
+          "batch_median_ms": 11.228415499999983,
+          "throughput_per_second": 8549.737048829387,
+          "per_invocation_p50_ms": 0.07394899999997051,
+          "per_invocation_p95_ms": 0.32842287499994427,
+          "cpu_median_ms": 20.1475,
+          "peak_rss_kib_cumulative_lane": 84684,
+          "heap_delta_before_gc_bytes": 2716228.0,
+          "heap_delta_retained_after_gc_bytes": 228068.0,
+          "arraybytes_retained_after_gc": 34464.0
+        },
+        "reference": {
+          "batch_median_ms": 152.70213449999983,
+          "throughput_per_second": 628.6749056543156,
+          "per_invocation_p50_ms": 0.6980539999999849,
+          "per_invocation_p95_ms": 5.051737749999859,
+          "cpu_median_ms": 217.3075,
+          "peak_rss_kib_cumulative_lane": 87928,
+          "heap_delta_before_gc_bytes": 7246276.0,
+          "heap_delta_retained_after_gc_bytes": 378036.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 33.51981088910933,
+          "low": 31.40505563677171,
+          "high": 35.776969639438306
+        },
+        "adapter_vs_reference": {
+          "ratio": 13.59804809993535,
+          "low": 12.849545071625311,
+          "high": 14.39015242154148
+        },
+        "native_vs_adapter": {
+          "ratio": 2.465045765595482,
+          "low": 2.311408727367597,
+          "high": 2.628894904883624
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 14.698292000000038,
+          "throughput_per_second": 17416.989674718625,
+          "per_invocation_p50_ms": 0.04119600000012724,
+          "per_invocation_p95_ms": 0.1553634999991118,
+          "cpu_median_ms": 23.796,
+          "peak_rss_kib_cumulative_lane": 83284,
+          "heap_delta_before_gc_bytes": 1022304.0,
+          "heap_delta_retained_after_gc_bytes": 35468.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 72.64406450000024,
+          "throughput_per_second": 3524.03189113956,
+          "per_invocation_p50_ms": 0.19190750000007029,
+          "per_invocation_p95_ms": 0.5891185000000405,
+          "cpu_median_ms": 157.06900000000002,
+          "peak_rss_kib_cumulative_lane": 212196,
+          "heap_delta_before_gc_bytes": 21339104.0,
+          "heap_delta_retained_after_gc_bytes": 46168.0,
+          "arraybytes_retained_after_gc": 868320.0
+        },
+        "reference": {
+          "batch_median_ms": 1334.9370069999993,
+          "throughput_per_second": 191.7693484094116,
+          "per_invocation_p50_ms": 4.812023500000464,
+          "per_invocation_p95_ms": 10.088818624999874,
+          "cpu_median_ms": 1503.28,
+          "peak_rss_kib_cumulative_lane": 137548,
+          "heap_delta_before_gc_bytes": 7006836.0,
+          "heap_delta_retained_after_gc_bytes": 298004.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 88.7816951662711,
+          "low": 83.5206674188022,
+          "high": 94.3741188881142
+        },
+        "adapter_vs_reference": {
+          "ratio": 18.707657349614532,
+          "low": 17.28017236436647,
+          "high": 20.25306438680408
+        },
+        "native_vs_adapter": {
+          "ratio": 4.745740928812788,
+          "low": 4.322792836268908,
+          "high": 5.21007085383442
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 25.84320149999803,
+          "throughput_per_second": 9905.893431973569,
+          "per_invocation_p50_ms": 0.07221825000033277,
+          "per_invocation_p95_ms": 0.26547687500124084,
+          "cpu_median_ms": 43.745000000000005,
+          "peak_rss_kib_cumulative_lane": 91184,
+          "heap_delta_before_gc_bytes": 2455412.0,
+          "heap_delta_retained_after_gc_bytes": 673604.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 119.7186729999994,
+          "throughput_per_second": 2138.346454942758,
+          "per_invocation_p50_ms": 0.25757900000007794,
+          "per_invocation_p95_ms": 1.1106269999991127,
+          "cpu_median_ms": 291.716,
+          "peak_rss_kib_cumulative_lane": 268392,
+          "heap_delta_before_gc_bytes": 52502248.0,
+          "heap_delta_retained_after_gc_bytes": 645732.0,
+          "arraybytes_retained_after_gc": 2428128.0
+        },
+        "reference": {
+          "batch_median_ms": 2816.4679524999983,
+          "throughput_per_second": 90.89398648145993,
+          "per_invocation_p50_ms": 10.540299250000999,
+          "per_invocation_p95_ms": 20.545225249999476,
+          "cpu_median_ms": 3007.0150000000003,
+          "peak_rss_kib_cumulative_lane": 207392,
+          "heap_delta_before_gc_bytes": 6401464.0,
+          "heap_delta_retained_after_gc_bytes": 919648.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 114.71954958566992,
+          "low": 103.10018699043344,
+          "high": 127.64841113586084
+        },
+        "adapter_vs_reference": {
+          "ratio": 23.1433761589959,
+          "low": 22.551632165539726,
+          "high": 23.75064723054651
+        },
+        "native_vs_adapter": {
+          "ratio": 4.956906408016796,
+          "low": 4.456969698187947,
+          "high": 5.512920841222609
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 16.30601449999972,
+          "throughput_per_second": 3924.9321163059867,
+          "per_invocation_p50_ms": 0.21861474999991515,
+          "per_invocation_p95_ms": 0.4731768499998109,
+          "cpu_median_ms": 26.017,
+          "peak_rss_kib_cumulative_lane": 86852,
+          "heap_delta_before_gc_bytes": 4004072.0,
+          "heap_delta_retained_after_gc_bytes": 471744.0,
+          "arraybytes_retained_after_gc": 105660.0
+        },
+        "adapter": {
+          "batch_median_ms": 29.77221899999995,
+          "throughput_per_second": 2149.6550189960685,
+          "per_invocation_p50_ms": 0.36645899999996345,
+          "per_invocation_p95_ms": 0.8347675749997705,
+          "cpu_median_ms": 54.621,
+          "peak_rss_kib_cumulative_lane": 108700,
+          "heap_delta_before_gc_bytes": 7544020.0,
+          "heap_delta_retained_after_gc_bytes": 484108.0,
+          "arraybytes_retained_after_gc": 301248.0
+        },
+        "reference": {
+          "batch_median_ms": 469.20363299999985,
+          "throughput_per_second": 136.40133089080328,
+          "per_invocation_p50_ms": 6.7561262500000225,
+          "per_invocation_p95_ms": 13.324364700000302,
+          "cpu_median_ms": 642.221,
+          "peak_rss_kib_cumulative_lane": 108600,
+          "heap_delta_before_gc_bytes": 13507872.0,
+          "heap_delta_retained_after_gc_bytes": 585640.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 27.564225551307466,
+          "low": 26.03386215941002,
+          "high": 29.184549168734236
+        },
+        "adapter_vs_reference": {
+          "ratio": 14.79353900221113,
+          "low": 13.965797217887836,
+          "high": 15.67034038913535
+        },
+        "native_vs_adapter": {
+          "ratio": 1.8632610862882477,
+          "low": 1.7712901076350211,
+          "high": 1.9600074887289
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 3.3844830000000456,
+          "throughput_per_second": 28364.745811989218,
+          "per_invocation_p50_ms": 0.025041500000014594,
+          "per_invocation_p95_ms": 0.08380387499998676,
+          "cpu_median_ms": 6.2735,
+          "peak_rss_kib_cumulative_lane": 75476,
+          "heap_delta_before_gc_bytes": 2383968.0,
+          "heap_delta_retained_after_gc_bytes": 221560.0,
+          "arraybytes_retained_after_gc": 76928.0
+        },
+        "adapter": {
+          "batch_median_ms": 10.977807499999926,
+          "throughput_per_second": 8744.915594484659,
+          "per_invocation_p50_ms": 0.06847100000004502,
+          "per_invocation_p95_ms": 0.3331752500000107,
+          "cpu_median_ms": 19.83,
+          "peak_rss_kib_cumulative_lane": 85400,
+          "heap_delta_before_gc_bytes": 2917252.0,
+          "heap_delta_retained_after_gc_bytes": 229304.0,
+          "arraybytes_retained_after_gc": 31568.0
+        },
+        "reference": {
+          "batch_median_ms": 127.08508049999989,
+          "throughput_per_second": 755.3994506853232,
+          "per_invocation_p50_ms": 0.5507165000000214,
+          "per_invocation_p95_ms": 4.704633999999942,
+          "cpu_median_ms": 187.095,
+          "peak_rss_kib_cumulative_lane": 89408,
+          "heap_delta_before_gc_bytes": 6982500.0,
+          "heap_delta_retained_after_gc_bytes": 380540.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 37.772797980832905,
+          "low": 35.613062536278996,
+          "high": 40.06350944537136
+        },
+        "adapter_vs_reference": {
+          "ratio": 12.003314229086216,
+          "low": 11.424768904479606,
+          "high": 12.61115683711472
+        },
+        "native_vs_adapter": {
+          "ratio": 3.1468640460400956,
+          "low": 2.9123838879059187,
+          "high": 3.4002225343239982
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 3.9472294999999917,
+          "throughput_per_second": 24320.855931989816,
+          "per_invocation_p50_ms": 0.030069249999996828,
+          "per_invocation_p95_ms": 0.09528887499998007,
+          "cpu_median_ms": 6.9935,
+          "peak_rss_kib_cumulative_lane": 76320,
+          "heap_delta_before_gc_bytes": 2590112.0,
+          "heap_delta_retained_after_gc_bytes": 227132.0,
+          "arraybytes_retained_after_gc": 71696.0
+        },
+        "adapter": {
+          "batch_median_ms": 8.715737499999989,
+          "throughput_per_second": 11014.558435244306,
+          "per_invocation_p50_ms": 0.07179974999999672,
+          "per_invocation_p95_ms": 0.18303100000002104,
+          "cpu_median_ms": 12.910499999999999,
+          "peak_rss_kib_cumulative_lane": 86360,
+          "heap_delta_before_gc_bytes": 6360092.0,
+          "heap_delta_retained_after_gc_bytes": 255108.0,
+          "arraybytes_retained_after_gc": 97728.0
+        },
+        "reference": {
+          "batch_median_ms": 15.720530499999995,
+          "throughput_per_second": 6106.664148515855,
+          "per_invocation_p50_ms": 0.12047074999999552,
+          "per_invocation_p95_ms": 0.417420749999998,
+          "cpu_median_ms": 30.021,
+          "peak_rss_kib_cumulative_lane": 87364,
+          "heap_delta_before_gc_bytes": 1808932.0,
+          "heap_delta_retained_after_gc_bytes": 264056.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.9580699250318587,
+          "low": 3.7215654482544935,
+          "high": 4.209604197284666
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.803038189180959,
+          "low": 1.6936764160365128,
+          "high": 1.9194615222031097
+        },
+        "native_vs_adapter": {
+          "ratio": 2.195222457728328,
+          "low": 2.029412417624207,
+          "high": 2.3745797537576476
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 14.532564500000035,
+          "throughput_per_second": 17615.61078913494,
+          "per_invocation_p50_ms": 0.0396694999999454,
+          "per_invocation_p95_ms": 0.13901275000006308,
+          "cpu_median_ms": 22.610999999999997,
+          "peak_rss_kib_cumulative_lane": 85648,
+          "heap_delta_before_gc_bytes": 4004648.0,
+          "heap_delta_retained_after_gc_bytes": 38092.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 29.269758000000024,
+          "throughput_per_second": 8746.228786722451,
+          "per_invocation_p50_ms": 0.08384924999995746,
+          "per_invocation_p95_ms": 0.2711961249999604,
+          "cpu_median_ms": 54.9845,
+          "peak_rss_kib_cumulative_lane": 98388,
+          "heap_delta_before_gc_bytes": 3066240.0,
+          "heap_delta_retained_after_gc_bytes": 84660.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 43.475833499999965,
+          "throughput_per_second": 5888.328742449531,
+          "per_invocation_p50_ms": 0.13713899999996215,
+          "per_invocation_p95_ms": 0.39716137500001025,
+          "cpu_median_ms": 82.5125,
+          "peak_rss_kib_cumulative_lane": 81616,
+          "heap_delta_before_gc_bytes": 1630904.0,
+          "heap_delta_retained_after_gc_bytes": 100592.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.1442580848260357,
+          "low": 2.800976058636786,
+          "high": 3.5296120698744953
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.6156734218651756,
+          "low": 1.415700592484054,
+          "high": 1.8438931367127531
+        },
+        "native_vs_adapter": {
+          "ratio": 1.9460975481024017,
+          "low": 1.7136564088104518,
+          "high": 2.2100671098701525
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 25.686464,
+          "throughput_per_second": 9966.338691070907,
+          "per_invocation_p50_ms": 0.07724849999993921,
+          "per_invocation_p95_ms": 0.22026700000006372,
+          "cpu_median_ms": 44.7935,
+          "peak_rss_kib_cumulative_lane": 106228,
+          "heap_delta_before_gc_bytes": 15839180.0,
+          "heap_delta_retained_after_gc_bytes": 673264.0,
+          "arraybytes_retained_after_gc": 35919.0
+        },
+        "adapter": {
+          "batch_median_ms": 62.40892800000006,
+          "throughput_per_second": 4101.977204287177,
+          "per_invocation_p50_ms": 0.19631724999996436,
+          "per_invocation_p95_ms": 0.552948875000169,
+          "cpu_median_ms": 119.6425,
+          "peak_rss_kib_cumulative_lane": 129920,
+          "heap_delta_before_gc_bytes": 10068832.0,
+          "heap_delta_retained_after_gc_bytes": 734672.0,
+          "arraybytes_retained_after_gc": 40896.0
+        },
+        "reference": {
+          "batch_median_ms": 92.12791000000004,
+          "throughput_per_second": 2778.745333525963,
+          "per_invocation_p50_ms": 0.29384499999994773,
+          "per_invocation_p95_ms": 0.8591046250000005,
+          "cpu_median_ms": 168.344,
+          "peak_rss_kib_cumulative_lane": 107052,
+          "heap_delta_before_gc_bytes": 7916352.0,
+          "heap_delta_retained_after_gc_bytes": 868376.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.8553605654591814,
+          "low": 3.424419929162983,
+          "high": 4.340532235288924
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.5341975380661517,
+          "low": 1.3877508673051766,
+          "high": 1.6960984433603177
+        },
+        "native_vs_adapter": {
+          "ratio": 2.5129492583587667,
+          "low": 2.171180421624501,
+          "high": 2.908516451323279
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 12.908987000000025,
+          "throughput_per_second": 4957.7863855622345,
+          "per_invocation_p50_ms": 0.1941272500000082,
+          "per_invocation_p95_ms": 0.32666070000000214,
+          "cpu_median_ms": 19.614,
+          "peak_rss_kib_cumulative_lane": 91832,
+          "heap_delta_before_gc_bytes": 7280780.0,
+          "heap_delta_retained_after_gc_bytes": 469304.0,
+          "arraybytes_retained_after_gc": 538354.0
+        },
+        "adapter": {
+          "batch_median_ms": 31.492436000000055,
+          "throughput_per_second": 2032.2340259737255,
+          "per_invocation_p50_ms": 0.4446849999999358,
+          "per_invocation_p95_ms": 0.7932690000000002,
+          "cpu_median_ms": 49.265,
+          "peak_rss_kib_cumulative_lane": 131340,
+          "heap_delta_before_gc_bytes": 8208884.0,
+          "heap_delta_retained_after_gc_bytes": 558116.0,
+          "arraybytes_retained_after_gc": 64480.0
+        },
+        "reference": {
+          "batch_median_ms": 42.96485150000012,
+          "throughput_per_second": 1489.5896940316393,
+          "per_invocation_p50_ms": 0.6090255000000298,
+          "per_invocation_p95_ms": 1.2255958500000301,
+          "cpu_median_ms": 88.047,
+          "peak_rss_kib_cumulative_lane": 102664,
+          "heap_delta_before_gc_bytes": 4726576.0,
+          "heap_delta_retained_after_gc_bytes": 482172.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.240382913791969,
+          "low": 2.936218867536784,
+          "high": 3.576055431046096
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.3568592658186798,
+          "low": 1.2655629913991346,
+          "high": 1.4547415496107605
+        },
+        "native_vs_adapter": {
+          "ratio": 2.3881496006417726,
+          "low": 2.254784131861509,
+          "high": 2.529403340415098
+        }
+      }
+    },
+    {
+      "config": "ubuntu-latest-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 3.554162500000018,
+          "throughput_per_second": 27010.582661878714,
+          "per_invocation_p50_ms": 0.027036000000009608,
+          "per_invocation_p95_ms": 0.08851900000000512,
+          "cpu_median_ms": 6.559,
+          "peak_rss_kib_cumulative_lane": 76996,
+          "heap_delta_before_gc_bytes": 2377052.0,
+          "heap_delta_retained_after_gc_bytes": 221660.0,
+          "arraybytes_retained_after_gc": 64048.0
+        },
+        "adapter": {
+          "batch_median_ms": 7.17568650000004,
+          "throughput_per_second": 13378.510892302704,
+          "per_invocation_p50_ms": 0.055938999999995076,
+          "per_invocation_p95_ms": 0.16650599999999827,
+          "cpu_median_ms": 11.5845,
+          "peak_rss_kib_cumulative_lane": 84844,
+          "heap_delta_before_gc_bytes": 4156208.0,
+          "heap_delta_retained_after_gc_bytes": 239456.0,
+          "arraybytes_retained_after_gc": 36080.0
+        },
+        "reference": {
+          "batch_median_ms": 13.83820399999999,
+          "throughput_per_second": 6937.316432103477,
+          "per_invocation_p50_ms": 0.1069659999999999,
+          "per_invocation_p95_ms": 0.428304374999982,
+          "cpu_median_ms": 26.579,
+          "peak_rss_kib_cumulative_lane": 79760,
+          "heap_delta_before_gc_bytes": 3767252.0,
+          "heap_delta_retained_after_gc_bytes": 281380.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 4.0985255001547065,
+          "low": 3.7123220096670995,
+          "high": 4.5249068458166235
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.9051148098493744,
+          "low": 1.7591871370673222,
+          "high": 2.063147440219444
+        },
+        "native_vs_adapter": {
+          "ratio": 2.151327300047996,
+          "low": 1.9451572537356392,
+          "high": 2.379349609417649
+        }
+      }
+    },
+    {
+      "config": "windows-11-arm-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 5.256849999999986,
+          "throughput_per_second": 18261.88687141544,
+          "per_invocation_p50_ms": 0.04042499999991378,
+          "per_invocation_p95_ms": 0.1321500000000242,
+          "cpu_median_ms": 0.0,
+          "peak_rss_kib_cumulative_lane": 57172,
+          "heap_delta_before_gc_bytes": 2594300.0,
+          "heap_delta_retained_after_gc_bytes": 232944.0,
+          "arraybytes_retained_after_gc": 112032.0
+        },
+        "adapter": {
+          "batch_median_ms": 12.935849999999903,
+          "throughput_per_second": 7421.236331590172,
+          "per_invocation_p50_ms": 0.09064999999992551,
+          "per_invocation_p95_ms": 0.39265000000008854,
+          "cpu_median_ms": 23.0,
+          "peak_rss_kib_cumulative_lane": 64752,
+          "heap_delta_before_gc_bytes": 6445616.0,
+          "heap_delta_retained_after_gc_bytes": 227604.0,
+          "arraybytes_retained_after_gc": 113136.0
+        },
+        "reference": {
+          "batch_median_ms": 192.67610000000013,
+          "throughput_per_second": 498.24550112857764,
+          "per_invocation_p50_ms": 0.9232499999999391,
+          "per_invocation_p95_ms": 6.768774999999977,
+          "cpu_median_ms": 265.0,
+          "peak_rss_kib_cumulative_lane": 69584,
+          "heap_delta_before_gc_bytes": 7453332.0,
+          "heap_delta_retained_after_gc_bytes": 371844.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 36.162097007975554,
+          "low": 34.77725187745129,
+          "high": 37.602087267341346
+        },
+        "adapter_vs_reference": {
+          "ratio": 15.134725164658581,
+          "low": 14.01085389734669,
+          "high": 16.348747013422784
+        },
+        "native_vs_adapter": {
+          "ratio": 2.389346130474734,
+          "low": 2.1955232878407247,
+          "high": 2.600279834348423
+        }
+      }
+    },
+    {
+      "config": "windows-11-arm-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 18.855000000001382,
+          "throughput_per_second": 13577.300450807808,
+          "per_invocation_p50_ms": 0.05544999999983702,
+          "per_invocation_p95_ms": 0.17703750000021046,
+          "cpu_median_ms": 16.0,
+          "peak_rss_kib_cumulative_lane": 64716,
+          "heap_delta_before_gc_bytes": 1131412.0,
+          "heap_delta_retained_after_gc_bytes": 43704.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 81.96295000000009,
+          "throughput_per_second": 3123.3624460808173,
+          "per_invocation_p50_ms": 0.19807500000069922,
+          "per_invocation_p95_ms": 0.6779875000006541,
+          "cpu_median_ms": 140.0,
+          "peak_rss_kib_cumulative_lane": 171476,
+          "heap_delta_before_gc_bytes": 22261740.0,
+          "heap_delta_retained_after_gc_bytes": 47400.0,
+          "arraybytes_retained_after_gc": 918768.0
+        },
+        "reference": {
+          "batch_median_ms": 1865.4407499999993,
+          "throughput_per_second": 137.23298367959427,
+          "per_invocation_p50_ms": 6.82970000000023,
+          "per_invocation_p95_ms": 14.061675000001742,
+          "cpu_median_ms": 2023.5,
+          "peak_rss_kib_cumulative_lane": 115220,
+          "heap_delta_before_gc_bytes": 8486128.0,
+          "heap_delta_retained_after_gc_bytes": 290328.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 104.59696899368669,
+          "low": 93.76077855382208,
+          "high": 116.68552769520782
+        },
+        "adapter_vs_reference": {
+          "ratio": 23.801273929428476,
+          "low": 21.73823200738186,
+          "high": 26.06010647376105
+        },
+        "native_vs_adapter": {
+          "ratio": 4.394595402910785,
+          "low": 3.7745127127611684,
+          "high": 5.116546220652934
+        }
+      }
+    },
+    {
+      "config": "windows-11-arm-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 33.16344999999819,
+          "throughput_per_second": 7719.341624590143,
+          "per_invocation_p50_ms": 0.09234999999944193,
+          "per_invocation_p95_ms": 0.2972750000017186,
+          "cpu_median_ms": 47.0,
+          "peak_rss_kib_cumulative_lane": 67852,
+          "heap_delta_before_gc_bytes": 2407368.0,
+          "heap_delta_retained_after_gc_bytes": 672340.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 141.98639999999978,
+          "throughput_per_second": 1802.9895821008238,
+          "per_invocation_p50_ms": 0.30859999999938736,
+          "per_invocation_p95_ms": 1.2106625000019449,
+          "cpu_median_ms": 288.5,
+          "peak_rss_kib_cumulative_lane": 245172,
+          "heap_delta_before_gc_bytes": 52291892.0,
+          "heap_delta_retained_after_gc_bytes": 655704.0,
+          "arraybytes_retained_after_gc": 2466240.0
+        },
+        "reference": {
+          "batch_median_ms": 3961.4759999999987,
+          "throughput_per_second": 64.62237812370947,
+          "per_invocation_p50_ms": 15.061750000000757,
+          "per_invocation_p95_ms": 28.72366249999868,
+          "cpu_median_ms": 4156.5,
+          "peak_rss_kib_cumulative_lane": 188924,
+          "heap_delta_before_gc_bytes": 6359692.0,
+          "heap_delta_retained_after_gc_bytes": 909596.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 125.27089606521129,
+          "low": 111.24633477422478,
+          "high": 141.06350049940625
+        },
+        "adapter_vs_reference": {
+          "ratio": 27.90004035628496,
+          "low": 26.691754123087872,
+          "high": 29.163023467574103
+        },
+        "native_vs_adapter": {
+          "ratio": 4.489989780139935,
+          "low": 3.9378151966256714,
+          "high": 5.119592266045459
+        }
+      }
+    },
+    {
+      "config": "windows-11-arm-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 18.624649999999747,
+          "throughput_per_second": 3436.3061856196423,
+          "per_invocation_p50_ms": 0.271724999999833,
+          "per_invocation_p95_ms": 0.4277774999998427,
+          "cpu_median_ms": 16.0,
+          "peak_rss_kib_cumulative_lane": 66904,
+          "heap_delta_before_gc_bytes": 4057304.0,
+          "heap_delta_retained_after_gc_bytes": 467460.0,
+          "arraybytes_retained_after_gc": 44354.0
+        },
+        "adapter": {
+          "batch_median_ms": 36.00895000000014,
+          "throughput_per_second": 1777.3359123217908,
+          "per_invocation_p50_ms": 0.4490249999998923,
+          "per_invocation_p95_ms": 0.8671500000000093,
+          "cpu_median_ms": 62.0,
+          "peak_rss_kib_cumulative_lane": 87044,
+          "heap_delta_before_gc_bytes": 7516884.0,
+          "heap_delta_retained_after_gc_bytes": 482772.0,
+          "arraybytes_retained_after_gc": 312016.0
+        },
+        "reference": {
+          "batch_median_ms": 565.82395,
+          "throughput_per_second": 113.10938676243734,
+          "per_invocation_p50_ms": 8.239574999999832,
+          "per_invocation_p95_ms": 15.313307500000082,
+          "cpu_median_ms": 734.5,
+          "peak_rss_kib_cumulative_lane": 89516,
+          "heap_delta_before_gc_bytes": 13642104.0,
+          "heap_delta_retained_after_gc_bytes": 574292.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 29.655431716855475,
+          "low": 28.334374587454537,
+          "high": 31.03808159233078
+        },
+        "adapter_vs_reference": {
+          "ratio": 16.097957180241117,
+          "low": 15.344328119712841,
+          "high": 16.888600358066782
+        },
+        "native_vs_adapter": {
+          "ratio": 1.8421860230349612,
+          "low": 1.7647579866089436,
+          "high": 1.92301118295909
+        }
+      }
+    },
+    {
+      "config": "windows-11-arm-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 4.289600000000064,
+          "throughput_per_second": 22379.709063781836,
+          "per_invocation_p50_ms": 0.033925000000067485,
+          "per_invocation_p95_ms": 0.1025374999998121,
+          "cpu_median_ms": 0.0,
+          "peak_rss_kib_cumulative_lane": 61112,
+          "heap_delta_before_gc_bytes": 2384104.0,
+          "heap_delta_retained_after_gc_bytes": 222152.0,
+          "arraybytes_retained_after_gc": 102512.0
+        },
+        "adapter": {
+          "batch_median_ms": 12.973449999999843,
+          "throughput_per_second": 7399.727905838552,
+          "per_invocation_p50_ms": 0.08747499999998354,
+          "per_invocation_p95_ms": 0.3873125000000073,
+          "cpu_median_ms": 15.5,
+          "peak_rss_kib_cumulative_lane": 62256,
+          "heap_delta_before_gc_bytes": 6749148.0,
+          "heap_delta_retained_after_gc_bytes": 231992.0,
+          "arraybytes_retained_after_gc": 81728.0
+        },
+        "reference": {
+          "batch_median_ms": 174.25575000000003,
+          "throughput_per_second": 550.9143887647896,
+          "per_invocation_p50_ms": 0.7865500000000338,
+          "per_invocation_p95_ms": 6.378249999999866,
+          "cpu_median_ms": 234.5,
+          "peak_rss_kib_cumulative_lane": 69620,
+          "heap_delta_before_gc_bytes": 7205596.0,
+          "heap_delta_retained_after_gc_bytes": 376736.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 40.53544589402637,
+          "low": 39.40714490549841,
+          "high": 41.696052270924014
+        },
+        "adapter_vs_reference": {
+          "ratio": 13.84487848898249,
+          "low": 12.965201251027217,
+          "high": 14.784241035942536
+        },
+        "native_vs_adapter": {
+          "ratio": 2.927829661075303,
+          "low": 2.773474667690084,
+          "high": 3.090775129167397
+        }
+      }
+    },
+    {
+      "config": "windows-11-arm-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 5.165650000000028,
+          "throughput_per_second": 18584.30207234317,
+          "per_invocation_p50_ms": 0.039750000000026375,
+          "per_invocation_p95_ms": 0.12178750000006744,
+          "cpu_median_ms": 0.0,
+          "peak_rss_kib_cumulative_lane": 58152,
+          "heap_delta_before_gc_bytes": 2594900.0,
+          "heap_delta_retained_after_gc_bytes": 227308.0,
+          "arraybytes_retained_after_gc": 105904.0
+        },
+        "adapter": {
+          "batch_median_ms": 11.52755000000002,
+          "throughput_per_second": 8327.8753941644,
+          "per_invocation_p50_ms": 0.09345000000001846,
+          "per_invocation_p95_ms": 0.25051249999999925,
+          "cpu_median_ms": 23.5,
+          "peak_rss_kib_cumulative_lane": 64900,
+          "heap_delta_before_gc_bytes": 6372272.0,
+          "heap_delta_retained_after_gc_bytes": 243328.0,
+          "arraybytes_retained_after_gc": 146144.0
+        },
+        "reference": {
+          "batch_median_ms": 19.038700000000006,
+          "throughput_per_second": 5042.361085578321,
+          "per_invocation_p50_ms": 0.15837499999996396,
+          "per_invocation_p95_ms": 0.4653749999999661,
+          "cpu_median_ms": 31.5,
+          "peak_rss_kib_cumulative_lane": 66540,
+          "heap_delta_before_gc_bytes": 2263260.0,
+          "heap_delta_retained_after_gc_bytes": 281228.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.6829068515365693,
+          "low": 3.5686128451756884,
+          "high": 3.8008614174640836
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.6190496069673752,
+          "low": 1.5583453150478181,
+          "high": 1.682118593683311
+        },
+        "native_vs_adapter": {
+          "ratio": 2.2747337917798474,
+          "low": 2.2016105406031627,
+          "high": 2.350285724035241
+        }
+      }
+    },
+    {
+      "config": "windows-11-arm-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 16.458450000000028,
+          "throughput_per_second": 15554.320121275063,
+          "per_invocation_p50_ms": 0.05015000000003056,
+          "per_invocation_p95_ms": 0.14359999999999218,
+          "cpu_median_ms": 16.0,
+          "peak_rss_kib_cumulative_lane": 70936,
+          "heap_delta_before_gc_bytes": 2897576.0,
+          "heap_delta_retained_after_gc_bytes": 40752.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 34.26249999999999,
+          "throughput_per_second": 7471.72564757388,
+          "per_invocation_p50_ms": 0.10204999999999131,
+          "per_invocation_p95_ms": 0.3210250000000201,
+          "cpu_median_ms": 62.0,
+          "peak_rss_kib_cumulative_lane": 74852,
+          "heap_delta_before_gc_bytes": 3126448.0,
+          "heap_delta_retained_after_gc_bytes": 93700.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 55.004849999999976,
+          "throughput_per_second": 4654.135044455173,
+          "per_invocation_p50_ms": 0.17607499999999732,
+          "per_invocation_p95_ms": 0.4696999999999605,
+          "cpu_median_ms": 78.5,
+          "peak_rss_kib_cumulative_lane": 64216,
+          "heap_delta_before_gc_bytes": 2070300.0,
+          "heap_delta_retained_after_gc_bytes": 37244.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.359786382035643,
+          "low": 3.102444371752371,
+          "high": 3.6384744350907403
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.5893576241379128,
+          "low": 1.4619940752659852,
+          "high": 1.7278166171403513
+        },
+        "native_vs_adapter": {
+          "ratio": 2.113927243944252,
+          "low": 1.9187481949014922,
+          "high": 2.328960310979817
+        }
+      }
+    },
+    {
+      "config": "windows-11-arm-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 28.980299999999943,
+          "throughput_per_second": 8833.586953896285,
+          "per_invocation_p50_ms": 0.08944999999994252,
+          "per_invocation_p95_ms": 0.2503250000000321,
+          "cpu_median_ms": 47.0,
+          "peak_rss_kib_cumulative_lane": 88196,
+          "heap_delta_before_gc_bytes": 16103624.0,
+          "heap_delta_retained_after_gc_bytes": 665428.0,
+          "arraybytes_retained_after_gc": 1659.0
+        },
+        "adapter": {
+          "batch_median_ms": 73.49925000000007,
+          "throughput_per_second": 3483.0287383884834,
+          "per_invocation_p50_ms": 0.21754999999996016,
+          "per_invocation_p95_ms": 0.6632249999999829,
+          "cpu_median_ms": 140.5,
+          "peak_rss_kib_cumulative_lane": 117400,
+          "heap_delta_before_gc_bytes": 10442068.0,
+          "heap_delta_retained_after_gc_bytes": 729292.0,
+          "arraybytes_retained_after_gc": 69504.0
+        },
+        "reference": {
+          "batch_median_ms": 119.15719999999988,
+          "throughput_per_second": 2148.42242013072,
+          "per_invocation_p50_ms": 0.37504999999998745,
+          "per_invocation_p95_ms": 1.0117125000000158,
+          "cpu_median_ms": 187.5,
+          "peak_rss_kib_cumulative_lane": 85872,
+          "heap_delta_before_gc_bytes": 11510532.0,
+          "heap_delta_retained_after_gc_bytes": 875900.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 4.3147109418004765,
+          "low": 3.7437670107577223,
+          "high": 4.97272679036851
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.6552111164216272,
+          "low": 1.5271479552248333,
+          "high": 1.7940133636379558
+        },
+        "native_vs_adapter": {
+          "ratio": 2.6067435742749105,
+          "low": 2.208981962579432,
+          "high": 3.076128360092571
+        }
+      }
+    },
+    {
+      "config": "windows-11-arm-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 16.408750000000026,
+          "throughput_per_second": 3900.3580406795095,
+          "per_invocation_p50_ms": 0.24857499999998822,
+          "per_invocation_p95_ms": 0.388567500000073,
+          "cpu_median_ms": 16.0,
+          "peak_rss_kib_cumulative_lane": 68132,
+          "heap_delta_before_gc_bytes": 7335344.0,
+          "heap_delta_retained_after_gc_bytes": 470672.0,
+          "arraybytes_retained_after_gc": 556803.0
+        },
+        "adapter": {
+          "batch_median_ms": 36.82935000000009,
+          "throughput_per_second": 1737.744489109904,
+          "per_invocation_p50_ms": 0.5384999999999707,
+          "per_invocation_p95_ms": 0.8305724999999424,
+          "cpu_median_ms": 62.5,
+          "peak_rss_kib_cumulative_lane": 91028,
+          "heap_delta_before_gc_bytes": 8123164.0,
+          "heap_delta_retained_after_gc_bytes": 548004.0,
+          "arraybytes_retained_after_gc": 75504.0
+        },
+        "reference": {
+          "batch_median_ms": 53.21555000000012,
+          "throughput_per_second": 1202.655990589214,
+          "per_invocation_p50_ms": 0.7655999999999494,
+          "per_invocation_p95_ms": 1.3494550000000456,
+          "cpu_median_ms": 78.0,
+          "peak_rss_kib_cumulative_lane": 85320,
+          "heap_delta_before_gc_bytes": 4956716.0,
+          "heap_delta_retained_after_gc_bytes": 488124.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.1705902831791004,
+          "low": 2.915509239819604,
+          "high": 3.447988641741273
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.386985516579039,
+          "low": 1.3066022595392712,
+          "high": 1.4723140184055408
+        },
+        "native_vs_adapter": {
+          "ratio": 2.2859577445331025,
+          "low": 2.167315772419915,
+          "high": 2.41109434826667
+        }
+      }
+    },
+    {
+      "config": "windows-11-arm-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 4.1857499999999845,
+          "throughput_per_second": 22934.957892850827,
+          "per_invocation_p50_ms": 0.03282500000000255,
+          "per_invocation_p95_ms": 0.09975000000004286,
+          "cpu_median_ms": 0.0,
+          "peak_rss_kib_cumulative_lane": 61176,
+          "heap_delta_before_gc_bytes": 2377388.0,
+          "heap_delta_retained_after_gc_bytes": 222256.0,
+          "arraybytes_retained_after_gc": 102608.0
+        },
+        "adapter": {
+          "batch_median_ms": 9.153550000000052,
+          "throughput_per_second": 10487.734267032949,
+          "per_invocation_p50_ms": 0.07879999999997267,
+          "per_invocation_p95_ms": 0.20476250000008633,
+          "cpu_median_ms": 15.0,
+          "peak_rss_kib_cumulative_lane": 64016,
+          "heap_delta_before_gc_bytes": 6086480.0,
+          "heap_delta_retained_after_gc_bytes": 238648.0,
+          "arraybytes_retained_after_gc": 115568.0
+        },
+        "reference": {
+          "batch_median_ms": 17.29944999999998,
+          "throughput_per_second": 5549.309371107181,
+          "per_invocation_p50_ms": 0.13980000000000814,
+          "per_invocation_p95_ms": 0.4281624999999849,
+          "cpu_median_ms": 23.5,
+          "peak_rss_kib_cumulative_lane": 67856,
+          "heap_delta_before_gc_bytes": 4152740.0,
+          "heap_delta_retained_after_gc_bytes": 280048.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 4.060157888103163,
+          "low": 3.9359337438358404,
+          "high": 4.1883027381097815
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.7938087642841198,
+          "low": 1.7240410605476004,
+          "high": 1.8663997954900675
+        },
+        "native_vs_adapter": {
+          "ratio": 2.2634285041658306,
+          "low": 2.192634388031774,
+          "high": 2.33650836702837
+        }
+      }
+    },
+    {
+      "config": "windows-latest-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 5.5543499999999995,
+          "throughput_per_second": 17283.75057387453,
+          "per_invocation_p50_ms": 0.041650000000004184,
+          "per_invocation_p95_ms": 0.14997500000004038,
+          "cpu_median_ms": 0.0,
+          "peak_rss_kib_cumulative_lane": 53976,
+          "heap_delta_before_gc_bytes": 2593332.0,
+          "heap_delta_retained_after_gc_bytes": 242620.0,
+          "arraybytes_retained_after_gc": 119520.0
+        },
+        "adapter": {
+          "batch_median_ms": 12.27630000000022,
+          "throughput_per_second": 7819.945749126226,
+          "per_invocation_p50_ms": 0.08189999999996189,
+          "per_invocation_p95_ms": 0.37995000000005064,
+          "cpu_median_ms": 30.5,
+          "peak_rss_kib_cumulative_lane": 62976,
+          "heap_delta_before_gc_bytes": 2712924.0,
+          "heap_delta_retained_after_gc_bytes": 227372.0,
+          "arraybytes_retained_after_gc": 43424.0
+        },
+        "reference": {
+          "batch_median_ms": 169.76744999999983,
+          "throughput_per_second": 565.4794249427679,
+          "per_invocation_p50_ms": 0.7622250000000008,
+          "per_invocation_p95_ms": 6.025774999999982,
+          "cpu_median_ms": 250.0,
+          "peak_rss_kib_cumulative_lane": 67928,
+          "heap_delta_before_gc_bytes": 7447280.0,
+          "heap_delta_retained_after_gc_bytes": 379872.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 30.4112723092218,
+          "low": 27.427424083727043,
+          "high": 33.71973542401893
+        },
+        "adapter_vs_reference": {
+          "ratio": 13.570214833368055,
+          "low": 12.616805747322255,
+          "high": 14.59566980040458
+        },
+        "native_vs_adapter": {
+          "ratio": 2.2410310140737755,
+          "low": 2.0292882829642593,
+          "high": 2.4748676904123172
+        }
+      }
+    },
+    {
+      "config": "windows-latest-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 19.230949999999666,
+          "throughput_per_second": 13311.874868376468,
+          "per_invocation_p50_ms": 0.05244999999990796,
+          "per_invocation_p95_ms": 0.21648749999951633,
+          "cpu_median_ms": 32.0,
+          "peak_rss_kib_cumulative_lane": 60812,
+          "heap_delta_before_gc_bytes": 758116.0,
+          "heap_delta_retained_after_gc_bytes": 39164.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 87.45529999999962,
+          "throughput_per_second": 2927.2096716837186,
+          "per_invocation_p50_ms": 0.2082750000008673,
+          "per_invocation_p95_ms": 0.7024249999999483,
+          "cpu_median_ms": 211.5,
+          "peak_rss_kib_cumulative_lane": 174824,
+          "heap_delta_before_gc_bytes": 21970480.0,
+          "heap_delta_retained_after_gc_bytes": 51496.0,
+          "arraybytes_retained_after_gc": 914976.0
+        },
+        "reference": {
+          "batch_median_ms": 1552.4437000000003,
+          "throughput_per_second": 164.9013101087015,
+          "per_invocation_p50_ms": 5.664049999999975,
+          "per_invocation_p95_ms": 11.63110000000006,
+          "cpu_median_ms": 1726.5,
+          "peak_rss_kib_cumulative_lane": 115956,
+          "heap_delta_before_gc_bytes": 8093236.0,
+          "heap_delta_retained_after_gc_bytes": 298508.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 79.64677686804734,
+          "low": 74.15825836610726,
+          "high": 85.54150549425196
+        },
+        "adapter_vs_reference": {
+          "ratio": 18.260998665968565,
+          "low": 16.88626273301614,
+          "high": 19.747653909619352
+        },
+        "native_vs_adapter": {
+          "ratio": 4.361578373940639,
+          "low": 3.984043660412028,
+          "high": 4.774888915263364
+        }
+      }
+    },
+    {
+      "config": "windows-latest-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 36.0559000000012,
+          "throughput_per_second": 7100.086254953876,
+          "per_invocation_p50_ms": 0.1079249999993408,
+          "per_invocation_p95_ms": 0.36296249999986685,
+          "cpu_median_ms": 62.5,
+          "peak_rss_kib_cumulative_lane": 64388,
+          "heap_delta_before_gc_bytes": 2457564.0,
+          "heap_delta_retained_after_gc_bytes": 651428.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 145.37314999999944,
+          "throughput_per_second": 1760.9854364440819,
+          "per_invocation_p50_ms": 0.3650750000001608,
+          "per_invocation_p95_ms": 1.333774999999605,
+          "cpu_median_ms": 336.5,
+          "peak_rss_kib_cumulative_lane": 235320,
+          "heap_delta_before_gc_bytes": 52360268.0,
+          "heap_delta_retained_after_gc_bytes": 662296.0,
+          "arraybytes_retained_after_gc": 2464560.0
+        },
+        "reference": {
+          "batch_median_ms": 3559.8062000000014,
+          "throughput_per_second": 71.91402722990928,
+          "per_invocation_p50_ms": 13.433250000000044,
+          "per_invocation_p95_ms": 25.67016250000097,
+          "cpu_median_ms": 3796.5,
+          "peak_rss_kib_cumulative_lane": 188576,
+          "heap_delta_before_gc_bytes": 6327416.0,
+          "heap_delta_retained_after_gc_bytes": 919456.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 103.18956625469306,
+          "low": 90.57654612792888,
+          "high": 117.55898230864865
+        },
+        "adapter_vs_reference": {
+          "ratio": 24.169121659132013,
+          "low": 21.524366640171895,
+          "high": 27.138844619181757
+        },
+        "native_vs_adapter": {
+          "ratio": 4.269479367517856,
+          "low": 3.659037819475799,
+          "high": 4.981761591158442
+        }
+      }
+    },
+    {
+      "config": "windows-latest-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 20.109149999999772,
+          "throughput_per_second": 3182.630792450239,
+          "per_invocation_p50_ms": 0.27937500000018645,
+          "per_invocation_p95_ms": 0.6020975000000361,
+          "cpu_median_ms": 31.5,
+          "peak_rss_kib_cumulative_lane": 61396,
+          "heap_delta_before_gc_bytes": 4047540.0,
+          "heap_delta_retained_after_gc_bytes": 471184.0,
+          "arraybytes_retained_after_gc": 42146.0
+        },
+        "adapter": {
+          "batch_median_ms": 36.591449999999895,
+          "throughput_per_second": 1749.0424675709812,
+          "per_invocation_p50_ms": 0.46977499999991323,
+          "per_invocation_p95_ms": 1.0966024999997779,
+          "cpu_median_ms": 54.5,
+          "peak_rss_kib_cumulative_lane": 84992,
+          "heap_delta_before_gc_bytes": 7562696.0,
+          "heap_delta_retained_after_gc_bytes": 484112.0,
+          "arraybytes_retained_after_gc": 318320.0
+        },
+        "reference": {
+          "batch_median_ms": 523.6978999999999,
+          "throughput_per_second": 122.20786067692846,
+          "per_invocation_p50_ms": 7.580099999999902,
+          "per_invocation_p95_ms": 14.982752499999823,
+          "cpu_median_ms": 734.0,
+          "peak_rss_kib_cumulative_lane": 89120,
+          "heap_delta_before_gc_bytes": 13473744.0,
+          "heap_delta_retained_after_gc_bytes": 586852.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 25.166214792165757,
+          "low": 23.263082482934585,
+          "high": 27.22504068108898
+        },
+        "adapter_vs_reference": {
+          "ratio": 13.806315458059725,
+          "low": 12.930245209400999,
+          "high": 14.741742591924845
+        },
+        "native_vs_adapter": {
+          "ratio": 1.8228045613338824,
+          "low": 1.7092887503724787,
+          "high": 1.9438590864741614
+        }
+      }
+    },
+    {
+      "config": "windows-latest-node-24",
+      "family": "chessjs",
+      "peer": "1.4.0",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 4.267250000000047,
+          "throughput_per_second": 22496.924248637635,
+          "per_invocation_p50_ms": 0.031224999999977854,
+          "per_invocation_p95_ms": 0.09648749999999495,
+          "cpu_median_ms": 0.0,
+          "peak_rss_kib_cumulative_lane": 58572,
+          "heap_delta_before_gc_bytes": 2383872.0,
+          "heap_delta_retained_after_gc_bytes": 222016.0,
+          "arraybytes_retained_after_gc": 108800.0
+        },
+        "adapter": {
+          "batch_median_ms": 13.633950000000027,
+          "throughput_per_second": 7041.246300595191,
+          "per_invocation_p50_ms": 0.08994999999998754,
+          "per_invocation_p95_ms": 0.4101625000000695,
+          "cpu_median_ms": 39.0,
+          "peak_rss_kib_cumulative_lane": 62408,
+          "heap_delta_before_gc_bytes": 2911544.0,
+          "heap_delta_retained_after_gc_bytes": 230596.0,
+          "arraybytes_retained_after_gc": 47456.0
+        },
+        "reference": {
+          "batch_median_ms": 162.26280000000008,
+          "throughput_per_second": 591.6328326640484,
+          "per_invocation_p50_ms": 0.6634500000000685,
+          "per_invocation_p95_ms": 5.879787500000035,
+          "cpu_median_ms": 234.0,
+          "peak_rss_kib_cumulative_lane": 68144,
+          "heap_delta_before_gc_bytes": 7082180.0,
+          "heap_delta_retained_after_gc_bytes": 384084.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 37.92713008290399,
+          "low": 35.65975867298635,
+          "high": 40.33866884845791
+        },
+        "adapter_vs_reference": {
+          "ratio": 11.988353349190938,
+          "low": 11.035408009877482,
+          "high": 13.023588787692969
+        },
+        "native_vs_adapter": {
+          "ratio": 3.163664681727419,
+          "low": 2.880763883549061,
+          "high": 3.474347299188847
+        }
+      }
+    },
+    {
+      "config": "windows-latest-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "interactive-import-dests-play-restore",
+      "n": 96,
+      "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 5.201949999999954,
+          "throughput_per_second": 18454.617979796203,
+          "per_invocation_p50_ms": 0.037399999999990996,
+          "per_invocation_p95_ms": 0.11744999999996253,
+          "cpu_median_ms": 0.0,
+          "peak_rss_kib_cumulative_lane": 53848,
+          "heap_delta_before_gc_bytes": 2594636.0,
+          "heap_delta_retained_after_gc_bytes": 227204.0,
+          "arraybytes_retained_after_gc": 119264.0
+        },
+        "adapter": {
+          "batch_median_ms": 11.6079,
+          "throughput_per_second": 8270.229757320445,
+          "per_invocation_p50_ms": 0.09364999999999668,
+          "per_invocation_p95_ms": 0.2424375000000225,
+          "cpu_median_ms": 7.5,
+          "peak_rss_kib_cumulative_lane": 60396,
+          "heap_delta_before_gc_bytes": 6341048.0,
+          "heap_delta_retained_after_gc_bytes": 261824.0,
+          "arraybytes_retained_after_gc": 155248.0
+        },
+        "reference": {
+          "batch_median_ms": 21.308850000000064,
+          "throughput_per_second": 4505.170386951887,
+          "per_invocation_p50_ms": 0.16620000000000346,
+          "per_invocation_p95_ms": 0.535650000000004,
+          "cpu_median_ms": 38.5,
+          "peak_rss_kib_cumulative_lane": 62288,
+          "heap_delta_before_gc_bytes": 2002288.0,
+          "heap_delta_retained_after_gc_bytes": 275168.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 4.079913633595595,
+          "low": 3.7742745022009214,
+          "high": 4.41030329084238
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.8052461438793757,
+          "low": 1.6635989700885434,
+          "high": 1.958953869644379
+        },
+        "native_vs_adapter": {
+          "ratio": 2.2600317676503012,
+          "low": 2.0988179987322164,
+          "high": 2.433628639488445
+        }
+      }
+    },
+    {
+      "config": "windows-latest-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-complete-san-replay",
+      "n": 256,
+      "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 20.29810000000009,
+          "throughput_per_second": 12612.017873594024,
+          "per_invocation_p50_ms": 0.05474999999998431,
+          "per_invocation_p95_ms": 0.201075000000003,
+          "cpu_median_ms": 16.0,
+          "peak_rss_kib_cumulative_lane": 64104,
+          "heap_delta_before_gc_bytes": 1201556.0,
+          "heap_delta_retained_after_gc_bytes": 39096.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "adapter": {
+          "batch_median_ms": 41.155999999999835,
+          "throughput_per_second": 6220.235202643625,
+          "per_invocation_p50_ms": 0.11422499999997626,
+          "per_invocation_p95_ms": 0.4441625000000471,
+          "cpu_median_ms": 93.5,
+          "peak_rss_kib_cumulative_lane": 71800,
+          "heap_delta_before_gc_bytes": 2956864.0,
+          "heap_delta_retained_after_gc_bytes": 74772.0,
+          "arraybytes_retained_after_gc": 0.0
+        },
+        "reference": {
+          "batch_median_ms": 62.27875,
+          "throughput_per_second": 4110.55135178532,
+          "per_invocation_p50_ms": 0.18754999999998745,
+          "per_invocation_p95_ms": 0.5510625000000289,
+          "cpu_median_ms": 86.0,
+          "peak_rss_kib_cumulative_lane": 62232,
+          "heap_delta_before_gc_bytes": 1664140.0,
+          "heap_delta_retained_after_gc_bytes": 41564.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.0825331199100563,
+          "low": 2.8155763699073697,
+          "high": 3.374801172825241
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.531661987365615,
+          "low": 1.3952239625375698,
+          "high": 1.6814421960428547
+        },
+        "native_vs_adapter": {
+          "ratio": 2.0125413735780344,
+          "low": 1.8486885739996095,
+          "high": 2.190916759765843
+        }
+      }
+    },
+    {
+      "config": "windows-latest-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-convert-and-replay-twice",
+      "n": 256,
+      "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 33.334299999999985,
+          "throughput_per_second": 7679.777286458696,
+          "per_invocation_p50_ms": 0.10367499999995289,
+          "per_invocation_p95_ms": 0.3099375000001032,
+          "cpu_median_ms": 77.5,
+          "peak_rss_kib_cumulative_lane": 79600,
+          "heap_delta_before_gc_bytes": 15832856.0,
+          "heap_delta_retained_after_gc_bytes": 673848.0,
+          "arraybytes_retained_after_gc": 52699.0
+        },
+        "adapter": {
+          "batch_median_ms": 86.1574999999998,
+          "throughput_per_second": 2971.302556364804,
+          "per_invocation_p50_ms": 0.2742000000000644,
+          "per_invocation_p95_ms": 0.7596625000000472,
+          "cpu_median_ms": 157.0,
+          "peak_rss_kib_cumulative_lane": 106000,
+          "heap_delta_before_gc_bytes": 10162816.0,
+          "heap_delta_retained_after_gc_bytes": 735408.0,
+          "arraybytes_retained_after_gc": 72336.0
+        },
+        "reference": {
+          "batch_median_ms": 124.90240000000006,
+          "throughput_per_second": 2049.6003279360516,
+          "per_invocation_p50_ms": 0.39560000000000173,
+          "per_invocation_p95_ms": 1.1039499999999975,
+          "cpu_median_ms": 203.5,
+          "peak_rss_kib_cumulative_lane": 83944,
+          "heap_delta_before_gc_bytes": 11772764.0,
+          "heap_delta_retained_after_gc_bytes": 827304.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.8818189381966643,
+          "low": 3.334302288406647,
+          "high": 4.519241798002372
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.4630201869668633,
+          "low": 1.34017827876871,
+          "high": 1.597121891453931
+        },
+        "native_vs_adapter": {
+          "ratio": 2.6532914397062837,
+          "low": 2.23695750687817,
+          "high": 3.147111843820132
+        }
+      }
+    },
+    {
+      "config": "windows-latest-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "real-history-navigation-branch",
+      "n": 64,
+      "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 18.715250000000196,
+          "throughput_per_second": 3419.6711238161033,
+          "per_invocation_p50_ms": 0.27952499999997826,
+          "per_invocation_p95_ms": 0.4759550000000443,
+          "cpu_median_ms": 23.5,
+          "peak_rss_kib_cumulative_lane": 65752,
+          "heap_delta_before_gc_bytes": 7293340.0,
+          "heap_delta_retained_after_gc_bytes": 469652.0,
+          "arraybytes_retained_after_gc": 570114.0
+        },
+        "adapter": {
+          "batch_median_ms": 42.127750000000106,
+          "throughput_per_second": 1519.188658307169,
+          "per_invocation_p50_ms": 0.6043500000000392,
+          "per_invocation_p95_ms": 1.1155549999999492,
+          "cpu_median_ms": 62.5,
+          "peak_rss_kib_cumulative_lane": 87548,
+          "heap_delta_before_gc_bytes": 8154468.0,
+          "heap_delta_retained_after_gc_bytes": 551888.0,
+          "arraybytes_retained_after_gc": 88096.0
+        },
+        "reference": {
+          "batch_median_ms": 61.09895000000017,
+          "throughput_per_second": 1047.4811760267537,
+          "per_invocation_p50_ms": 0.8352500000000305,
+          "per_invocation_p95_ms": 1.9120149999999718,
+          "cpu_median_ms": 117.5,
+          "peak_rss_kib_cumulative_lane": 83268,
+          "heap_delta_before_gc_bytes": 4557764.0,
+          "heap_delta_retained_after_gc_bytes": 462672.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 3.2453241481999573,
+          "low": 3.1128526226505815,
+          "high": 3.3834331732421408
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.4312703507448732,
+          "low": 1.3557765563045545,
+          "high": 1.5109678710664918
+        },
+        "native_vs_adapter": {
+          "ratio": 2.267443146929579,
+          "low": 2.141963374550229,
+          "high": 2.4002737328024972
+        }
+      }
+    },
+    {
+      "config": "windows-latest-node-24",
+      "family": "chessops",
+      "peer": "0.15.2",
+      "name": "logical-mask-admission-and-processing",
+      "n": 96,
+      "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+      "corpusSha256": "e09e06dddab502d7607ffe5d109267c093a9cfa8888ee52bad464f2930707f36",
+      "metrics": {
+        "native": {
+          "batch_median_ms": 4.462199999999996,
+          "throughput_per_second": 21514.051364797655,
+          "per_invocation_p50_ms": 0.031775000000024534,
+          "per_invocation_p95_ms": 0.11223750000000621,
+          "cpu_median_ms": 0.0,
+          "peak_rss_kib_cumulative_lane": 57172,
+          "heap_delta_before_gc_bytes": 2375580.0,
+          "heap_delta_retained_after_gc_bytes": 221888.0,
+          "arraybytes_retained_after_gc": 111248.0
+        },
+        "adapter": {
+          "batch_median_ms": 9.682100000000105,
+          "throughput_per_second": 9915.204346164464,
+          "per_invocation_p50_ms": 0.07987499999998704,
+          "per_invocation_p95_ms": 0.21663750000000448,
+          "cpu_median_ms": 16.0,
+          "peak_rss_kib_cumulative_lane": 60316,
+          "heap_delta_before_gc_bytes": 4141468.0,
+          "heap_delta_retained_after_gc_bytes": 238768.0,
+          "arraybytes_retained_after_gc": 76080.0
+        },
+        "reference": {
+          "batch_median_ms": 18.493299999999977,
+          "throughput_per_second": 5191.069198033889,
+          "per_invocation_p50_ms": 0.13675000000000637,
+          "per_invocation_p95_ms": 0.5260875000000027,
+          "cpu_median_ms": 32.0,
+          "peak_rss_kib_cumulative_lane": 61772,
+          "heap_delta_before_gc_bytes": 3868212.0,
+          "heap_delta_retained_after_gc_bytes": 280700.0,
+          "arraybytes_retained_after_gc": 0.0
+        }
+      },
+      "ratios": {
+        "native_vs_reference": {
+          "ratio": 4.294061507861301,
+          "low": 3.818141277073869,
+          "high": 4.829303814401347
+        },
+        "adapter_vs_reference": {
+          "ratio": 1.8057392156835517,
+          "low": 1.6099624815758584,
+          "high": 2.0253230447120893
+        },
+        "native_vs_adapter": {
+          "ratio": 2.3780075608735167,
+          "low": 2.0969853852535145,
+          "high": 2.6966902103077666
+        }
+      }
+    }
+  ],
+  "packages": [
+    {
+      "config": "macos-15-node-24",
+      "sri": "sha512-EmDA+3qCX6VndcmdWIB9OQg0XychDwJVkgKUsriUyyOntQtlJWNNSPPzUpHm8EHKZmL1TSPywywVJRG822Djqg==",
+      "sha256": "d450d2798040a9ee729835adee3b17b710eb6dc317f49581c73b5e9156589a04",
+      "files": 148
+    },
+    {
+      "config": "ubuntu-24.04-arm-node-24",
+      "sri": "sha512-EmDA+3qCX6VndcmdWIB9OQg0XychDwJVkgKUsriUyyOntQtlJWNNSPPzUpHm8EHKZmL1TSPywywVJRG822Djqg==",
+      "sha256": "d450d2798040a9ee729835adee3b17b710eb6dc317f49581c73b5e9156589a04",
+      "files": 148
+    },
+    {
+      "config": "ubuntu-latest-node-22",
+      "sri": "sha512-EmDA+3qCX6VndcmdWIB9OQg0XychDwJVkgKUsriUyyOntQtlJWNNSPPzUpHm8EHKZmL1TSPywywVJRG822Djqg==",
+      "sha256": "d450d2798040a9ee729835adee3b17b710eb6dc317f49581c73b5e9156589a04",
+      "files": 148
+    },
+    {
+      "config": "ubuntu-latest-node-24",
+      "sri": "sha512-EmDA+3qCX6VndcmdWIB9OQg0XychDwJVkgKUsriUyyOntQtlJWNNSPPzUpHm8EHKZmL1TSPywywVJRG822Djqg==",
+      "sha256": "d450d2798040a9ee729835adee3b17b710eb6dc317f49581c73b5e9156589a04",
+      "files": 148
+    },
+    {
+      "config": "windows-11-arm-node-24",
+      "sri": "sha512-cAVx4ORdTPsWzaDKcyxc2kc0hGADvY+YjBXsRlormP1nRr++S1xcCsfaKxLk8eFnZhyLBEbnViAB0x0KqBFZLw==",
+      "sha256": "259a6694d968dff30833731e7b7802a5a69ea6e8574f82ad457882956c8a65fc",
+      "files": 148
+    },
+    {
+      "config": "windows-latest-node-24",
+      "sri": "sha512-cAVx4ORdTPsWzaDKcyxc2kc0hGADvY+YjBXsRlormP1nRr++S1xcCsfaKxLk8eFnZhyLBEbnViAB0x0KqBFZLw==",
+      "sha256": "259a6694d968dff30833731e7b7802a5a69ea6e8574f82ad457882956c8a65fc",
+      "files": 148
+    }
+  ],
+  "raw_sha256": [
+    {
+      "path": "developer-workflows-macos-15-node-24/runtime-tree.txt",
+      "sha256": "3fcc1a18f8da5ad8d681c9c8a2e6c26b24983914db1f84b1a0ad613a21223fbb"
+    },
+    {
+      "path": "developer-workflows-macos-15-node-24/pack.json",
+      "sha256": "95a5ff7ed91cde91ea50035d9f58188dd01c170094f2cceedc5beb59edb9348d"
+    },
+    {
+      "path": "developer-workflows-macos-15-node-24/commit.txt",
+      "sha256": "7b8e44585e53d48e303907465e3fd2b5caab946589502f28da8018bc6b18feb1"
+    },
+    {
+      "path": "developer-workflows-macos-15-node-24/candidate-pack.json",
+      "sha256": "004e162b699321861baa2b7e77aa4edc1d5d2534d1ecc6baed2e623bae0980e5"
+    },
+    {
+      "path": "developer-workflows-macos-15-node-24/chessjs-workflows.json",
+      "sha256": "95ccae8ee6d7cf8001059d3b4f43c9b0c8f8c82011e9b986c4031fd7e8357d01"
+    },
+    {
+      "path": "developer-workflows-macos-15-node-24/chessops-workflows.json",
+      "sha256": "9f471b9353f71dc56b40423efcf7716d2abfea1ca95a5a93f920e098287c51cf"
+    },
+    {
+      "path": "developer-workflows-macos-15-node-24/candidate-package-identity.json",
+      "sha256": "af9acf21d86844c16d3792696ef4dff10168da03ecb9391e99df69b1a2ab131c"
+    },
+    {
+      "path": "developer-workflows-ubuntu-24.04-arm-node-24/runtime-tree.txt",
+      "sha256": "3fcc1a18f8da5ad8d681c9c8a2e6c26b24983914db1f84b1a0ad613a21223fbb"
+    },
+    {
+      "path": "developer-workflows-ubuntu-24.04-arm-node-24/pack.json",
+      "sha256": "95a5ff7ed91cde91ea50035d9f58188dd01c170094f2cceedc5beb59edb9348d"
+    },
+    {
+      "path": "developer-workflows-ubuntu-24.04-arm-node-24/commit.txt",
+      "sha256": "7b8e44585e53d48e303907465e3fd2b5caab946589502f28da8018bc6b18feb1"
+    },
+    {
+      "path": "developer-workflows-ubuntu-24.04-arm-node-24/chessops-workflows.json",
+      "sha256": "21d1cb0d9624a25d70a4da88080c598ee32aad761d7639213883c14d102beded"
+    },
+    {
+      "path": "developer-workflows-ubuntu-24.04-arm-node-24/chessjs-workflows.json",
+      "sha256": "f7d1cccad7d30241d20bbf4abd7871cb263e397676190111342d61416ebff4a7"
+    },
+    {
+      "path": "developer-workflows-ubuntu-24.04-arm-node-24/candidate-package-identity.json",
+      "sha256": "af9acf21d86844c16d3792696ef4dff10168da03ecb9391e99df69b1a2ab131c"
+    },
+    {
+      "path": "developer-workflows-ubuntu-24.04-arm-node-24/candidate-pack.json",
+      "sha256": "004e162b699321861baa2b7e77aa4edc1d5d2534d1ecc6baed2e623bae0980e5"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-22/pack.json",
+      "sha256": "95a5ff7ed91cde91ea50035d9f58188dd01c170094f2cceedc5beb59edb9348d"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-22/runtime-tree.txt",
+      "sha256": "3fcc1a18f8da5ad8d681c9c8a2e6c26b24983914db1f84b1a0ad613a21223fbb"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-22/commit.txt",
+      "sha256": "7b8e44585e53d48e303907465e3fd2b5caab946589502f28da8018bc6b18feb1"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-22/chessops-workflows.json",
+      "sha256": "520205a83451aa0e79857aa52ec61546fb0d338b349ab5fff67646e2d94513c4"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-22/candidate-pack.json",
+      "sha256": "004e162b699321861baa2b7e77aa4edc1d5d2534d1ecc6baed2e623bae0980e5"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-22/chessjs-workflows.json",
+      "sha256": "a53cdc3c9722e7910fa9ae93ab80ec93c1e1a16c3611b350368ed2513106b10b"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-22/candidate-package-identity.json",
+      "sha256": "af9acf21d86844c16d3792696ef4dff10168da03ecb9391e99df69b1a2ab131c"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-24/runtime-tree.txt",
+      "sha256": "3fcc1a18f8da5ad8d681c9c8a2e6c26b24983914db1f84b1a0ad613a21223fbb"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-24/pack.json",
+      "sha256": "95a5ff7ed91cde91ea50035d9f58188dd01c170094f2cceedc5beb59edb9348d"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-24/commit.txt",
+      "sha256": "7b8e44585e53d48e303907465e3fd2b5caab946589502f28da8018bc6b18feb1"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-24/chessops-workflows.json",
+      "sha256": "3f57a2058c065c722e826ff6456400d3efa90c50da8bf454e070802f639551ab"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-24/chessjs-workflows.json",
+      "sha256": "1e6b083f144a1cc64fd66376900d4181744b289f863fa09a4eb5b9d3ff701512"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-24/candidate-package-identity.json",
+      "sha256": "af9acf21d86844c16d3792696ef4dff10168da03ecb9391e99df69b1a2ab131c"
+    },
+    {
+      "path": "developer-workflows-ubuntu-latest-node-24/candidate-pack.json",
+      "sha256": "004e162b699321861baa2b7e77aa4edc1d5d2534d1ecc6baed2e623bae0980e5"
+    },
+    {
+      "path": "developer-workflows-windows-11-arm-node-24/runtime-tree.txt",
+      "sha256": "3fcc1a18f8da5ad8d681c9c8a2e6c26b24983914db1f84b1a0ad613a21223fbb"
+    },
+    {
+      "path": "developer-workflows-windows-11-arm-node-24/pack.json",
+      "sha256": "95a5ff7ed91cde91ea50035d9f58188dd01c170094f2cceedc5beb59edb9348d"
+    },
+    {
+      "path": "developer-workflows-windows-11-arm-node-24/commit.txt",
+      "sha256": "7b8e44585e53d48e303907465e3fd2b5caab946589502f28da8018bc6b18feb1"
+    },
+    {
+      "path": "developer-workflows-windows-11-arm-node-24/chessops-workflows.json",
+      "sha256": "71530b3129405f1f166d4e46bf0bda5cb7dd9f3a4c5ab4432bedf9f0e82e0029"
+    },
+    {
+      "path": "developer-workflows-windows-11-arm-node-24/chessjs-workflows.json",
+      "sha256": "fb4b852872c6d05e6320103dc7310acda2b1ce3ef710e0e5e11fee4a8f56a6bb"
+    },
+    {
+      "path": "developer-workflows-windows-11-arm-node-24/candidate-package-identity.json",
+      "sha256": "e407769b6de597772c579f8c270811a34f9e100c640d4f3431dcc5fc63d9da76"
+    },
+    {
+      "path": "developer-workflows-windows-11-arm-node-24/candidate-pack.json",
+      "sha256": "a8f7cd18d17c5e2620f8ff89b18cdc8101d43ea12623704fec7641e3dac64296"
+    },
+    {
+      "path": "developer-workflows-windows-latest-node-24/runtime-tree.txt",
+      "sha256": "3fcc1a18f8da5ad8d681c9c8a2e6c26b24983914db1f84b1a0ad613a21223fbb"
+    },
+    {
+      "path": "developer-workflows-windows-latest-node-24/pack.json",
+      "sha256": "95a5ff7ed91cde91ea50035d9f58188dd01c170094f2cceedc5beb59edb9348d"
+    },
+    {
+      "path": "developer-workflows-windows-latest-node-24/commit.txt",
+      "sha256": "7b8e44585e53d48e303907465e3fd2b5caab946589502f28da8018bc6b18feb1"
+    },
+    {
+      "path": "developer-workflows-windows-latest-node-24/chessops-workflows.json",
+      "sha256": "1233d9f88a5953be6960a70e659c162a8d80093e685a7451789610e976f99829"
+    },
+    {
+      "path": "developer-workflows-windows-latest-node-24/candidate-package-identity.json",
+      "sha256": "e407769b6de597772c579f8c270811a34f9e100c640d4f3431dcc5fc63d9da76"
+    },
+    {
+      "path": "developer-workflows-windows-latest-node-24/chessjs-workflows.json",
+      "sha256": "5f0382f3a6bc68844449a02e916663fda34618fa1e47ca32f68c10a44290e45d"
+    },
+    {
+      "path": "developer-workflows-windows-latest-node-24/candidate-pack.json",
+      "sha256": "a8f7cd18d17c5e2620f8ff89b18cdc8101d43ea12623704fec7641e3dac64296"
+    }
+  ],
+  "summary": [
+    {
+      "family": "chessjs",
+      "comparison": "native_vs_reference",
+      "distinct_workflows": 5,
+      "geomean": 50.485357249557154,
+      "nominal_cells": 30,
+      "confirmed_cells": 30,
+      "total_cells": 30
+    },
+    {
+      "family": "chessjs",
+      "comparison": "native_vs_adapter",
+      "distinct_workflows": 5,
+      "geomean": 2.9870951011194826,
+      "nominal_cells": 30,
+      "confirmed_cells": 30,
+      "total_cells": 30
+    },
+    {
+      "family": "chessjs",
+      "comparison": "adapter_vs_reference",
+      "distinct_workflows": 5,
+      "geomean": 16.901154981853978,
+      "nominal_cells": 30,
+      "confirmed_cells": 30,
+      "total_cells": 30
+    },
+    {
+      "family": "chessops",
+      "comparison": "native_vs_reference",
+      "distinct_workflows": 5,
+      "geomean": 3.6740939502936127,
+      "nominal_cells": 30,
+      "confirmed_cells": 30,
+      "total_cells": 30
+    },
+    {
+      "family": "chessops",
+      "comparison": "native_vs_adapter",
+      "distinct_workflows": 5,
+      "geomean": 2.2991503014282273,
+      "nominal_cells": 30,
+      "confirmed_cells": 30,
+      "total_cells": 30
+    },
+    {
+      "family": "chessops",
+      "comparison": "adapter_vs_reference",
+      "distinct_workflows": 5,
+      "geomean": 1.5980225164102033,
+      "nominal_cells": 30,
+      "confirmed_cells": 30,
+      "total_cells": 30
+    }
+  ]
+}
