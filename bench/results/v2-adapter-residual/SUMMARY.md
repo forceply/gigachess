@@ -1,0 +1,30 @@
+# Exact v2 adapter residual engineering — streaming descending iteration
+
+**Provisional component, not final integrated release acceptance.** Source/test commit `35c55324f1c40b35e29439962c3de23bfd1e4a57`, runtime tree `cc5da4365d31bab0989c34db9a25bdc7936cd228`; exact actual package qualification head `847d808ad27f0016d3934dc80d31c35c0b5c76fe`. Baseline exact v2 commit `1c1de0a900d13a159f0bd9b4f3c0411bec8480c4`, runtime tree `7af11d75af608bcd9730a3a86712033f4a9b5049`. The existing benchmark raw field label `f55` represents v2 in these residual runs, not a direct f55 comparison. Comparator packages chessops 0.15.1 locked / 0.15.2 latest tested; only public API executed.
+
+## Method and final actual packed candidate
+
+Five independent workers, two exact baseline and two candidate workers, reference worker. Same complete descending array output and SHA256, 12 rotated/randomized paired blocks, actual package tarball installed externally. Ratios >1 favor candidate; duplicate geometric mean in each block; log-paired confidence interval t=2.201. A/A and B/B controls preserved, no claim of universal speed or memory superiority. Cold first useful result and worker RSS measured separately. Source archived final exact workflow [52414061249](https://github.com/forceply/gigachess/actions/runs/52414061249). Five configurations completed success, macOS runner allocation still queued at receipt; no six-platform completion claimed.
+
+| Config | Candidate / v2 (latest) | Candidate / 0.15.2 | Candidate / 0.15.1 | Cold baseline → candidate |
+|---|---:|---:|---:|---:|
+| x64-22 | 1.145 [1.128,1.162] | 1.102 [1.089,1.114] | 1.087 [1.076,1.099] | 1.037 → 1.131 ms |
+| x64-24 | 1.132 [1.115,1.150] | 1.082 [1.042,1.122] | 1.125 [1.106,1.145] | 0.864 → 0.876 ms |
+| arm-24 | 1.178 [1.175,1.181] | 1.124 [1.121,1.126] | 1.120 [1.111,1.129] | 1.039 → 1.114 ms |
+| win-x64 | 1.176 [1.146,1.207] | 1.101 [1.083,1.120] | 1.139 [1.119,1.160] | 1.281 → 1.366 ms |
+| win-arm | 1.136 [1.100,1.174] | 1.066 [0.983,1.156] | 1.059 [1.053,1.066] | 1.764 → 1.852 ms |
+
+The nonenumerable state definition costs some of the exploratory throughput, but retains 13–18% v2 benefit on these actual package comparisons. Latest WinARM normalized complete descending win is nominal, interval crosses parity; other latest rows conclusive. Locked wins conclusive all five. Worker RSS near-neutral (exact values in aggregate; cold RSS essentially equal). Cold cost 0.012–0.094ms for standalone square-set import/first useful result, not a whole-package claim. Other low-level size/rbit/minus guards mostly near parity; noisy size cases and WinARM latest minus 0.973 [0.962,0.984] with B/B1.019 must remain visible in final integrated checks.
+
+## Compatibility
+
+The documented API in ADR-014 remains `Iterable<Square>`, not a native Generator prototype brand. No forged Generator tag. Standard Iterator prototype helpers inherited when present, self-iterator identity, independent streaming instances, snapshot at first next, post-yield mutation isolation, early return and throw, invalid receiver, reentrant getter next/return/throw, shallow freeze wrapper and own prototype, no enumerable own state via Object.assign/spread, generic structuredClone does not expose state or produce a resumable iterator (native Generator brand-specific cloning is not an advertised API). A wrapper and one owned mutable state record per traversal; no full-array materialization, no extra per-square storage beyond standard iterator result object. Module-private symbol is nonenumerable, not an ECMAScript private slot; intentional reflection can see the symbol, unlike a native generator. This narrow observable difference is not hidden.
+
+## Rejected and exploratory variants
+
+- [52412274794](https://github.com/forceply/gigachess/actions/runs/52412274794) (Linux x64 Node22/24, ARM24, Mac24 passed, Windows CRLF harness failure) and [52412687434](https://github.com/forceply/gigachess/actions/runs/52412687434) (Windows x64/ARM corrected harness both passed): plain guarded streaming iterator beat .15.2 all six by 20–41% but lacked standard helper inheritance and hid state insufficiently; genuine native iterator alias was slower and increased standalone cold (+35–58%), rejected.
+- [52412962501](https://github.com/forceply/gigachess/actions/runs/52412962501) 3/3: symbol fields + shared iterator prototype retained 1.28–1.37× peer wins but shallow-frozen wrapper would fail; five actual TypeScript private fields transpile to WeakMaps and made traversal roughly five times slower. Rejected.
+- [52413476461](https://github.com/forceply/gigachess/actions/runs/52413476461) 3/3: one symbol-owned state record preserves frozen wrapper and standard helpers, peer speedups 1.28–1.37×; one actual private record downlevel WeakMap slower (0.62–0.70× v2, ~28–37MiB additional worker RSS). Final nonenumerable exact variant pays minor throughput cost to prevent copying enumerable symbol state.
+- [52411752692](https://github.com/forceply/gigachess/actions/runs/52411752692) 3/3: internal owned projection wrapper, direct setup constructor, one-pass castling rights, direct king mask, native projection/mask reuse, redundant cache invalidation and combined variants tested. Combined FEN variants save ~5–7% mixed FEN but regress raw default/dests ~5–12% and/or replay. Individual changes usually only 0–2%; no robust worthwhile after-play solution. Original exact v2 in this isolated context does not reproduce prior .778 Node22 after-play or .912 locked ARM mixed FEN loss (1.077 and 1.150 versus .15.1 here); prior broader results are not erased. Reject every new non-reverse variant.
+
+All raw reverse experiment JSON and actual packed result files retained under raw/. Full larger FEN experiment artifact raw digests and all row summaries retained in hosted-artifact-manifest.json / aggregate.json; public Actions artifacts provide the original rows and variant patches. No comparator source copied. Final integrated v2+ six-platform/browser, legacy gates, comparative raw/normalized and cold/memory qualification still mandatory before owner release decision.
