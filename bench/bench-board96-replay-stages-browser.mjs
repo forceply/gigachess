@@ -13,9 +13,9 @@ try{
  const run=async(k,lane,n)=>{const r=await pages[k].evaluate(([l,n])=>globalThis.measure(l,n),[lane,n]);return {ms:r.ms,sink:r.sink,digest:sha(r.output)};};
  for(const lane of names){
   const parity=[];for(const k of shuffle(keys))parity.push(await run(k,lane,games.length));assert.equal(new Set(parity.map(r=>r.digest)).size,1,lane);
-  let n=64;while(n<1024){let peak=0;for(const k of shuffle(keys))peak=Math.max(peak,(await run(k,lane,n)).ms);if(peak>=45)break;n*=2;}
+  let n=64;while(n<65536){let fastest=Infinity;for(const k of shuffle(keys))fastest=Math.min(fastest,(await run(k,lane,n)).ms);if(fastest>=35)break;n*=2;}
   const raw=Object.fromEntries(keys.map(k=>[k,[]])),orders=[];
-  for(let i=0;i<blocks;i++){const order=shuffle(keys);orders.push(order);for(const k of order)raw[k].push(await run(k,lane,n));assert.equal(new Set(keys.map(k=>raw[k][i].digest+":"+raw[k][i].sink)).size,1,lane);}
+  for(let i=0;i<blocks;i++){const order=shuffle(keys);orders.push(order);for(const k of order)raw[k].push(await run(k,lane,n));assert.equal(new Set(keys.map(k=>raw[k][i].digest+":"+raw[k][i].sink)).size,1,lane);assert.ok(keys.every(k=>raw[k][i].ms>0),lane+" zero timing");}
   results.push({name:lane,n,raw,orders,parity:parity[0].digest});console.log(lane,n,parity[0].digest);
  }
  writeFileSync(process.env.REPLAY_REPORT,JSON.stringify({browser:process.env.BROWSER,version:browser.version(),method:"Separate own-source minified bundles and independent browser contexts; randomized paired A/A B/B C/C; no debugger; stage decomposition and complete endpoint/history/convert workloads; exact CC0 every fourth of 256, input preparation outside warm",blocks,corpusSha256:sha(corpus),games:games.length,plies:games.reduce((a,g)=>a+g.length,0),results},null,2)+"\n");
