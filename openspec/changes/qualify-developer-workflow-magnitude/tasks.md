@@ -1,0 +1,3 @@
+- [x] Implement exact common-support magnitude reporter and unique workflow/config robustness.
+- [x] Implement five actual developer workflows; all 10 family/workflow local parity pass on complete public inputs.
+- [ ] Complete hosted six configurations and independently recompute actual throughput/latency/memory/raw ratios; no universal claim.

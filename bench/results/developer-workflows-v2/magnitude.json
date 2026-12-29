@@ -1,0 +1,4130 @@
+{
+  "chess.js@1.4.0": {
+    "warm": {
+      "common/native_vs_reference": {
+        "support": "common",
+        "comparison": "native_vs_reference",
+        "workflow_equal": {
+          "n": 9,
+          "geomean": 44.111614094848186,
+          "median": 51.91925148746118,
+          "p10": 8.621889356635975,
+          "p90": 217.90828191589674,
+          "worst": 7.198584465120464,
+          "best": 241.13747735197063
+        },
+        "cells": {
+          "n": 54,
+          "geomean": 44.111614094848186,
+          "median": 50.614811754895555,
+          "p10": 8.06422237852334,
+          "p90": 248.3138019048688,
+          "worst": 6.259784775184791,
+          "best": 298.7498006296749
+        },
+        "distinct_nominal_wins": 9,
+        "all_config_nominal_wins": 9,
+        "cell_nominal_wins": 54,
+        "cell_confirmed_wins": 54,
+        "per_workload": {
+          "chessjs/fen-start": {
+            "geomean": 14.817690738705075,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/fen-mixed": {
+            "geomean": 7.198584465120464,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/moves-san": {
+            "geomean": 14.773270890263522,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/square-san": {
+            "geomean": 8.977715579514854,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/san-replay": {
+            "geomean": 241.13747735197063,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/history-undo": {
+            "geomean": 212.10098305687825,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/default": {
+            "geomean": 51.91925148746118,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/status": {
+            "geomean": 209.2221361467952,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/perft-d2": {
+            "geomean": 80.45683796329175,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 10.327942600566761,
+            "median": 11.00813760191277,
+            "p10": 7.960495092478926,
+            "p90": 14.055780111346614,
+            "worst": 7.198584465120464,
+            "best": 14.817690738705075
+          },
+          "SAN output and parse": {
+            "n": 2,
+            "geomean": 11.516519623215693,
+            "median": 11.875493234889188,
+            "p10": 9.55727111058972,
+            "p90": 14.193715359188655,
+            "worst": 8.977715579514854,
+            "best": 14.773270890263522
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 226.15369994366372,
+            "median": 226.61923020442444,
+            "p10": 215.0046324863875,
+            "p90": 238.2338279224614,
+            "worst": 212.10098305687825,
+            "best": 241.13747735197063
+          },
+          "Construction/clone": {
+            "n": 1,
+            "geomean": 51.91925148746118,
+            "median": 51.91925148746118,
+            "p10": 51.91925148746118,
+            "p90": 51.91925148746118,
+            "worst": 51.91925148746118,
+            "best": 51.91925148746118
+          },
+          "Legality/status/perft": {
+            "n": 2,
+            "geomean": 129.7434064077881,
+            "median": 144.8394870550435,
+            "p10": 93.3333677816421,
+            "p90": 196.34560632844486,
+            "worst": 80.45683796329175,
+            "best": 209.2221361467952
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 9,
+            "geomean": 56.37244435484236,
+            "median": 77.63352495406062,
+            "p10": 11.221966513728683,
+            "p90": 296.6886383309294,
+            "worst": 7.984970963196395,
+            "best": 298.7498006296749
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 9,
+            "geomean": 42.08806387363488,
+            "median": 46.78451911805737,
+            "p10": 8.211242329028483,
+            "p90": 216.75394097582083,
+            "worst": 6.259784775184791,
+            "best": 244.41452347039026
+          },
+          "ubuntu-latest-node-22": {
+            "n": 9,
+            "geomean": 41.10491947428037,
+            "median": 56.07381746571772,
+            "p10": 8.14399389642543,
+            "p90": 211.8845555493194,
+            "worst": 7.482854035629514,
+            "best": 235.99799982548097
+          },
+          "ubuntu-latest-node-24": {
+            "n": 9,
+            "geomean": 44.37342557812823,
+            "median": 50.94987057361269,
+            "p10": 7.8869035767758024,
+            "p90": 250.75593423319944,
+            "worst": 6.481847547418797,
+            "best": 253.83998623027313
+          },
+          "windows-11-arm-node-24": {
+            "n": 9,
+            "geomean": 45.915613548380286,
+            "median": 50.27975293617841,
+            "p10": 9.079515224098284,
+            "p90": 223.65037130484478,
+            "worst": 8.808803085461603,
+            "best": 251.13248086008454
+          },
+          "windows-latest-node-24": {
+            "n": 9,
+            "geomean": 37.07786605400561,
+            "median": 37.54245913689929,
+            "p10": 7.694897006019619,
+            "p90": 189.9538788178001,
+            "worst": 6.5157872970190995,
+            "best": 205.1761064566749
+          }
+        }
+      },
+      "common/adapter_vs_reference": {
+        "support": "common",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 9,
+          "geomean": 23.994583933558737,
+          "median": 16.678904788218702,
+          "p10": 6.965769847925628,
+          "p90": 81.11551386729103,
+          "worst": 4.5675799453110715,
+          "best": 88.53053765319727
+        },
+        "cells": {
+          "n": 54,
+          "geomean": 23.994583933558737,
+          "median": 18.511899925820018,
+          "p10": 5.760988354667616,
+          "p90": 83.26620275143206,
+          "worst": 3.794195461483032,
+          "best": 107.90035246597104
+        },
+        "distinct_nominal_wins": 9,
+        "all_config_nominal_wins": 9,
+        "cell_nominal_wins": 54,
+        "cell_confirmed_wins": 54,
+        "per_workload": {
+          "chessjs/fen-start": {
+            "geomean": 13.180464016750511,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/fen-mixed": {
+            "geomean": 4.5675799453110715,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/moves-san": {
+            "geomean": 16.678904788218702,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/square-san": {
+            "geomean": 7.565317323579268,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/san-replay": {
+            "geomean": 50.13218601072671,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/history-undo": {
+            "geomean": 77.97745883701404,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/default": {
+            "geomean": 12.65216813778163,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/status": {
+            "geomean": 88.53053765319727,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/perft-d2": {
+            "geomean": 79.26175792081446,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 7.759047822561982,
+            "median": 8.874021981030792,
+            "p10": 5.428868352455016,
+            "p90": 12.319175609606567,
+            "worst": 4.5675799453110715,
+            "best": 13.180464016750511
+          },
+          "SAN output and parse": {
+            "n": 2,
+            "geomean": 11.233040876478645,
+            "median": 12.122111055898985,
+            "p10": 8.476676070043212,
+            "p90": 15.767546041754759,
+            "worst": 7.565317323579268,
+            "best": 16.678904788218702
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 62.523439373254064,
+            "median": 64.05482242387038,
+            "p10": 52.91671329335544,
+            "p90": 75.19293155438531,
+            "worst": 50.13218601072671,
+            "best": 77.97745883701404
+          },
+          "Construction/clone": {
+            "n": 1,
+            "geomean": 12.65216813778163,
+            "median": 12.65216813778163,
+            "p10": 12.65216813778163,
+            "p90": 12.65216813778163,
+            "worst": 12.65216813778163,
+            "best": 12.65216813778163
+          },
+          "Legality/status/perft": {
+            "n": 2,
+            "geomean": 83.76804906446891,
+            "median": 83.89614778700587,
+            "p10": 80.18863589405274,
+            "p90": 87.603659679959,
+            "worst": 79.26175792081446,
+            "best": 88.53053765319727
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 9,
+            "geomean": 30.682599536401682,
+            "median": 21.58846057003804,
+            "p10": 9.114620364066297,
+            "p90": 101.23574404004472,
+            "worst": 5.466560909765222,
+            "best": 107.90035246597104
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 9,
+            "geomean": 22.886139201899717,
+            "median": 13.827880976727226,
+            "p10": 6.926845108470694,
+            "p90": 81.36725533515968,
+            "worst": 4.8388480068495285,
+            "best": 81.63775209453202
+          },
+          "ubuntu-latest-node-22": {
+            "n": 9,
+            "geomean": 24.711421756591466,
+            "median": 18.121664296022303,
+            "p10": 6.5082275198098145,
+            "p90": 80.82252561725285,
+            "worst": 4.463797090648254,
+            "best": 83.96411017581778
+          },
+          "ubuntu-latest-node-24": {
+            "n": 9,
+            "geomean": 24.84193651554886,
+            "median": 18.425389710766908,
+            "p10": 6.616993011834009,
+            "p90": 84.42066570515148,
+            "worst": 4.522638325886778,
+            "best": 104.95679465574698
+          },
+          "windows-11-arm-node-24": {
+            "n": 9,
+            "geomean": 22.99110344532777,
+            "median": 16.262642357471204,
+            "p10": 7.110113437803679,
+            "p90": 79.96859665502586,
+            "worst": 4.4817205028063425,
+            "best": 84.2759952532343
+          },
+          "windows-latest-node-24": {
+            "n": 9,
+            "geomean": 19.25624748624119,
+            "median": 14.896288822768708,
+            "p10": 5.917227673181835,
+            "p90": 67.67972657554314,
+            "worst": 3.794195461483032,
+            "best": 77.5249006740475
+          }
+        }
+      },
+      "common/native_vs_adapter": {
+        "support": "common",
+        "comparison": "native_vs_adapter",
+        "workflow_equal": {
+          "n": 9,
+          "geomean": 1.8383987910352488,
+          "median": 1.5760171800627807,
+          "p10": 0.9892112821852719,
+          "p90": 4.244874892255994,
+          "worst": 0.8857458614847875,
+          "best": 4.810033165128185
+        },
+        "cells": {
+          "n": 54,
+          "geomean": 1.8383987910352488,
+          "median": 1.6727252005559188,
+          "p10": 0.9078293231033691,
+          "p90": 4.550073078392176,
+          "worst": 0.6784180447468372,
+          "best": 5.078044862050196
+        },
+        "distinct_nominal_wins": 8,
+        "all_config_nominal_wins": 6,
+        "cell_nominal_wins": 43,
+        "cell_confirmed_wins": 35,
+        "per_workload": {
+          "chessjs/fen-start": {
+            "geomean": 1.1242161671906148,
+            "config_wins": 3,
+            "confirmed_config_wins": 2,
+            "config_count": 6
+          },
+          "chessjs/fen-mixed": {
+            "geomean": 1.5760171800627807,
+            "config_wins": 6,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessjs/moves-san": {
+            "geomean": 0.8857458614847875,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          },
+          "chessjs/square-san": {
+            "geomean": 1.186693855065865,
+            "config_wins": 6,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessjs/san-replay": {
+            "geomean": 4.810033165128185,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/history-undo": {
+            "geomean": 2.720029431841385,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/default": {
+            "geomean": 4.103585324037946,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/status": {
+            "geomean": 2.3632764658719916,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/perft-d2": {
+            "geomean": 1.015077637360393,
+            "config_wins": 4,
+            "confirmed_config_wins": 1,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 1.3310837665589421,
+            "median": 1.3501166736266978,
+            "p10": 1.1693962684778314,
+            "p90": 1.530837078775564,
+            "worst": 1.1242161671906148,
+            "best": 1.5760171800627807
+          },
+          "SAN output and parse": {
+            "n": 2,
+            "geomean": 1.0252361537587416,
+            "median": 1.0362198582753264,
+            "p10": 0.9158406608428953,
+            "p90": 1.1565990557077572,
+            "worst": 0.8857458614847875,
+            "best": 1.186693855065865
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 3.6171026771826424,
+            "median": 3.765031298484785,
+            "p10": 2.929029805170065,
+            "p90": 4.601032791799505,
+            "worst": 2.720029431841385,
+            "best": 4.810033165128185
+          },
+          "Construction/clone": {
+            "n": 1,
+            "geomean": 4.103585324037946,
+            "median": 4.103585324037946,
+            "p10": 4.103585324037946,
+            "p90": 4.103585324037946,
+            "worst": 4.103585324037946,
+            "best": 4.103585324037946
+          },
+          "Legality/status/perft": {
+            "n": 2,
+            "geomean": 1.5488412092292614,
+            "median": 1.6891770516161921,
+            "p10": 1.1498975202115527,
+            "p90": 2.228456583020832,
+            "worst": 1.015077637360393,
+            "best": 2.3632764658719916
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 9,
+            "geomean": 1.8372773235189008,
+            "median": 1.4606936783476425,
+            "p10": 0.9457038344310752,
+            "p90": 4.329706965659267,
+            "worst": 0.8842123010930046,
+            "best": 5.078044862050196
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 9,
+            "geomean": 1.839019832149813,
+            "median": 1.2936518705121312,
+            "p10": 1.004880253911451,
+            "p90": 4.6208368333354475,
+            "worst": 0.9232456696080827,
+            "best": 4.773876537072324
+          },
+          "ubuntu-latest-node-22": {
+            "n": 9,
+            "geomean": 1.6633975931925544,
+            "median": 1.6763427825396109,
+            "p10": 0.8023360519797103,
+            "p90": 3.647913607647641,
+            "worst": 0.6784180447468372,
+            "best": 4.512463943724053
+          },
+          "ubuntu-latest-node-24": {
+            "n": 9,
+            "geomean": 1.78623053602743,
+            "median": 1.433200508278067,
+            "p10": 0.9657495814480374,
+            "p90": 3.9205521645490085,
+            "worst": 0.9012223174584918,
+            "best": 5.002545222679335
+          },
+          "windows-11-arm-node-24": {
+            "n": 9,
+            "geomean": 1.9971035169132438,
+            "median": 1.9654958581075608,
+            "p10": 1.0169817059392197,
+            "p90": 4.629726312159898,
+            "worst": 0.8966487549800116,
+            "best": 4.971226737193625
+          },
+          "windows-latest-node-24": {
+            "n": 9,
+            "geomean": 1.9254980016484613,
+            "median": 1.717304067005626,
+            "p10": 0.9773485864040129,
+            "p90": 4.445555154331412,
+            "worst": 0.8784502759083184,
+            "best": 4.552525309459623
+          }
+        }
+      },
+      "adapter-all/adapter_vs_reference": {
+        "support": "adapter-all",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 10,
+          "geomean": 24.143112122903926,
+          "median": 21.100417005784685,
+          "p10": 7.265543585752448,
+          "p90": 80.18863589405274,
+          "worst": 4.5675799453110715,
+          "best": 88.53053765319727
+        },
+        "cells": {
+          "n": 60,
+          "geomean": 24.143112122903915,
+          "median": 21.106640129285253,
+          "p10": 6.349843244472405,
+          "p90": 81.8703879026606,
+          "worst": 3.794195461483032,
+          "best": 107.90035246597104
+        },
+        "distinct_nominal_wins": 10,
+        "all_config_nominal_wins": 10,
+        "cell_nominal_wins": 60,
+        "cell_confirmed_wins": 60,
+        "per_workload": {
+          "chessjs/fen-start": {
+            "geomean": 13.180464016750511,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/fen-mixed": {
+            "geomean": 4.5675799453110715,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/moves-san": {
+            "geomean": 16.678904788218702,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/moves-verbose": {
+            "geomean": 25.521929223350668,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/square-san": {
+            "geomean": 7.565317323579268,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/san-replay": {
+            "geomean": 50.13218601072671,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/history-undo": {
+            "geomean": 77.97745883701404,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/default": {
+            "geomean": 12.65216813778163,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/status": {
+            "geomean": 88.53053765319727,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessjs/perft-d2": {
+            "geomean": 79.26175792081446,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 7.759047822561982,
+            "median": 8.874021981030792,
+            "p10": 5.428868352455016,
+            "p90": 12.319175609606567,
+            "worst": 4.5675799453110715,
+            "best": 13.180464016750511
+          },
+          "SAN output and parse": {
+            "n": 3,
+            "geomean": 14.767355371656482,
+            "median": 16.678904788218702,
+            "p10": 9.388034816507155,
+            "p90": 23.753324336324276,
+            "worst": 7.565317323579268,
+            "best": 25.521929223350668
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 62.523439373254064,
+            "median": 64.05482242387038,
+            "p10": 52.91671329335544,
+            "p90": 75.19293155438531,
+            "worst": 50.13218601072671,
+            "best": 77.97745883701404
+          },
+          "Construction/clone": {
+            "n": 1,
+            "geomean": 12.65216813778163,
+            "median": 12.65216813778163,
+            "p10": 12.65216813778163,
+            "p90": 12.65216813778163,
+            "worst": 12.65216813778163,
+            "best": 12.65216813778163
+          },
+          "Legality/status/perft": {
+            "n": 2,
+            "geomean": 83.76804906446891,
+            "median": 83.89614778700587,
+            "p10": 80.18863589405274,
+            "p90": 87.603659679959,
+            "worst": 79.26175792081446,
+            "best": 88.53053765319727
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 10,
+            "geomean": 30.475989046004774,
+            "median": 25.133225717445036,
+            "p10": 9.57062779585393,
+            "p90": 100.40266798680392,
+            "worst": 5.466560909765222,
+            "best": 107.90035246597104
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 10,
+            "geomean": 23.35416341516445,
+            "median": 20.92465666909101,
+            "p10": 7.187844746173339,
+            "p90": 81.33344324023814,
+            "worst": 4.8388480068495285,
+            "best": 81.63775209453202
+          },
+          "ubuntu-latest-node-22": {
+            "n": 10,
+            "geomean": 24.851555363321456,
+            "median": 22.135364223644622,
+            "p10": 6.76378132345501,
+            "p90": 80.42982754743223,
+            "worst": 4.463797090648254,
+            "best": 83.96411017581778
+          },
+          "ubuntu-latest-node-24": {
+            "n": 10,
+            "geomean": 24.97301218770661,
+            "median": 22.304823593909802,
+            "p10": 6.878787347577413,
+            "p90": 81.85364958632702,
+            "worst": 4.522638325886778,
+            "best": 104.95679465574698
+          },
+          "windows-11-arm-node-24": {
+            "n": 10,
+            "geomean": 22.74274332795963,
+            "median": 18.44373102300184,
+            "p10": 7.438662554678346,
+            "p90": 79.4301718302498,
+            "worst": 4.4817205028063425,
+            "best": 84.2759952532343
+          },
+          "windows-latest-node-24": {
+            "n": 10,
+            "geomean": 19.713785660168142,
+            "median": 19.624725830485907,
+            "p10": 6.182606699644186,
+            "p90": 66.4490798132301,
+            "worst": 3.794195461483032,
+            "best": 77.5249006740475
+          }
+        }
+      }
+    },
+    "cold": {
+      "common/native_vs_reference": {
+        "support": "common",
+        "comparison": "native_vs_reference",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 0.570516007938699,
+          "median": 0.570516007938699,
+          "p10": 0.570516007938699,
+          "p90": 0.570516007938699,
+          "worst": 0.570516007938699,
+          "best": 0.570516007938699
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 0.570516007938699,
+          "median": 0.5038629804993922,
+          "p10": 0.45988728962822745,
+          "p90": 0.8461352824317199,
+          "worst": 0.45856630101293566,
+          "best": 1.111294582611747
+        },
+        "distinct_nominal_wins": 0,
+        "all_config_nominal_wins": 0,
+        "cell_nominal_wins": 1,
+        "cell_confirmed_wins": 1,
+        "per_workload": {
+          "chessjs/cold-first-san-list": {
+            "geomean": 0.570516007938699,
+            "config_wins": 1,
+            "confirmed_config_wins": 1,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 0.5809759822516926,
+            "median": 0.5809759822516926,
+            "p10": 0.5809759822516926,
+            "p90": 0.5809759822516926,
+            "worst": 0.5809759822516926,
+            "best": 0.5809759822516926
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 0.4612082782435193,
+            "median": 0.4612082782435193,
+            "p10": 0.4612082782435193,
+            "p90": 0.4612082782435193,
+            "worst": 0.4612082782435193,
+            "best": 0.4612082782435193
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 1.111294582611747,
+            "median": 1.111294582611747,
+            "p10": 1.111294582611747,
+            "p90": 1.111294582611747,
+            "worst": 1.111294582611747,
+            "best": 1.111294582611747
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 0.5405179501810594,
+            "median": 0.5405179501810594,
+            "p10": 0.5405179501810594,
+            "p90": 0.5405179501810594,
+            "worst": 0.5405179501810594,
+            "best": 0.5405179501810594
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 0.45856630101293566,
+            "median": 0.45856630101293566,
+            "p10": 0.45856630101293566,
+            "p90": 0.45856630101293566,
+            "worst": 0.45856630101293566,
+            "best": 0.45856630101293566
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 0.46720801081772495,
+            "median": 0.46720801081772495,
+            "p10": 0.46720801081772495,
+            "p90": 0.46720801081772495,
+            "worst": 0.46720801081772495,
+            "best": 0.46720801081772495
+          }
+        }
+      },
+      "common/adapter_vs_reference": {
+        "support": "common",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 0.5409248272196917,
+          "median": 0.5409248272196917,
+          "p10": 0.5409248272196917,
+          "p90": 0.5409248272196917,
+          "worst": 0.5409248272196917,
+          "best": 0.5409248272196917
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 0.5409248272196917,
+          "median": 0.4793693045872588,
+          "p10": 0.44317511247067864,
+          "p90": 0.7957573140742504,
+          "worst": 0.4403758100538311,
+          "best": 1.0723059201208982
+        },
+        "distinct_nominal_wins": 0,
+        "all_config_nominal_wins": 0,
+        "cell_nominal_wins": 1,
+        "cell_confirmed_wins": 1,
+        "per_workload": {
+          "chessjs/cold-first-san-list": {
+            "geomean": 0.5409248272196917,
+            "config_wins": 1,
+            "confirmed_config_wins": 1,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 0.5192087080276028,
+            "median": 0.5192087080276028,
+            "p10": 0.5192087080276028,
+            "p90": 0.5192087080276028,
+            "worst": 0.5192087080276028,
+            "best": 0.5192087080276028
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 0.4403758100538311,
+            "median": 0.4403758100538311,
+            "p10": 0.4403758100538311,
+            "p90": 0.4403758100538311,
+            "worst": 0.4403758100538311,
+            "best": 0.4403758100538311
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 1.0723059201208982,
+            "median": 1.0723059201208982,
+            "p10": 1.0723059201208982,
+            "p90": 1.0723059201208982,
+            "worst": 1.0723059201208982,
+            "best": 1.0723059201208982
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 0.5057075085308309,
+            "median": 0.5057075085308309,
+            "p10": 0.5057075085308309,
+            "p90": 0.5057075085308309,
+            "worst": 0.5057075085308309,
+            "best": 0.5057075085308309
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 0.4459744148875262,
+            "median": 0.4459744148875262,
+            "p10": 0.4459744148875262,
+            "p90": 0.4459744148875262,
+            "worst": 0.4459744148875262,
+            "best": 0.4459744148875262
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 0.4530311006436866,
+            "median": 0.4530311006436866,
+            "p10": 0.4530311006436866,
+            "p90": 0.4530311006436866,
+            "worst": 0.4530311006436866,
+            "best": 0.4530311006436866
+          }
+        }
+      },
+      "common/native_vs_adapter": {
+        "support": "common",
+        "comparison": "native_vs_adapter",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 1.054704793032155,
+          "median": 1.054704793032155,
+          "p10": 1.054704793032155,
+          "p90": 1.054704793032155,
+          "worst": 1.054704793032155,
+          "best": 1.054704793032155
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 1.054704793032155,
+          "median": 1.0418328793602947,
+          "p10": 1.0297640036141444,
+          "p90": 1.0938996892554664,
+          "worst": 1.0282345482275819,
+          "best": 1.118964249383903
+        },
+        "distinct_nominal_wins": 1,
+        "all_config_nominal_wins": 1,
+        "cell_nominal_wins": 6,
+        "cell_confirmed_wins": 4,
+        "per_workload": {
+          "chessjs/cold-first-san-list": {
+            "geomean": 1.054704793032155,
+            "config_wins": 6,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 1.118964249383903,
+            "median": 1.118964249383903,
+            "p10": 1.118964249383903,
+            "p90": 1.118964249383903,
+            "worst": 1.118964249383903,
+            "best": 1.118964249383903
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 1.0473061138102515,
+            "median": 1.0473061138102515,
+            "p10": 1.0473061138102515,
+            "p90": 1.0473061138102515,
+            "worst": 1.0473061138102515,
+            "best": 1.0473061138102515
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 1.0363596449103378,
+            "median": 1.0363596449103378,
+            "p10": 1.0363596449103378,
+            "p90": 1.0363596449103378,
+            "worst": 1.0363596449103378,
+            "best": 1.0363596449103378
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 1.0688351291270302,
+            "median": 1.0688351291270302,
+            "p10": 1.0688351291270302,
+            "p90": 1.0688351291270302,
+            "worst": 1.0688351291270302,
+            "best": 1.0688351291270302
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 1.0282345482275819,
+            "median": 1.0282345482275819,
+            "p10": 1.0282345482275819,
+            "p90": 1.0282345482275819,
+            "worst": 1.0282345482275819,
+            "best": 1.0282345482275819
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 1.031293459000707,
+            "median": 1.031293459000707,
+            "p10": 1.031293459000707,
+            "p90": 1.031293459000707,
+            "worst": 1.031293459000707,
+            "best": 1.031293459000707
+          }
+        }
+      },
+      "adapter-all/adapter_vs_reference": {
+        "support": "adapter-all",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 0.5409248272196917,
+          "median": 0.5409248272196917,
+          "p10": 0.5409248272196917,
+          "p90": 0.5409248272196917,
+          "worst": 0.5409248272196917,
+          "best": 0.5409248272196917
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 0.5409248272196917,
+          "median": 0.4793693045872588,
+          "p10": 0.44317511247067864,
+          "p90": 0.7957573140742504,
+          "worst": 0.4403758100538311,
+          "best": 1.0723059201208982
+        },
+        "distinct_nominal_wins": 0,
+        "all_config_nominal_wins": 0,
+        "cell_nominal_wins": 1,
+        "cell_confirmed_wins": 1,
+        "per_workload": {
+          "chessjs/cold-first-san-list": {
+            "geomean": 0.5409248272196917,
+            "config_wins": 1,
+            "confirmed_config_wins": 1,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 0.5192087080276028,
+            "median": 0.5192087080276028,
+            "p10": 0.5192087080276028,
+            "p90": 0.5192087080276028,
+            "worst": 0.5192087080276028,
+            "best": 0.5192087080276028
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 0.4403758100538311,
+            "median": 0.4403758100538311,
+            "p10": 0.4403758100538311,
+            "p90": 0.4403758100538311,
+            "worst": 0.4403758100538311,
+            "best": 0.4403758100538311
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 1.0723059201208982,
+            "median": 1.0723059201208982,
+            "p10": 1.0723059201208982,
+            "p90": 1.0723059201208982,
+            "worst": 1.0723059201208982,
+            "best": 1.0723059201208982
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 0.5057075085308309,
+            "median": 0.5057075085308309,
+            "p10": 0.5057075085308309,
+            "p90": 0.5057075085308309,
+            "worst": 0.5057075085308309,
+            "best": 0.5057075085308309
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 0.4459744148875262,
+            "median": 0.4459744148875262,
+            "p10": 0.4459744148875262,
+            "p90": 0.4459744148875262,
+            "worst": 0.4459744148875262,
+            "best": 0.4459744148875262
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 0.4530311006436866,
+            "median": 0.4530311006436866,
+            "p10": 0.4530311006436866,
+            "p90": 0.4530311006436866,
+            "worst": 0.4530311006436866,
+            "best": 0.4530311006436866
+          }
+        }
+      }
+    }
+  },
+  "chessops@0.15.1": {
+    "warm": {
+      "common/native_vs_reference": {
+        "support": "common",
+        "comparison": "native_vs_reference",
+        "workflow_equal": {
+          "n": 22,
+          "geomean": 3.3730326768196686,
+          "median": 3.887005030216554,
+          "p10": 1.2982743043399525,
+          "p90": 8.939477121528538,
+          "worst": 0.505055199798006,
+          "best": 10.781327456504302
+        },
+        "cells": {
+          "n": 132,
+          "geomean": 3.3730326768196686,
+          "median": 3.954458198126295,
+          "p10": 1.1517706559987477,
+          "p90": 9.009903373191337,
+          "worst": 0.29068529416395056,
+          "best": 12.379954610265257
+        },
+        "distinct_nominal_wins": 20,
+        "all_config_nominal_wins": 19,
+        "cell_nominal_wins": 120,
+        "cell_confirmed_wins": 119,
+        "per_workload": {
+          "chessops/fen-start": {
+            "geomean": 10.781327456504302,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fen-mixed": {
+            "geomean": 4.608124253718605,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/default-dest-count": {
+            "geomean": 1.328419415626563,
+            "config_wins": 5,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/default": {
+            "geomean": 0.505055199798006,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          },
+          "chessops/dests-hot-e2": {
+            "geomean": 4.828218326586489,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-mixed": {
+            "geomean": 9.298077351022656,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context": {
+            "geomean": 3.2356866560542317,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context-dests": {
+            "geomean": 2.388674181460215,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/all-dests": {
+            "geomean": 3.823789831295904,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-dests": {
+            "geomean": 4.469557437353837,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-all-dests": {
+            "geomean": 3.8626897478598328,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-context": {
+            "geomean": 3.9113203125732756,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-after-play": {
+            "geomean": 2.308948065353545,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/perft-d2": {
+            "geomean": 5.712075056081414,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/has-dests": {
+            "geomean": 3.456279347177582,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/is-legal": {
+            "geomean": 9.626581466305108,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/clone": {
+            "geomean": 0.6662056531296228,
+            "config_wins": 1,
+            "confirmed_config_wins": 1,
+            "config_count": 6
+          },
+          "chessops/san-render": {
+            "geomean": 3.0329481811082895,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/san-parse": {
+            "geomean": 4.97349500575068,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/checked-replay": {
+            "geomean": 4.33637582236662,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-size": {
+            "geomean": 1.2949248475303292,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-reversed": {
+            "geomean": 5.591276218349767,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 7.048524422856163,
+            "median": 7.694725855111454,
+            "p10": 5.225444573997175,
+            "p90": 10.164007136225733,
+            "worst": 4.608124253718605,
+            "best": 10.781327456504302
+          },
+          "Construction/clone": {
+            "n": 3,
+            "geomean": 0.7645879659527743,
+            "median": 0.6662056531296228,
+            "p10": 0.5372852904643293,
+            "p90": 1.1959766631271749,
+            "worst": 0.505055199798006,
+            "best": 1.328419415626563
+          },
+          "Legal destinations/context": {
+            "n": 8,
+            "geomean": 4.159435526596369,
+            "median": 3.887005030216554,
+            "p10": 2.981582913676027,
+            "p90": 6.1691760339173385,
+            "worst": 2.388674181460215,
+            "best": 9.298077351022656
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 3.1642481833287497,
+            "median": 3.322661943860082,
+            "p10": 2.511690841054852,
+            "p90": 4.133633046665312,
+            "worst": 2.308948065353545,
+            "best": 4.33637582236662
+          },
+          "Legality/status/perft": {
+            "n": 3,
+            "geomean": 5.7494320291691725,
+            "median": 5.712075056081414,
+            "p10": 3.9074384889583484,
+            "p90": 8.84368018426037,
+            "worst": 3.456279347177582,
+            "best": 9.626581466305108
+          },
+          "SAN output and parse": {
+            "n": 2,
+            "geomean": 3.883857957166133,
+            "median": 4.003221593429485,
+            "p10": 3.2270028635725283,
+            "p90": 4.77944032328644,
+            "worst": 3.0329481811082895,
+            "best": 4.97349500575068
+          },
+          "SquareSet primitives": {
+            "n": 2,
+            "geomean": 2.6907773048965846,
+            "median": 3.4431005329400484,
+            "p10": 1.724559984612273,
+            "p90": 5.161641081267823,
+            "worst": 1.2949248475303292,
+            "best": 5.591276218349767
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 22,
+            "geomean": 3.6661357381632325,
+            "median": 4.4440392037558425,
+            "p10": 1.4826950819092428,
+            "p90": 7.786030555063005,
+            "worst": 0.6242812984694244,
+            "best": 10.819537869554951
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 22,
+            "geomean": 3.53057119012791,
+            "median": 4.1045467877342325,
+            "p10": 1.3365397201466742,
+            "p90": 8.741108814542315,
+            "worst": 0.7078313604486565,
+            "best": 12.379954610265257
+          },
+          "ubuntu-latest-node-22": {
+            "n": 22,
+            "geomean": 3.0156326797513993,
+            "median": 3.304149705121638,
+            "p10": 1.0542062692689576,
+            "p90": 9.444242397461274,
+            "worst": 0.42989015040222067,
+            "best": 11.444968394166233
+          },
+          "ubuntu-latest-node-24": {
+            "n": 22,
+            "geomean": 3.2034454571306052,
+            "median": 3.9420458229369557,
+            "p10": 0.8399789128690889,
+            "p90": 9.041773628492646,
+            "worst": 0.29068529416395056,
+            "best": 10.25700628316356
+          },
+          "windows-11-arm-node-24": {
+            "n": 22,
+            "geomean": 3.5050649502250018,
+            "median": 4.169369283004794,
+            "p10": 1.320580908894483,
+            "p90": 8.738097882487873,
+            "worst": 0.643085131906122,
+            "best": 12.29692321207882
+          },
+          "windows-latest-node-24": {
+            "n": 22,
+            "geomean": 3.3602990753655626,
+            "median": 3.833781951303557,
+            "p10": 1.2436197704798864,
+            "p90": 9.360020921351683,
+            "worst": 0.4655072205692616,
+            "best": 10.143980563990704
+          }
+        }
+      },
+      "common/adapter_vs_reference": {
+        "support": "common",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 22,
+          "geomean": 2.2512623676437586,
+          "median": 1.9335635917394622,
+          "p10": 1.2559069173090285,
+          "p90": 5.231120143657417,
+          "worst": 0.9402584679148493,
+          "best": 10.700905654296978
+        },
+        "cells": {
+          "n": 132,
+          "geomean": 2.2512623676437586,
+          "median": 1.9836607710160528,
+          "p10": 1.0158053387966772,
+          "p90": 5.352992806492248,
+          "worst": 0.9232993400175675,
+          "best": 12.810505366111219
+        },
+        "distinct_nominal_wins": 21,
+        "all_config_nominal_wins": 18,
+        "cell_nominal_wins": 122,
+        "cell_confirmed_wins": 116,
+        "per_workload": {
+          "chessops/fen-start": {
+            "geomean": 2.1708109149753896,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fen-mixed": {
+            "geomean": 1.4632920074019904,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/default-dest-count": {
+            "geomean": 5.307525221813164,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/default": {
+            "geomean": 1.4406026844913393,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/dests-hot-e2": {
+            "geomean": 3.3214841543509825,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-mixed": {
+            "geomean": 4.5434744402556735,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context": {
+            "geomean": 3.220507099871795,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context-dests": {
+            "geomean": 1.2498726695235645,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/all-dests": {
+            "geomean": 2.2106726247533124,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-dests": {
+            "geomean": 1.4480859799720893,
+            "config_wins": 6,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-all-dests": {
+            "geomean": 1.419360332918433,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-context": {
+            "geomean": 1.3833974469083092,
+            "config_wins": 5,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/dests-after-play": {
+            "geomean": 1.3102151473782038,
+            "config_wins": 4,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/perft-d2": {
+            "geomean": 5.6473185717530425,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/has-dests": {
+            "geomean": 3.2053890621027348,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/is-legal": {
+            "geomean": 10.700905654296978,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/clone": {
+            "geomean": 1.513981421431228,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/san-render": {
+            "geomean": 2.3367808401139936,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/san-parse": {
+            "geomean": 4.24276040086015,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/checked-replay": {
+            "geomean": 1.6963162685035351,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-size": {
+            "geomean": 1.005747926871328,
+            "config_wins": 5,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/set-reversed": {
+            "geomean": 0.9402584679148493,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 1.7822823181147507,
+            "median": 1.81705146118869,
+            "p10": 1.5340438981593303,
+            "p90": 2.1000590242180497,
+            "worst": 1.4632920074019904,
+            "best": 2.1708109149753896
+          },
+          "Construction/clone": {
+            "n": 3,
+            "geomean": 2.2621372127789505,
+            "median": 1.513981421431228,
+            "p10": 1.455278431879317,
+            "p90": 4.548816461736777,
+            "worst": 1.4406026844913393,
+            "best": 5.307525221813164
+          },
+          "Legal destinations/context": {
+            "n": 8,
+            "geomean": 2.1024883126103013,
+            "median": 1.829379302362701,
+            "p10": 1.343340013692886,
+            "p90": 3.6880812401223895,
+            "worst": 1.2498726695235645,
+            "best": 4.5434744402556735
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 1.4908183221765836,
+            "median": 1.5032657079408693,
+            "p10": 1.3488252594907368,
+            "p90": 1.657706156391002,
+            "worst": 1.3102151473782038,
+            "best": 1.6963162685035351
+          },
+          "Legality/status/perft": {
+            "n": 3,
+            "geomean": 5.7860367942258355,
+            "median": 5.6473185717530425,
+            "p10": 3.693774964032796,
+            "p90": 9.690188237788192,
+            "worst": 3.2053890621027348,
+            "best": 10.700905654296978
+          },
+          "SAN output and parse": {
+            "n": 2,
+            "geomean": 3.1487142159815593,
+            "median": 3.289770620487072,
+            "p10": 2.5273787961886094,
+            "p90": 4.052162444785535,
+            "worst": 2.3367808401139936,
+            "best": 4.24276040086015
+          },
+          "SquareSet primitives": {
+            "n": 2,
+            "geomean": 0.9724520578561037,
+            "median": 0.9730031973930887,
+            "p10": 0.9468074138104973,
+            "p90": 0.9991989809756802,
+            "worst": 0.9402584679148493,
+            "best": 1.005747926871328
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 22,
+            "geomean": 2.408099424892537,
+            "median": 2.192327943086564,
+            "p10": 1.2325220694459442,
+            "p90": 5.407236923919064,
+            "worst": 0.9542871144911926,
+            "best": 8.192603027327719
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 22,
+            "geomean": 2.213719960116871,
+            "median": 1.9538811042665531,
+            "p10": 1.0350884260272102,
+            "p90": 5.371049311693841,
+            "worst": 0.9432265476674656,
+            "best": 11.287138925168726
+          },
+          "ubuntu-latest-node-22": {
+            "n": 22,
+            "geomean": 2.108774181752009,
+            "median": 1.6395307024327872,
+            "p10": 0.973074472200289,
+            "p90": 5.0940559754321235,
+            "worst": 0.9373731279241008,
+            "best": 12.115817205161989
+          },
+          "ubuntu-latest-node-24": {
+            "n": 22,
+            "geomean": 2.1845751123424137,
+            "median": 2.013997491424578,
+            "p10": 1.0165172694341926,
+            "p90": 4.824767480376974,
+            "worst": 0.9253301934612972,
+            "best": 9.57331889841389
+          },
+          "windows-11-arm-node-24": {
+            "n": 22,
+            "geomean": 2.2592574099757763,
+            "median": 1.9669718645171224,
+            "p10": 1.1987874811863113,
+            "p90": 4.989351483994048,
+            "worst": 0.9232993400175675,
+            "best": 10.927880247966481
+          },
+          "windows-latest-node-24": {
+            "n": 22,
+            "geomean": 2.3463716490321262,
+            "median": 1.80705875358953,
+            "p10": 1.3014571448577212,
+            "p90": 5.3398279863743685,
+            "worst": 0.9276239577327993,
+            "best": 12.810505366111219
+          }
+        }
+      },
+      "common/native_vs_adapter": {
+        "support": "common",
+        "comparison": "native_vs_adapter",
+        "workflow_equal": {
+          "n": 22,
+          "geomean": 1.498285017907526,
+          "median": 1.5916640030684062,
+          "p10": 0.4859924351474993,
+          "p90": 3.14288667692507,
+          "worst": 0.25028979799605106,
+          "best": 5.9465310966559874
+        },
+        "cells": {
+          "n": 132,
+          "geomean": 1.498285017907526,
+          "median": 1.5205825787488867,
+          "p10": 0.4253072952450781,
+          "p90": 3.3180798625680383,
+          "worst": 0.16245641306815403,
+          "best": 6.896843190036229
+        },
+        "distinct_nominal_wins": 18,
+        "all_config_nominal_wins": 16,
+        "cell_nominal_wins": 107,
+        "cell_confirmed_wins": 99,
+        "per_workload": {
+          "chessops/fen-start": {
+            "geomean": 4.96649771849269,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fen-mixed": {
+            "geomean": 3.14914878944779,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/default-dest-count": {
+            "geomean": 0.25028979799605106,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          },
+          "chessops/default": {
+            "geomean": 0.350586046545051,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          },
+          "chessops/dests-hot-e2": {
+            "geomean": 1.4536328045586961,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/dests-mixed": {
+            "geomean": 2.0464685062692745,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context": {
+            "geomean": 1.0047134055947402,
+            "config_wins": 5,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/context-dests": {
+            "geomean": 1.9111340216525792,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/all-dests": {
+            "geomean": 1.7296952015781162,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-dests": {
+            "geomean": 3.08652766422059,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-all-dests": {
+            "geomean": 2.7214299697368047,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-context": {
+            "geomean": 2.8273294282236128,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-after-play": {
+            "geomean": 1.7622663498997455,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/perft-d2": {
+            "geomean": 1.0114667666620178,
+            "config_wins": 5,
+            "confirmed_config_wins": 1,
+            "config_count": 6
+          },
+          "chessops/has-dests": {
+            "geomean": 1.0782713986395973,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/is-legal": {
+            "geomean": 0.899604367826524,
+            "config_wins": 1,
+            "confirmed_config_wins": 1,
+            "config_count": 6
+          },
+          "chessops/clone": {
+            "geomean": 0.4400355537387187,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          },
+          "chessops/san-render": {
+            "geomean": 1.2979172582399021,
+            "config_wins": 6,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/san-parse": {
+            "geomean": 1.1722309383160983,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/checked-replay": {
+            "geomean": 2.55634866143924,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-size": {
+            "geomean": 1.287524252283144,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-reversed": {
+            "geomean": 5.9465310966559874,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 3.9547743649905573,
+            "median": 4.0578232539702395,
+            "p10": 3.33088368235228,
+            "p90": 4.784762825588199,
+            "worst": 3.14914878944779,
+            "best": 4.96649771849269
+          },
+          "Construction/clone": {
+            "n": 3,
+            "geomean": 0.33799362904848146,
+            "median": 0.350586046545051,
+            "p10": 0.27034904770585105,
+            "p90": 0.4221456522999852,
+            "worst": 0.25028979799605106,
+            "best": 0.4400355537387187
+          },
+          "Legal destinations/context": {
+            "n": 8,
+            "geomean": 1.9783394284043876,
+            "median": 1.9788012639609267,
+            "p10": 1.3189569848695095,
+            "p90": 2.9050888990227057,
+            "worst": 1.0047134055947402,
+            "best": 3.08652766422059
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 2.122490806732889,
+            "median": 2.159307505669493,
+            "p10": 1.841674581053695,
+            "p90": 2.476940430285291,
+            "worst": 1.7622663498997455,
+            "best": 2.55634866143924
+          },
+          "Legality/status/perft": {
+            "n": 3,
+            "geomean": 0.9936736031313884,
+            "median": 1.0114667666620178,
+            "p10": 0.9219768475936228,
+            "p90": 1.0649104722440814,
+            "worst": 0.899604367826524,
+            "best": 1.0782713986395973
+          },
+          "SAN output and parse": {
+            "n": 2,
+            "geomean": 1.2334742662428018,
+            "median": 1.2350740982780002,
+            "p10": 1.1847995703084786,
+            "p90": 1.2853486262475218,
+            "worst": 1.1722309383160983,
+            "best": 1.2979172582399021
+          },
+          "SquareSet primitives": {
+            "n": 2,
+            "geomean": 2.767002530519346,
+            "median": 3.6170276744695657,
+            "p10": 1.7534249367204284,
+            "p90": 5.480630412218703,
+            "worst": 1.287524252283144,
+            "best": 5.9465310966559874
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 22,
+            "geomean": 1.52241875907048,
+            "median": 1.6003617069908285,
+            "p10": 0.5508746299002605,
+            "p90": 3.0029650688320975,
+            "worst": 0.3273405434424044,
+            "best": 4.647032418103031
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 22,
+            "geomean": 1.5948589946948473,
+            "median": 1.5632073102208872,
+            "p10": 0.7099922522251167,
+            "p90": 3.318079862568038,
+            "worst": 0.2907752661955211,
+            "best": 6.896843190036229
+          },
+          "ubuntu-latest-node-22": {
+            "n": 22,
+            "geomean": 1.4300405922297261,
+            "median": 1.5061582188073253,
+            "p10": 0.35763556470462365,
+            "p90": 3.5031988926019433,
+            "worst": 0.20923665775590794,
+            "best": 5.538014587282198
+          },
+          "ubuntu-latest-node-24": {
+            "n": 22,
+            "geomean": 1.4663929104711382,
+            "median": 1.7330525108099066,
+            "p10": 0.3705737414267052,
+            "p90": 3.233671264993398,
+            "worst": 0.16245641306815403,
+            "best": 5.84639298517714
+          },
+          "windows-11-arm-node-24": {
+            "n": 22,
+            "geomean": 1.5514234609780846,
+            "median": 1.5426233223305599,
+            "p10": 0.5631955044439314,
+            "p90": 3.2533004130931604,
+            "worst": 0.297411228201376,
+            "best": 6.791436364797536
+          },
+          "windows-latest-node-24": {
+            "n": 22,
+            "geomean": 1.4321256723126872,
+            "median": 1.4141734722794066,
+            "p10": 0.447096850025175,
+            "p90": 2.959603748696637,
+            "worst": 0.2554874848762181,
+            "best": 6.297378724921989
+          }
+        }
+      },
+      "adapter-all/adapter_vs_reference": {
+        "support": "adapter-all",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 24,
+          "geomean": 2.1067131956918446,
+          "median": 1.6051488449673816,
+          "p10": 1.0123342522152579,
+          "p90": 5.078309987345916,
+          "worst": 0.9402584679148493,
+          "best": 10.700905654296978
+        },
+        "cells": {
+          "n": 144,
+          "geomean": 2.1067131956918446,
+          "median": 1.7679359465882447,
+          "p10": 1.0062749258054913,
+          "p90": 5.13039740578667,
+          "worst": 0.9232993400175675,
+          "best": 12.810505366111219
+        },
+        "distinct_nominal_wins": 23,
+        "all_config_nominal_wins": 18,
+        "cell_nominal_wins": 132,
+        "cell_confirmed_wins": 117,
+        "per_workload": {
+          "chessops/fen-start": {
+            "geomean": 2.1708109149753896,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fen-mixed": {
+            "geomean": 1.4632920074019904,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/default-dest-count": {
+            "geomean": 5.307525221813164,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/default": {
+            "geomean": 1.4406026844913393,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/dests-hot-e2": {
+            "geomean": 3.3214841543509825,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-mixed": {
+            "geomean": 4.5434744402556735,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context": {
+            "geomean": 3.220507099871795,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context-dests": {
+            "geomean": 1.2498726695235645,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/all-dests": {
+            "geomean": 2.2106726247533124,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-dests": {
+            "geomean": 1.4480859799720893,
+            "config_wins": 6,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-all-dests": {
+            "geomean": 1.419360332918433,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-context": {
+            "geomean": 1.3833974469083092,
+            "config_wins": 5,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/dests-after-play": {
+            "geomean": 1.3102151473782038,
+            "config_wins": 4,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/perft-d2": {
+            "geomean": 5.6473185717530425,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/has-dests": {
+            "geomean": 3.2053890621027348,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/is-legal": {
+            "geomean": 10.700905654296978,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/clone": {
+            "geomean": 1.513981421431228,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/san-render": {
+            "geomean": 2.3367808401139936,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/san-parse": {
+            "geomean": 4.24276040086015,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/checked-replay": {
+            "geomean": 1.6963162685035351,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-size": {
+            "geomean": 1.005747926871328,
+            "config_wins": 5,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/set-rbit": {
+            "geomean": 1.0226723006621816,
+            "config_wins": 5,
+            "confirmed_config_wins": 1,
+            "config_count": 6
+          },
+          "chessops/set-minus": {
+            "geomean": 1.0079036600237192,
+            "config_wins": 5,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          },
+          "chessops/set-reversed": {
+            "geomean": 0.9402584679148493,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 1.7822823181147507,
+            "median": 1.81705146118869,
+            "p10": 1.5340438981593303,
+            "p90": 2.1000590242180497,
+            "worst": 1.4632920074019904,
+            "best": 2.1708109149753896
+          },
+          "Construction/clone": {
+            "n": 3,
+            "geomean": 2.2621372127789505,
+            "median": 1.513981421431228,
+            "p10": 1.455278431879317,
+            "p90": 4.548816461736777,
+            "worst": 1.4406026844913393,
+            "best": 5.307525221813164
+          },
+          "Legal destinations/context": {
+            "n": 8,
+            "geomean": 2.1024883126103013,
+            "median": 1.829379302362701,
+            "p10": 1.343340013692886,
+            "p90": 3.6880812401223895,
+            "worst": 1.2498726695235645,
+            "best": 4.5434744402556735
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 1.4908183221765836,
+            "median": 1.5032657079408693,
+            "p10": 1.3488252594907368,
+            "p90": 1.657706156391002,
+            "worst": 1.3102151473782038,
+            "best": 1.6963162685035351
+          },
+          "Legality/status/perft": {
+            "n": 3,
+            "geomean": 5.7860367942258355,
+            "median": 5.6473185717530425,
+            "p10": 3.693774964032796,
+            "p90": 9.690188237788192,
+            "worst": 3.2053890621027348,
+            "best": 10.700905654296978
+          },
+          "SAN output and parse": {
+            "n": 2,
+            "geomean": 3.1487142159815593,
+            "median": 3.289770620487072,
+            "p10": 2.5273787961886094,
+            "p90": 4.052162444785535,
+            "worst": 2.3367808401139936,
+            "best": 4.24276040086015
+          },
+          "SquareSet primitives": {
+            "n": 4,
+            "geomean": 0.9936260723528234,
+            "median": 1.0068257934475238,
+            "p10": 0.959905305601793,
+            "p90": 1.018241708470643,
+            "worst": 0.9402584679148493,
+            "best": 1.0226723006621816
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 24,
+            "geomean": 2.238881127284396,
+            "median": 2.04914502359826,
+            "p10": 1.0040681731740966,
+            "p90": 5.119966919936111,
+            "worst": 0.9542871144911926,
+            "best": 8.192603027327719
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 24,
+            "geomean": 2.0743427545691517,
+            "median": 1.6122363598324432,
+            "p10": 1.0158776534082836,
+            "p90": 5.104066832417736,
+            "worst": 0.9432265476674656,
+            "best": 11.287138925168726
+          },
+          "ubuntu-latest-node-22": {
+            "n": 24,
+            "geomean": 1.9836547208662074,
+            "median": 1.4965279759065786,
+            "p10": 0.9803384014866969,
+            "p90": 5.0882532688956825,
+            "worst": 0.9373731279241008,
+            "best": 12.115817205161989
+          },
+          "ubuntu-latest-node-24": {
+            "n": 24,
+            "geomean": 2.0487301437470835,
+            "median": 1.7617820457608637,
+            "p10": 1.00706883375699,
+            "p90": 4.748572887335703,
+            "worst": 0.9253301934612972,
+            "best": 9.57331889841389
+          },
+          "windows-11-arm-node-24": {
+            "n": 24,
+            "geomean": 2.111547403027623,
+            "median": 1.768587477551781,
+            "p10": 1.0085305612631612,
+            "p90": 4.799797007102071,
+            "worst": 0.9232993400175675,
+            "best": 10.927880247966481
+          },
+          "windows-latest-node-24": {
+            "n": 24,
+            "geomean": 2.1936597454192714,
+            "median": 1.5776718507852938,
+            "p10": 1.0413923262223557,
+            "p90": 5.267217470783686,
+            "worst": 0.9276239577327993,
+            "best": 12.810505366111219
+          }
+        }
+      }
+    },
+    "cold": {
+      "common/native_vs_reference": {
+        "support": "common",
+        "comparison": "native_vs_reference",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 0.5665050923441786,
+          "median": 0.5665050923441786,
+          "p10": 0.5665050923441786,
+          "p90": 0.5665050923441786,
+          "worst": 0.5665050923441786,
+          "best": 0.5665050923441786
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 0.5665050923441786,
+          "median": 0.5465583542268606,
+          "p10": 0.5357226051331873,
+          "p90": 0.6211995945025556,
+          "worst": 0.5340584362871192,
+          "best": 0.6394620360567931
+        },
+        "distinct_nominal_wins": 0,
+        "all_config_nominal_wins": 0,
+        "cell_nominal_wins": 0,
+        "cell_confirmed_wins": 0,
+        "per_workload": {
+          "chessops/cold-first-all-dests": {
+            "geomean": 0.5665050923441786,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 0.5435992196940006,
+            "median": 0.5435992196940006,
+            "p10": 0.5435992196940006,
+            "p90": 0.5435992196940006,
+            "worst": 0.5435992196940006,
+            "best": 0.5435992196940006
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 0.5373867739792553,
+            "median": 0.5373867739792553,
+            "p10": 0.5373867739792553,
+            "p90": 0.5373867739792553,
+            "worst": 0.5373867739792553,
+            "best": 0.5373867739792553
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 0.6394620360567931,
+            "median": 0.6394620360567931,
+            "p10": 0.6394620360567931,
+            "p90": 0.6394620360567931,
+            "worst": 0.6394620360567931,
+            "best": 0.6394620360567931
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 0.5340584362871192,
+            "median": 0.5340584362871192,
+            "p10": 0.5340584362871192,
+            "p90": 0.5340584362871192,
+            "worst": 0.5340584362871192,
+            "best": 0.5340584362871192
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 0.6029371529483181,
+            "median": 0.6029371529483181,
+            "p10": 0.6029371529483181,
+            "p90": 0.6029371529483181,
+            "worst": 0.6029371529483181,
+            "best": 0.6029371529483181
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 0.5495174887597207,
+            "median": 0.5495174887597207,
+            "p10": 0.5495174887597207,
+            "p90": 0.5495174887597207,
+            "worst": 0.5495174887597207,
+            "best": 0.5495174887597207
+          }
+        }
+      },
+      "common/adapter_vs_reference": {
+        "support": "common",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 0.6359932545294947,
+          "median": 0.6359932545294947,
+          "p10": 0.6359932545294947,
+          "p90": 0.6359932545294947,
+          "worst": 0.6359932545294947,
+          "best": 0.6359932545294947
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 0.6359932545294947,
+          "median": 0.6198762298468127,
+          "p10": 0.5997209354547931,
+          "p90": 0.6920792853423979,
+          "worst": 0.5947373831444762,
+          "best": 0.7009345674361195
+        },
+        "distinct_nominal_wins": 0,
+        "all_config_nominal_wins": 0,
+        "cell_nominal_wins": 0,
+        "cell_confirmed_wins": 0,
+        "per_workload": {
+          "chessops/cold-first-all-dests": {
+            "geomean": 0.6359932545294947,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 0.6217415066564117,
+            "median": 0.6217415066564117,
+            "p10": 0.6217415066564117,
+            "p90": 0.6217415066564117,
+            "worst": 0.6217415066564117,
+            "best": 0.6217415066564117
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 0.60470448776511,
+            "median": 0.60470448776511,
+            "p10": 0.60470448776511,
+            "p90": 0.60470448776511,
+            "worst": 0.60470448776511,
+            "best": 0.60470448776511
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 0.7009345674361195,
+            "median": 0.7009345674361195,
+            "p10": 0.7009345674361195,
+            "p90": 0.7009345674361195,
+            "worst": 0.7009345674361195,
+            "best": 0.7009345674361195
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 0.5947373831444762,
+            "median": 0.5947373831444762,
+            "p10": 0.5947373831444762,
+            "p90": 0.5947373831444762,
+            "worst": 0.5947373831444762,
+            "best": 0.5947373831444762
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 0.6832240032486764,
+            "median": 0.6832240032486764,
+            "p10": 0.6832240032486764,
+            "p90": 0.6832240032486764,
+            "worst": 0.6832240032486764,
+            "best": 0.6832240032486764
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 0.6180109530372137,
+            "median": 0.6180109530372137,
+            "p10": 0.6180109530372137,
+            "p90": 0.6180109530372137,
+            "worst": 0.6180109530372137,
+            "best": 0.6180109530372137
+          }
+        }
+      },
+      "common/native_vs_adapter": {
+        "support": "common",
+        "comparison": "native_vs_adapter",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 0.890740724543182,
+          "median": 0.890740724543182,
+          "p10": 0.890740724543182,
+          "p90": 0.890740724543182,
+          "worst": 0.890740724543182,
+          "best": 0.890740724543182
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 0.890740724543182,
+          "median": 0.8889238958167742,
+          "p10": 0.8784026643775842,
+          "p90": 0.9051363660325473,
+          "worst": 0.8743170817360367,
+          "best": 0.9122991870636645
+        },
+        "distinct_nominal_wins": 0,
+        "all_config_nominal_wins": 0,
+        "cell_nominal_wins": 0,
+        "cell_confirmed_wins": 0,
+        "per_workload": {
+          "chessops/cold-first-all-dests": {
+            "geomean": 0.890740724543182,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 0.8743170817360367,
+            "median": 0.8743170817360367,
+            "p10": 0.8743170817360367,
+            "p90": 0.8743170817360367,
+            "worst": 0.8743170817360367,
+            "best": 0.8743170817360367
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 0.8886766757186637,
+            "median": 0.8886766757186637,
+            "p10": 0.8886766757186637,
+            "p90": 0.8886766757186637,
+            "worst": 0.8886766757186637,
+            "best": 0.8886766757186637
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 0.9122991870636645,
+            "median": 0.9122991870636645,
+            "p10": 0.9122991870636645,
+            "p90": 0.9122991870636645,
+            "worst": 0.9122991870636645,
+            "best": 0.9122991870636645
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 0.8979735450014302,
+            "median": 0.8979735450014302,
+            "p10": 0.8979735450014302,
+            "p90": 0.8979735450014302,
+            "worst": 0.8979735450014302,
+            "best": 0.8979735450014302
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 0.8824882470191318,
+            "median": 0.8824882470191318,
+            "p10": 0.8824882470191318,
+            "p90": 0.8824882470191318,
+            "worst": 0.8824882470191318,
+            "best": 0.8824882470191318
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 0.8891711159148848,
+            "median": 0.8891711159148848,
+            "p10": 0.8891711159148848,
+            "p90": 0.8891711159148848,
+            "worst": 0.8891711159148848,
+            "best": 0.8891711159148848
+          }
+        }
+      },
+      "adapter-all/adapter_vs_reference": {
+        "support": "adapter-all",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 0.6359932545294947,
+          "median": 0.6359932545294947,
+          "p10": 0.6359932545294947,
+          "p90": 0.6359932545294947,
+          "worst": 0.6359932545294947,
+          "best": 0.6359932545294947
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 0.6359932545294947,
+          "median": 0.6198762298468127,
+          "p10": 0.5997209354547931,
+          "p90": 0.6920792853423979,
+          "worst": 0.5947373831444762,
+          "best": 0.7009345674361195
+        },
+        "distinct_nominal_wins": 0,
+        "all_config_nominal_wins": 0,
+        "cell_nominal_wins": 0,
+        "cell_confirmed_wins": 0,
+        "per_workload": {
+          "chessops/cold-first-all-dests": {
+            "geomean": 0.6359932545294947,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 0.6217415066564117,
+            "median": 0.6217415066564117,
+            "p10": 0.6217415066564117,
+            "p90": 0.6217415066564117,
+            "worst": 0.6217415066564117,
+            "best": 0.6217415066564117
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 0.60470448776511,
+            "median": 0.60470448776511,
+            "p10": 0.60470448776511,
+            "p90": 0.60470448776511,
+            "worst": 0.60470448776511,
+            "best": 0.60470448776511
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 0.7009345674361195,
+            "median": 0.7009345674361195,
+            "p10": 0.7009345674361195,
+            "p90": 0.7009345674361195,
+            "worst": 0.7009345674361195,
+            "best": 0.7009345674361195
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 0.5947373831444762,
+            "median": 0.5947373831444762,
+            "p10": 0.5947373831444762,
+            "p90": 0.5947373831444762,
+            "worst": 0.5947373831444762,
+            "best": 0.5947373831444762
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 0.6832240032486764,
+            "median": 0.6832240032486764,
+            "p10": 0.6832240032486764,
+            "p90": 0.6832240032486764,
+            "worst": 0.6832240032486764,
+            "best": 0.6832240032486764
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 0.6180109530372137,
+            "median": 0.6180109530372137,
+            "p10": 0.6180109530372137,
+            "p90": 0.6180109530372137,
+            "worst": 0.6180109530372137,
+            "best": 0.6180109530372137
+          }
+        }
+      }
+    }
+  },
+  "chessops@0.15.2": {
+    "warm": {
+      "common/native_vs_reference": {
+        "support": "common",
+        "comparison": "native_vs_reference",
+        "workflow_equal": {
+          "n": 22,
+          "geomean": 3.203720959563117,
+          "median": 3.6588080069163866,
+          "p10": 1.1918035094869965,
+          "p90": 8.683662338533175,
+          "worst": 0.3304081396965389,
+          "best": 10.135116697927742
+        },
+        "cells": {
+          "n": 132,
+          "geomean": 3.203720959563116,
+          "median": 3.7189058232668755,
+          "p10": 1.1275893502167575,
+          "p90": 8.638812089390058,
+          "worst": 0.16838787696849283,
+          "best": 12.154272542628613
+        },
+        "distinct_nominal_wins": 20,
+        "all_config_nominal_wins": 19,
+        "cell_nominal_wins": 119,
+        "cell_confirmed_wins": 118,
+        "per_workload": {
+          "chessops/fen-start": {
+            "geomean": 10.135116697927742,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fen-mixed": {
+            "geomean": 4.170644226358038,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/default-dest-count": {
+            "geomean": 1.1824596204865732,
+            "config_wins": 4,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/default": {
+            "geomean": 0.3304081396965389,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          },
+          "chessops/dests-hot-e2": {
+            "geomean": 7.421198434312661,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-mixed": {
+            "geomean": 8.823936105668784,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context": {
+            "geomean": 3.2402243307163365,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context-dests": {
+            "geomean": 2.4054054722917315,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/all-dests": {
+            "geomean": 3.3798574795773084,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-dests": {
+            "geomean": 4.241541150237279,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-all-dests": {
+            "geomean": 3.5853279778587295,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-context": {
+            "geomean": 3.732288035974044,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-after-play": {
+            "geomean": 2.0068122159067467,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/perft-d2": {
+            "geomean": 5.468407805760763,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/has-dests": {
+            "geomean": 3.5457713266350237,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/is-legal": {
+            "geomean": 9.58583750257709,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/clone": {
+            "geomean": 0.6036672265311739,
+            "config_wins": 1,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          },
+          "chessops/san-render": {
+            "geomean": 2.243186809709903,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/san-parse": {
+            "geomean": 5.591756305976402,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/checked-replay": {
+            "geomean": 4.132191956139454,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-size": {
+            "geomean": 1.2758985104908065,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-reversed": {
+            "geomean": 5.530849748305019,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 6.50153566010964,
+            "median": 7.152880462142891,
+            "p10": 4.767091473515009,
+            "p90": 9.538669450770772,
+            "worst": 4.170644226358038,
+            "best": 10.135116697927742
+          },
+          "Construction/clone": {
+            "n": 3,
+            "geomean": 0.6178431248991656,
+            "median": 0.6036672265311739,
+            "p10": 0.3850599570634659,
+            "p90": 1.0667011416954932,
+            "worst": 0.3304081396965389,
+            "best": 1.1824596204865732
+          },
+          "Legal destinations/context": {
+            "n": 8,
+            "geomean": 4.205844734168986,
+            "median": 3.6588080069163866,
+            "p10": 2.989778673188955,
+            "p90": 7.842019735719497,
+            "worst": 2.4054054722917315,
+            "best": 8.823936105668784
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 2.879675901217401,
+            "median": 3.0695020860231,
+            "p10": 2.2193501899300174,
+            "p90": 3.919653982116183,
+            "worst": 2.0068122159067467,
+            "best": 4.132191956139454
+          },
+          "Legality/status/perft": {
+            "n": 3,
+            "geomean": 5.706903911626345,
+            "median": 5.468407805760763,
+            "p10": 3.9302986224601715,
+            "p90": 8.762351563213826,
+            "worst": 3.5457713266350237,
+            "best": 9.58583750257709
+          },
+          "SAN output and parse": {
+            "n": 2,
+            "geomean": 3.5416597787871207,
+            "median": 3.917471557843152,
+            "p10": 2.578043759336553,
+            "p90": 5.256899356349752,
+            "worst": 2.243186809709903,
+            "best": 5.591756305976402
+          },
+          "SquareSet primitives": {
+            "n": 2,
+            "geomean": 2.6564643712293274,
+            "median": 3.4033741293979127,
+            "p10": 1.7013936342722278,
+            "p90": 5.1053546245235975,
+            "worst": 1.2758985104908065,
+            "best": 5.530849748305019
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 22,
+            "geomean": 3.7708395952634226,
+            "median": 4.437564437466867,
+            "p10": 1.468748928554731,
+            "p90": 6.706564798458294,
+            "worst": 0.5193603603853355,
+            "best": 11.148189909414135
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 22,
+            "geomean": 3.239625421622716,
+            "median": 3.6892247793616724,
+            "p10": 1.229129281860642,
+            "p90": 8.316028660306968,
+            "worst": 0.36868230691717685,
+            "best": 10.32607460612567
+          },
+          "ubuntu-latest-node-22": {
+            "n": 22,
+            "geomean": 2.784812493734361,
+            "median": 3.416962508688969,
+            "p10": 0.7799648626865778,
+            "p90": 7.951808589572426,
+            "worst": 0.2518054877017574,
+            "best": 12.154272542628613
+          },
+          "ubuntu-latest-node-24": {
+            "n": 22,
+            "geomean": 2.8032757739442338,
+            "median": 3.4976044770273065,
+            "p10": 0.7698490824775713,
+            "p90": 9.038953553977818,
+            "worst": 0.16838787696849283,
+            "best": 10.701096966320009
+          },
+          "windows-11-arm-node-24": {
+            "n": 22,
+            "geomean": 3.424641921955997,
+            "median": 3.887093195461931,
+            "p10": 1.3251904898493958,
+            "p90": 8.579906507094659,
+            "worst": 0.4559140981629345,
+            "best": 11.95469101753576
+          },
+          "windows-latest-node-24": {
+            "n": 22,
+            "geomean": 3.3106882454362965,
+            "median": 3.67118522876883,
+            "p10": 1.1965913395517978,
+            "p90": 8.69471564765194,
+            "worst": 0.351499164142338,
+            "best": 10.897767951285594
+          }
+        }
+      },
+      "common/adapter_vs_reference": {
+        "support": "common",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 22,
+          "geomean": 2.210614050766336,
+          "median": 1.8450248763365733,
+          "p10": 1.1875219462744346,
+          "p90": 4.979668315544288,
+          "worst": 0.9325552426877778,
+          "best": 11.014061595609872
+        },
+        "cells": {
+          "n": 132,
+          "geomean": 2.210614050766336,
+          "median": 1.893908530331926,
+          "p10": 1.0207095728986557,
+          "p90": 5.342353185241224,
+          "worst": 0.7784842165269737,
+          "best": 12.240760122271162
+        },
+        "distinct_nominal_wins": 20,
+        "all_config_nominal_wins": 19,
+        "cell_nominal_wins": 121,
+        "cell_confirmed_wins": 118,
+        "per_workload": {
+          "chessops/fen-start": {
+            "geomean": 2.014604126803045,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fen-mixed": {
+            "geomean": 1.3937186727365347,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/default-dest-count": {
+            "geomean": 5.0122645429756565,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/default": {
+            "geomean": 1.318627380872166,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-hot-e2": {
+            "geomean": 3.256082067453471,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-mixed": {
+            "geomean": 4.686302268661962,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context": {
+            "geomean": 3.1932189453264748,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context-dests": {
+            "geomean": 1.2557936496838085,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/all-dests": {
+            "geomean": 2.2089843721618276,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-dests": {
+            "geomean": 1.4158969110300434,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-all-dests": {
+            "geomean": 1.3505991097619894,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-context": {
+            "geomean": 1.3909315891191547,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/dests-after-play": {
+            "geomean": 1.179936201451171,
+            "config_wins": 4,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/perft-d2": {
+            "geomean": 5.364266952951154,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/has-dests": {
+            "geomean": 3.3528957676356628,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/is-legal": {
+            "geomean": 11.014061595609872,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/clone": {
+            "geomean": 1.8109154554088907,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/san-render": {
+            "geomean": 1.879134297264256,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/san-parse": {
+            "geomean": 4.6488029405914935,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/checked-replay": {
+            "geomean": 1.6740066318556819,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-size": {
+            "geomean": 0.9855280725214095,
+            "config_wins": 3,
+            "confirmed_config_wins": 3,
+            "config_count": 6
+          },
+          "chessops/set-reversed": {
+            "geomean": 0.9325552426877778,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 1.6756465587042768,
+            "median": 1.7041613997697898,
+            "p10": 1.4558072181431858,
+            "p90": 1.9525155813963937,
+            "worst": 1.3937186727365347,
+            "best": 2.014604126803045
+          },
+          "Construction/clone": {
+            "n": 3,
+            "geomean": 2.2874489813369365,
+            "median": 1.8109154554088907,
+            "p10": 1.4170849957795109,
+            "p90": 4.3719947254623035,
+            "worst": 1.318627380872166,
+            "best": 5.0122645429756565
+          },
+          "Legal destinations/context": {
+            "n": 8,
+            "geomean": 2.086729428731929,
+            "median": 1.8124406415959355,
+            "p10": 1.3221574717385352,
+            "p90": 3.685148127816018,
+            "worst": 1.2557936496838085,
+            "best": 4.686302268661962
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 1.4054255677181422,
+            "median": 1.4269714166534264,
+            "p10": 1.2293432444916221,
+            "p90": 1.6245995888152307,
+            "worst": 1.179936201451171,
+            "best": 1.6740066318556819
+          },
+          "Legality/status/perft": {
+            "n": 3,
+            "geomean": 5.829428483221711,
+            "median": 5.364266952951154,
+            "p10": 3.755170004698761,
+            "p90": 9.884102667078128,
+            "worst": 3.3528957676356628,
+            "best": 11.014061595609872
+          },
+          "SAN output and parse": {
+            "n": 2,
+            "geomean": 2.9556259991562537,
+            "median": 3.2639686189278745,
+            "p10": 2.15610116159698,
+            "p90": 4.37183607625877,
+            "worst": 1.879134297264256,
+            "best": 4.6488029405914935
+          },
+          "SquareSet primitives": {
+            "n": 2,
+            "geomean": 0.9586758424231941,
+            "median": 0.9590416576045937,
+            "p10": 0.937852525671141,
+            "p90": 0.9802307895380463,
+            "worst": 0.9325552426877778,
+            "best": 0.9855280725214095
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 22,
+            "geomean": 2.4385739280795815,
+            "median": 2.171232162250152,
+            "p10": 1.2255687269044917,
+            "p90": 5.385794148914665,
+            "worst": 0.9463254808326471,
+            "best": 10.000742976123586
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 22,
+            "geomean": 2.2010141753549664,
+            "median": 1.7842890297492089,
+            "p10": 1.2310680178651994,
+            "p90": 5.235914140594861,
+            "worst": 0.9326025039893366,
+            "best": 11.04111920662717
+          },
+          "ubuntu-latest-node-22": {
+            "n": 22,
+            "geomean": 2.062039716915075,
+            "median": 1.547335008270236,
+            "p10": 0.9896363644130078,
+            "p90": 5.315735732908606,
+            "worst": 0.7784842165269737,
+            "best": 12.240760122271162
+          },
+          "ubuntu-latest-node-24": {
+            "n": 22,
+            "geomean": 2.136021592445972,
+            "median": 1.699953860940571,
+            "p10": 1.0283508247596718,
+            "p90": 5.291914988244089,
+            "worst": 0.8969595997977057,
+            "best": 10.121524112253528
+          },
+          "windows-11-arm-node-24": {
+            "n": 22,
+            "geomean": 2.194118810360863,
+            "median": 1.8682365133508636,
+            "p10": 1.1950390049364552,
+            "p90": 4.1841810827933035,
+            "worst": 0.9304298124070364,
+            "best": 10.839008680198656
+          },
+          "windows-latest-node-24": {
+            "n": 22,
+            "geomean": 2.2498625437250044,
+            "median": 1.8268754447024311,
+            "p10": 1.1499945160369247,
+            "p90": 4.849636358102118,
+            "worst": 0.9306039815051139,
+            "best": 12.039148611726187
+          }
+        }
+      },
+      "common/native_vs_adapter": {
+        "support": "common",
+        "comparison": "native_vs_adapter",
+        "workflow_equal": {
+          "n": 22,
+          "geomean": 1.4492448188558775,
+          "median": 1.6154153499404127,
+          "p10": 0.3870470051067482,
+          "p90": 2.9953368560165488,
+          "worst": 0.23591325045756192,
+          "best": 5.93085481173662
+        },
+        "cells": {
+          "n": 132,
+          "geomean": 1.4492448188558775,
+          "median": 1.6387838336844345,
+          "p10": 0.3792937443058059,
+          "p90": 3.2334354485643257,
+          "worst": 0.11385727552056624,
+          "best": 7.013435211806536
+        },
+        "distinct_nominal_wins": 18,
+        "all_config_nominal_wins": 16,
+        "cell_nominal_wins": 106,
+        "cell_confirmed_wins": 100,
+        "per_workload": {
+          "chessops/fen-start": {
+            "geomean": 5.030822960742695,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fen-mixed": {
+            "geomean": 2.9924577376645702,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/default-dest-count": {
+            "geomean": 0.23591325045756192,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          },
+          "chessops/default": {
+            "geomean": 0.2505697549507887,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          },
+          "chessops/dests-hot-e2": {
+            "geomean": 2.2791804016526704,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-mixed": {
+            "geomean": 1.8829208189740185,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context": {
+            "geomean": 1.0147203765838413,
+            "config_wins": 5,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/context-dests": {
+            "geomean": 1.9154464373166562,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/all-dests": {
+            "geomean": 1.530050425965487,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-dests": {
+            "geomean": 2.9956567580556572,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-all-dests": {
+            "geomean": 2.654620421370304,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-context": {
+            "geomean": 2.6833009367035925,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-after-play": {
+            "geomean": 1.7007802739153384,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/perft-d2": {
+            "geomean": 1.0194138087688411,
+            "config_wins": 4,
+            "confirmed_config_wins": 1,
+            "config_count": 6
+          },
+          "chessops/has-dests": {
+            "geomean": 1.0575250685873154,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/is-legal": {
+            "geomean": 0.8703272102997806,
+            "config_wins": 1,
+            "confirmed_config_wins": 1,
+            "config_count": 6
+          },
+          "chessops/clone": {
+            "geomean": 0.3333492045297446,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          },
+          "chessops/san-render": {
+            "geomean": 1.1937341641710515,
+            "config_wins": 6,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/san-parse": {
+            "geomean": 1.2028378869647096,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/checked-replay": {
+            "geomean": 2.468444196997479,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-size": {
+            "geomean": 1.2946343651343215,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-reversed": {
+            "geomean": 5.93085481173662,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 3.880016120545771,
+            "median": 4.011640349203633,
+            "p10": 3.1962942599723827,
+            "p90": 4.826986438434883,
+            "worst": 2.9924577376645702,
+            "best": 5.030822960742695
+          },
+          "Construction/clone": {
+            "n": 3,
+            "geomean": 0.27010137928324734,
+            "median": 0.2505697549507887,
+            "p10": 0.23884455135620727,
+            "p90": 0.31679331461395344,
+            "worst": 0.23591325045756192,
+            "best": 0.3333492045297446
+          },
+          "Legal destinations/context": {
+            "n": 8,
+            "geomean": 2.015519921394317,
+            "median": 2.097313419484663,
+            "p10": 1.3754514111509932,
+            "p90": 2.7770076831092116,
+            "worst": 1.0147203765838413,
+            "best": 2.9956567580556572
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 2.0489707654122595,
+            "median": 2.084612235456409,
+            "p10": 1.7775466662235524,
+            "p90": 2.391677804689265,
+            "worst": 1.7007802739153384,
+            "best": 2.468444196997479
+          },
+          "Legality/status/perft": {
+            "n": 3,
+            "geomean": 0.9789817180281021,
+            "median": 1.0194138087688411,
+            "p10": 0.9001445299935926,
+            "p90": 1.0499028166236206,
+            "worst": 0.8703272102997806,
+            "best": 1.0575250685873154
+          },
+          "SAN output and parse": {
+            "n": 2,
+            "geomean": 1.1982773800873867,
+            "median": 1.1982860255678807,
+            "p10": 1.1946445364504172,
+            "p90": 1.2019275146853439,
+            "worst": 1.1937341641710515,
+            "best": 1.2028378869647096
+          },
+          "SquareSet primitives": {
+            "n": 2,
+            "geomean": 2.770972474402529,
+            "median": 3.6127445884354707,
+            "p10": 1.7582564097945514,
+            "p90": 5.46723276707639,
+            "worst": 1.2946343651343215,
+            "best": 5.93085481173662
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 22,
+            "geomean": 1.5463298249206756,
+            "median": 1.9035477382006079,
+            "p10": 0.5125711468130776,
+            "p90": 2.845703323989729,
+            "worst": 0.37918231798917057,
+            "best": 4.573585927572136
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 22,
+            "geomean": 1.4718784903328708,
+            "median": 1.4976473830944181,
+            "p10": 0.421136180359538,
+            "p90": 3.1458223526191054,
+            "worst": 0.22901703773284415,
+            "best": 7.013435211806536
+          },
+          "ubuntu-latest-node-22": {
+            "n": 22,
+            "geomean": 1.3505135089738203,
+            "median": 1.5426328475486222,
+            "p10": 0.34557362593392665,
+            "p90": 3.383699799195863,
+            "worst": 0.14730804066670097,
+            "best": 5.413475647009633
+          },
+          "ubuntu-latest-node-24": {
+            "n": 22,
+            "geomean": 1.3123817586198578,
+            "median": 1.3758269564568133,
+            "p10": 0.2726005968403082,
+            "p90": 3.0334504124716686,
+            "worst": 0.11385727552056624,
+            "best": 5.730864351534475
+          },
+          "windows-11-arm-node-24": {
+            "n": 22,
+            "geomean": 1.5608279304586758,
+            "median": 1.6955433128309445,
+            "p10": 0.43300493438285137,
+            "p90": 3.0878869208148636,
+            "worst": 0.3281251154927217,
+            "best": 6.907707863017992
+          },
+          "windows-latest-node-24": {
+            "n": 22,
+            "geomean": 1.4715068947967491,
+            "median": 1.585292331893756,
+            "p10": 0.43278634681941663,
+            "p90": 2.8738103543180924,
+            "worst": 0.2875381815030778,
+            "best": 6.331197251015899
+          }
+        }
+      },
+      "adapter-all/adapter_vs_reference": {
+        "support": "adapter-all",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 24,
+          "geomean": 2.071681052327119,
+          "median": 1.7424610436322863,
+          "p10": 1.01345270569769,
+          "p90": 4.914475860681548,
+          "worst": 0.9325552426877778,
+          "best": 11.014061595609872
+        },
+        "cells": {
+          "n": 144,
+          "geomean": 2.071681052327119,
+          "median": 1.679992406160074,
+          "p10": 1.005596296681425,
+          "p90": 5.325443889273546,
+          "worst": 0.7784842165269737,
+          "best": 12.240760122271162
+        },
+        "distinct_nominal_wins": 22,
+        "all_config_nominal_wins": 20,
+        "cell_nominal_wins": 132,
+        "cell_confirmed_wins": 123,
+        "per_workload": {
+          "chessops/fen-start": {
+            "geomean": 2.014604126803045,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fen-mixed": {
+            "geomean": 1.3937186727365347,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/default-dest-count": {
+            "geomean": 5.0122645429756565,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/default": {
+            "geomean": 1.318627380872166,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-hot-e2": {
+            "geomean": 3.256082067453471,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/dests-mixed": {
+            "geomean": 4.686302268661962,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context": {
+            "geomean": 3.1932189453264748,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/context-dests": {
+            "geomean": 1.2557936496838085,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/all-dests": {
+            "geomean": 2.2089843721618276,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-dests": {
+            "geomean": 1.4158969110300434,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/fresh-mixed-all-dests": {
+            "geomean": 1.3505991097619894,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/fresh-context": {
+            "geomean": 1.3909315891191547,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/dests-after-play": {
+            "geomean": 1.179936201451171,
+            "config_wins": 4,
+            "confirmed_config_wins": 4,
+            "config_count": 6
+          },
+          "chessops/perft-d2": {
+            "geomean": 5.364266952951154,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/has-dests": {
+            "geomean": 3.3528957676356628,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/is-legal": {
+            "geomean": 11.014061595609872,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/clone": {
+            "geomean": 1.8109154554088907,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/san-render": {
+            "geomean": 1.879134297264256,
+            "config_wins": 6,
+            "confirmed_config_wins": 5,
+            "config_count": 6
+          },
+          "chessops/san-parse": {
+            "geomean": 4.6488029405914935,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/checked-replay": {
+            "geomean": 1.6740066318556819,
+            "config_wins": 6,
+            "confirmed_config_wins": 6,
+            "config_count": 6
+          },
+          "chessops/set-size": {
+            "geomean": 0.9855280725214095,
+            "config_wins": 3,
+            "confirmed_config_wins": 3,
+            "config_count": 6
+          },
+          "chessops/set-rbit": {
+            "geomean": 1.016969609436499,
+            "config_wins": 6,
+            "confirmed_config_wins": 3,
+            "config_count": 6
+          },
+          "chessops/set-minus": {
+            "geomean": 1.0119454612382006,
+            "config_wins": 5,
+            "confirmed_config_wins": 2,
+            "config_count": 6
+          },
+          "chessops/set-reversed": {
+            "geomean": 0.9325552426877778,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {
+          "FEN roundtrip": {
+            "n": 2,
+            "geomean": 1.6756465587042768,
+            "median": 1.7041613997697898,
+            "p10": 1.4558072181431858,
+            "p90": 1.9525155813963937,
+            "worst": 1.3937186727365347,
+            "best": 2.014604126803045
+          },
+          "Construction/clone": {
+            "n": 3,
+            "geomean": 2.2874489813369365,
+            "median": 1.8109154554088907,
+            "p10": 1.4170849957795109,
+            "p90": 4.3719947254623035,
+            "worst": 1.318627380872166,
+            "best": 5.0122645429756565
+          },
+          "Legal destinations/context": {
+            "n": 8,
+            "geomean": 2.086729428731929,
+            "median": 1.8124406415959355,
+            "p10": 1.3221574717385352,
+            "p90": 3.685148127816018,
+            "worst": 1.2557936496838085,
+            "best": 4.686302268661962
+          },
+          "Replay/history and first mutation": {
+            "n": 2,
+            "geomean": 1.4054255677181422,
+            "median": 1.4269714166534264,
+            "p10": 1.2293432444916221,
+            "p90": 1.6245995888152307,
+            "worst": 1.179936201451171,
+            "best": 1.6740066318556819
+          },
+          "Legality/status/perft": {
+            "n": 3,
+            "geomean": 5.829428483221711,
+            "median": 5.364266952951154,
+            "p10": 3.755170004698761,
+            "p90": 9.884102667078128,
+            "worst": 3.3528957676356628,
+            "best": 11.014061595609872
+          },
+          "SAN output and parse": {
+            "n": 2,
+            "geomean": 2.9556259991562537,
+            "median": 3.2639686189278745,
+            "p10": 2.15610116159698,
+            "p90": 4.37183607625877,
+            "worst": 1.879134297264256,
+            "best": 4.6488029405914935
+          },
+          "SquareSet primitives": {
+            "n": 4,
+            "geomean": 0.9861708526044954,
+            "median": 0.9987367668798051,
+            "p10": 0.9484470916378673,
+            "p90": 1.0154623649770096,
+            "worst": 0.9325552426877778,
+            "best": 1.016969609436499
+          }
+        },
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 24,
+            "geomean": 2.2649903092208628,
+            "median": 2.0744426186534013,
+            "p10": 1.002374239055663,
+            "p90": 5.1948814260358995,
+            "worst": 0.9463254808326471,
+            "best": 10.000742976123586
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 24,
+            "geomean": 2.0629890087382603,
+            "median": 1.6357871089620593,
+            "p10": 1.0122711359276446,
+            "p90": 5.0374486251237585,
+            "worst": 0.9326025039893366,
+            "best": 11.04111920662717
+          },
+          "ubuntu-latest-node-22": {
+            "n": 24,
+            "geomean": 1.9456694796514002,
+            "median": 1.4618548810825271,
+            "p10": 0.9924737422525959,
+            "p90": 5.240601348931687,
+            "worst": 0.7784842165269737,
+            "best": 12.240760122271162
+          },
+          "ubuntu-latest-node-24": {
+            "n": 24,
+            "geomean": 2.0057363813341857,
+            "median": 1.5363730905327386,
+            "p10": 1.0034159810689403,
+            "p90": 5.270137895117205,
+            "worst": 0.8969595997977057,
+            "best": 10.121524112253528
+          },
+          "windows-11-arm-node-24": {
+            "n": 24,
+            "geomean": 2.0563230248020883,
+            "median": 1.71826796137846,
+            "p10": 1.0130457291413086,
+            "p90": 4.155440619539908,
+            "worst": 0.9304298124070364,
+            "best": 10.839008680198656
+          },
+          "windows-latest-node-24": {
+            "n": 24,
+            "geomean": 2.1083360981430075,
+            "median": 1.631467157686573,
+            "p10": 1.0255310813396954,
+            "p90": 4.814380223706988,
+            "worst": 0.9306039815051139,
+            "best": 12.039148611726187
+          }
+        }
+      }
+    },
+    "cold": {
+      "common/native_vs_reference": {
+        "support": "common",
+        "comparison": "native_vs_reference",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 0.5408767221935427,
+          "median": 0.5408767221935427,
+          "p10": 0.5408767221935427,
+          "p90": 0.5408767221935427,
+          "worst": 0.5408767221935427,
+          "best": 0.5408767221935427
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 0.5408767221935427,
+          "median": 0.5371372704785541,
+          "p10": 0.501332786044856,
+          "p90": 0.5880628358191906,
+          "worst": 0.49785355638598533,
+          "best": 0.6088492807693199
+        },
+        "distinct_nominal_wins": 0,
+        "all_config_nominal_wins": 0,
+        "cell_nominal_wins": 0,
+        "cell_confirmed_wins": 0,
+        "per_workload": {
+          "chessops/cold-first-all-dests": {
+            "geomean": 0.5408767221935427,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 0.49785355638598533,
+            "median": 0.49785355638598533,
+            "p10": 0.49785355638598533,
+            "p90": 0.49785355638598533,
+            "worst": 0.49785355638598533,
+            "best": 0.49785355638598533
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 0.5048120157037267,
+            "median": 0.5048120157037267,
+            "p10": 0.5048120157037267,
+            "p90": 0.5048120157037267,
+            "worst": 0.5048120157037267,
+            "best": 0.5048120157037267
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 0.6088492807693199,
+            "median": 0.6088492807693199,
+            "p10": 0.6088492807693199,
+            "p90": 0.6088492807693199,
+            "worst": 0.6088492807693199,
+            "best": 0.6088492807693199
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 0.5459391611213916,
+            "median": 0.5459391611213916,
+            "p10": 0.5459391611213916,
+            "p90": 0.5459391611213916,
+            "worst": 0.5459391611213916,
+            "best": 0.5459391611213916
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 0.5672763908690613,
+            "median": 0.5672763908690613,
+            "p10": 0.5672763908690613,
+            "p90": 0.5672763908690613,
+            "worst": 0.5672763908690613,
+            "best": 0.5672763908690613
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 0.5283353798357165,
+            "median": 0.5283353798357165,
+            "p10": 0.5283353798357165,
+            "p90": 0.5283353798357165,
+            "worst": 0.5283353798357165,
+            "best": 0.5283353798357165
+          }
+        }
+      },
+      "common/adapter_vs_reference": {
+        "support": "common",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 0.6042331073597729,
+          "median": 0.6042331073597729,
+          "p10": 0.6042331073597729,
+          "p90": 0.6042331073597729,
+          "worst": 0.6042331073597729,
+          "best": 0.6042331073597729
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 0.6042331073597729,
+          "median": 0.594607201325926,
+          "p10": 0.5613651771822716,
+          "p90": 0.6612568606940981,
+          "worst": 0.5571003411929946,
+          "best": 0.682153515978123
+        },
+        "distinct_nominal_wins": 0,
+        "all_config_nominal_wins": 0,
+        "cell_nominal_wins": 0,
+        "cell_confirmed_wins": 0,
+        "per_workload": {
+          "chessops/cold-first-all-dests": {
+            "geomean": 0.6042331073597729,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 0.5656300131715488,
+            "median": 0.5656300131715488,
+            "p10": 0.5656300131715488,
+            "p90": 0.5656300131715488,
+            "worst": 0.5656300131715488,
+            "best": 0.5656300131715488
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 0.5571003411929946,
+            "median": 0.5571003411929946,
+            "p10": 0.5571003411929946,
+            "p90": 0.5571003411929946,
+            "worst": 0.5571003411929946,
+            "best": 0.5571003411929946
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 0.682153515978123,
+            "median": 0.682153515978123,
+            "p10": 0.682153515978123,
+            "p90": 0.682153515978123,
+            "worst": 0.682153515978123,
+            "best": 0.682153515978123
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 0.5967330040165902,
+            "median": 0.5967330040165902,
+            "p10": 0.5967330040165902,
+            "p90": 0.5967330040165902,
+            "worst": 0.5967330040165902,
+            "best": 0.5967330040165902
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 0.6403602054100732,
+            "median": 0.6403602054100732,
+            "p10": 0.6403602054100732,
+            "p90": 0.6403602054100732,
+            "worst": 0.6403602054100732,
+            "best": 0.6403602054100732
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 0.592481398635262,
+            "median": 0.592481398635262,
+            "p10": 0.592481398635262,
+            "p90": 0.592481398635262,
+            "worst": 0.592481398635262,
+            "best": 0.592481398635262
+          }
+        }
+      },
+      "common/native_vs_adapter": {
+        "support": "common",
+        "comparison": "native_vs_adapter",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 0.8951457899368189,
+          "median": 0.8951457899368189,
+          "p10": 0.8951457899368189,
+          "p90": 0.8951457899368189,
+          "worst": 0.8951457899368189,
+          "best": 0.8951457899368189
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 0.8951457899368189,
+          "median": 0.8921366255913465,
+          "p10": 0.8830230280806777,
+          "p90": 0.9105110574986021,
+          "worst": 0.8801752820619727,
+          "best": 0.9148801179869273
+        },
+        "distinct_nominal_wins": 0,
+        "all_config_nominal_wins": 0,
+        "cell_nominal_wins": 0,
+        "cell_confirmed_wins": 0,
+        "per_workload": {
+          "chessops/cold-first-all-dests": {
+            "geomean": 0.8951457899368189,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 0.8801752820619727,
+            "median": 0.8801752820619727,
+            "p10": 0.8801752820619727,
+            "p90": 0.8801752820619727,
+            "worst": 0.8801752820619727,
+            "best": 0.8801752820619727
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 0.9061419970102769,
+            "median": 0.9061419970102769,
+            "p10": 0.9061419970102769,
+            "p90": 0.9061419970102769,
+            "worst": 0.9061419970102769,
+            "best": 0.9061419970102769
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 0.8925399730532885,
+            "median": 0.8925399730532885,
+            "p10": 0.8925399730532885,
+            "p90": 0.8925399730532885,
+            "worst": 0.8925399730532885,
+            "best": 0.8925399730532885
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 0.9148801179869273,
+            "median": 0.9148801179869273,
+            "p10": 0.9148801179869273,
+            "p90": 0.9148801179869273,
+            "worst": 0.9148801179869273,
+            "best": 0.9148801179869273
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 0.8858707740993828,
+            "median": 0.8858707740993828,
+            "p10": 0.8858707740993828,
+            "p90": 0.8858707740993828,
+            "worst": 0.8858707740993828,
+            "best": 0.8858707740993828
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 0.8917332781294045,
+            "median": 0.8917332781294045,
+            "p10": 0.8917332781294045,
+            "p90": 0.8917332781294045,
+            "worst": 0.8917332781294045,
+            "best": 0.8917332781294045
+          }
+        }
+      },
+      "adapter-all/adapter_vs_reference": {
+        "support": "adapter-all",
+        "comparison": "adapter_vs_reference",
+        "workflow_equal": {
+          "n": 1,
+          "geomean": 0.6042331073597729,
+          "median": 0.6042331073597729,
+          "p10": 0.6042331073597729,
+          "p90": 0.6042331073597729,
+          "worst": 0.6042331073597729,
+          "best": 0.6042331073597729
+        },
+        "cells": {
+          "n": 6,
+          "geomean": 0.6042331073597729,
+          "median": 0.594607201325926,
+          "p10": 0.5613651771822716,
+          "p90": 0.6612568606940981,
+          "worst": 0.5571003411929946,
+          "best": 0.682153515978123
+        },
+        "distinct_nominal_wins": 0,
+        "all_config_nominal_wins": 0,
+        "cell_nominal_wins": 0,
+        "cell_confirmed_wins": 0,
+        "per_workload": {
+          "chessops/cold-first-all-dests": {
+            "geomean": 0.6042331073597729,
+            "config_wins": 0,
+            "confirmed_config_wins": 0,
+            "config_count": 6
+          }
+        },
+        "categories": {},
+        "per_platform": {
+          "macos-15-node-24": {
+            "n": 1,
+            "geomean": 0.5656300131715488,
+            "median": 0.5656300131715488,
+            "p10": 0.5656300131715488,
+            "p90": 0.5656300131715488,
+            "worst": 0.5656300131715488,
+            "best": 0.5656300131715488
+          },
+          "ubuntu-24.04-arm-node-24": {
+            "n": 1,
+            "geomean": 0.5571003411929946,
+            "median": 0.5571003411929946,
+            "p10": 0.5571003411929946,
+            "p90": 0.5571003411929946,
+            "worst": 0.5571003411929946,
+            "best": 0.5571003411929946
+          },
+          "ubuntu-latest-node-22": {
+            "n": 1,
+            "geomean": 0.682153515978123,
+            "median": 0.682153515978123,
+            "p10": 0.682153515978123,
+            "p90": 0.682153515978123,
+            "worst": 0.682153515978123,
+            "best": 0.682153515978123
+          },
+          "ubuntu-latest-node-24": {
+            "n": 1,
+            "geomean": 0.5967330040165902,
+            "median": 0.5967330040165902,
+            "p10": 0.5967330040165902,
+            "p90": 0.5967330040165902,
+            "worst": 0.5967330040165902,
+            "best": 0.5967330040165902
+          },
+          "windows-11-arm-node-24": {
+            "n": 1,
+            "geomean": 0.6403602054100732,
+            "median": 0.6403602054100732,
+            "p10": 0.6403602054100732,
+            "p90": 0.6403602054100732,
+            "worst": 0.6403602054100732,
+            "best": 0.6403602054100732
+          },
+          "windows-latest-node-24": {
+            "n": 1,
+            "geomean": 0.592481398635262,
+            "median": 0.592481398635262,
+            "p10": 0.592481398635262,
+            "p90": 0.592481398635262,
+            "worst": 0.592481398635262,
+            "best": 0.592481398635262
+          }
+        }
+      }
+    }
+  }
+}

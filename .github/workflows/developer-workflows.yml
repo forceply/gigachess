@@ -1,0 +1,59 @@
+name: Equal-output complete developer workflow comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/developer-workflows-magnitude]
+permissions:
+  contents: read
+jobs:
+  developer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: macos-15, node: '24'}
+          - {os: windows-latest, node: '24'}
+          - {os: windows-11-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact v2 runtime and reference archives
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/dev-evidence tmp/candidate-pack tmp/parent-src
+          git rev-parse HEAD > tmp/dev-evidence/commit.txt
+          git rev-parse HEAD:src > tmp/dev-evidence/runtime-tree.txt
+          test "$(cat tmp/dev-evidence/runtime-tree.txt)" = 7af11d75af608bcd9730a3a86712033f4a9b5049
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 package.json | tar -x -C tmp/parent-src
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/dev-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          npm run build
+          npm pack --ignore-scripts --pack-destination tmp/candidate-pack --json > tmp/dev-evidence/candidate-pack.json
+          archive=$(node -p 'require("./tmp/dev-evidence/candidate-pack.json")[0].filename')
+          npm install --prefix tmp/candidate-pack/consumer --ignore-scripts --no-audit --no-fund --offline "./tmp/candidate-pack/$archive"
+          COMBINED_EVIDENCE=tmp/dev-evidence node bench/verify-combined-package.mjs
+      - name: Complete same-workflow native, adapter and actual reference
+        env:
+          CANDIDATE_DIST: tmp/candidate-pack/consumer/node_modules/gigachess/dist
+          CANDIDATE_LABEL: 'v2-1c1de0a900d13a159f0bd9b4f3c0411bec8480c4'
+        shell: bash
+        run: |
+          WORKFLOW_FAMILY=chessjs WORKFLOW_REPORT=tmp/dev-evidence/chessjs-workflows.json node bench/bench-developer-workflows.mjs
+          WORKFLOW_FAMILY=chessops WORKFLOW_REPORT=tmp/dev-evidence/chessops-workflows.json node bench/bench-developer-workflows.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: developer-workflows-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/dev-evidence
+          if-no-files-found: error
+
