@@ -6,3 +6,8 @@ Allocate dense 24-word numeric array without holes; force packed double represen
 
 Three Node and both browser experiments first; no acceptance merely because allocation/constructor gains. Real clone+play/default+play/owned state mutation and perft, SAN, mixed FEN, full wire admission/export (aligned/unaligned), cold useful/ready, retained memory and independent old API guards required. If substantial end-use regression, reject entire variant despite faster construction, keep exact v2 fallback.
 
+
+## Signed dense refinement (separate experimental branch)
+
+Unsigned dense initial result had large V8 and Chromium improvements but material WebKit replay, binary-export and copy-into regressions. Test one portable signed-int32 dense representation preserving actual uint32 public masks, hashes, callbacks and wire via normalization at boundaries. JSC may specialize signed integer elements; V8 may still use packed doubles where tagged Smi cannot represent the value. No engine-specific dispatch. Use explicit unrolled in-place 24-word array copy, and aligned Int32Array view stores to avoid generic typed.set conversion from ordinary arrays; unaligned DataView remains exact. Do not alter actual API work. The same cross-engine full measurement must close material WebKit replay and export, copy, and other guards or this candidate is rejected too.
+
