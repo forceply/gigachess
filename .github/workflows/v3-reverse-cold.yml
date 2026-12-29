@@ -1,0 +1,68 @@
+name: V3 reverse first-use cold allocation screen
+on:
+  push:
+    branches: [bench/qualify-v3-reverse-cold]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: windows-latest, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact v2, v3 and bounded lazy class experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tmp/v2-src tmp/v3-src tmp/lazy-src tmp/reverse-cold tmp/native-pack
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          git archive e0c434768273ac9f776a8bb8214c1286686c06c2 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v3-src
+          git archive e0c434768273ac9f776a8bb8214c1286686c06c2 src tsconfig.json tsconfig.build.json package.json tests/adapter-reversed-streaming.mjs | tar -x -C tmp/lazy-src
+          node bench/create-reverse-lazy-experiment.mjs tmp/lazy-src/src/chessops/squareSet.ts
+          diff -u tmp/v3-src/src/chessops/squareSet.ts tmp/lazy-src/src/chessops/squareSet.ts > tmp/reverse-cold/source.diff || test "$?" = 1
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npx --no-install tsc -p tmp/v3-src/tsconfig.build.json
+          npx --no-install tsc -p tmp/lazy-src/tsconfig.build.json
+          node tmp/lazy-src/tests/adapter-reversed-streaming.mjs
+          npm pack chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/reverse-cold/ref-pack.json
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          cp tmp/native-pack/package-lock.json tmp/reverse-cold/ref-lock.json
+      - name: Fresh process normal use, first reverse and full reverse (same useful output)
+        shell: bash
+        env:
+          COLD_REVERSE_ARMS: '{"v2":"tmp/v2-src/dist/chessops/squareSet.js","v3":"tmp/v3-src/dist/chessops/squareSet.js","v3dup":"tmp/v3-src/dist/chessops/squareSet.js","lazy":"tmp/lazy-src/dist/chessops/squareSet.js","lazydup":"tmp/lazy-src/dist/chessops/squareSet.js"}'
+          COLD_REVERSE_BLOCKS: '24'
+          COLD_REVERSE_REPORT: tmp/reverse-cold/cold.json
+        run: node bench/bench-reverse-cold-experiment.mjs
+      - name: Independent warm and same-binary control
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/v3-src/dist
+          CANDIDATE_DIST: tmp/lazy-src/dist
+          CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
+          BLOCKS: '12'
+          MINIMUM_MS: '45'
+          MAXIMUM_ITERATIONS: '200000'
+          ORDER_SEED: '713724'
+          COMPAT_LANES: chessops/set-size,chessops/set-rbit,chessops/set-minus,chessops/set-reversed
+          COMPAT_REPORT: tmp/reverse-cold/warm.json
+        run: node bench/bench-compat-adapters-duplicate-controls.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reverse-cold-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/reverse-cold
+          if-no-files-found: error
