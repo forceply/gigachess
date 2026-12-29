@@ -1,8 +1,8 @@
-name: Exact v4 old API and startup residual controls
+name: Exact v4 Mac complete workflow residuals
 on:
   workflow_dispatch:
   push:
-    branches: [bench/qualify-v4-residual-controls]
+    branches: [bench/qualify-v4-mac-residual]
 permissions:
   contents: read
 jobs:
@@ -11,9 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, node: '22'}
-          - {os: ubuntu-latest, node: '24'}
-          - {os: ubuntu-24.04-arm, node: '24'}
+          - {os: macos-15, node: '24'}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -36,39 +34,25 @@ jobs:
           node bench/verify-native-090-pack.mjs
           npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
           node bench/verify-native-090-pack.mjs
-      - name: Actual complete legacy Chess.js history duplicate controls
-        if: matrix.os == 'ubuntu-24.04-arm'
+      - name: Exact complete Mac history and interactive duplicate arms
+        shell: bash
         env:
           CANDIDATE_DIST: dist
           CANDIDATE_LABEL: fc5cb83262240005d8f148604593469dd1c29f62
           WORKFLOW_BASELINE_DIST: tmp/v3-src/dist
           WORKFLOW_BASELINE_LABEL: e0c434768273ac9f776a8bb8214c1286686c06c2
           WORKFLOW_ADAPTER_DUPLICATES: '1'
-          WORKFLOW_FAMILY: chessjs
-          WORKFLOW_LANES: real-history-navigation-branch
-        shell: bash
         run: |
-          WORKFLOW_ORDER_SEED=3063243 WORKFLOW_REPORT=tmp/residual-evidence/history-seed1.json node bench/bench-developer-workflows.mjs
-          WORKFLOW_ORDER_SEED=713724 WORKFLOW_REPORT=tmp/residual-evidence/history-seed2.json node bench/bench-developer-workflows.mjs
-      - name: Native complete all-dests output independently duplicated in two seeds
-        if: matrix.os == 'ubuntu-latest' && matrix.node == '22'
+          WORKFLOW_FAMILY=chessjs WORKFLOW_LANES=real-history-navigation-branch WORKFLOW_ORDER_SEED=3063243 WORKFLOW_REPORT=tmp/residual-evidence/history-seed1.json node bench/bench-developer-workflows.mjs
+          WORKFLOW_FAMILY=chessjs WORKFLOW_LANES=real-history-navigation-branch WORKFLOW_ORDER_SEED=713724 WORKFLOW_REPORT=tmp/residual-evidence/history-seed2.json node bench/bench-developer-workflows.mjs
+          WORKFLOW_FAMILY=chessops WORKFLOW_LANES=interactive-import-dests-play-restore WORKFLOW_ORDER_SEED=3063243 WORKFLOW_REPORT=tmp/residual-evidence/interactive-seed1.json node bench/bench-developer-workflows.mjs
+          WORKFLOW_FAMILY=chessops WORKFLOW_LANES=interactive-import-dests-play-restore WORKFLOW_ORDER_SEED=713724 WORKFLOW_REPORT=tmp/residual-evidence/interactive-seed2.json node bench/bench-developer-workflows.mjs
+      - name: Existing native replay warm duplicate arm
+        shell: bash
         env:
-          NATIVE_OWNED_ARMS: '{"A":"tmp/v3-src/dist","A2":"tmp/v3-src/dist","B":"dist","B2":"dist"}'
-          NATIVE_OWNED_LANES: all-dests
-        shell: bash
-        run: |
-          ORDER_SEED=209173 NATIVE_OWNED_REPORT=tmp/residual-evidence/native-seed1.json node bench/bench-native-owned-projection.mjs
-          ORDER_SEED=715489 NATIVE_OWNED_REPORT=tmp/residual-evidence/native-seed2.json node bench/bench-native-owned-projection.mjs
-      - name: Fresh-process useful startup and readiness with duplicated binaries
-        if: matrix.os == 'ubuntu-latest'
-        env:
-          COLD_CASES: index.js,core.js,fast/index.js,chessjs.js,chessops/chess.js,chessops/squareSet.js
-          COLD_CHESSOPS152: tmp/native-pack/node_modules/chessops
-          COLD_BLOCKS: '20'
-        shell: bash
-        run: |
-          COLD_ARMS='{"baseline":"tmp/v3-src/dist","baseline2":"tmp/v3-src/dist","candidate":"dist","candidate2":"dist"}' COLD_REPORT=tmp/residual-evidence/cold-seed1.json node bench/bench-cold-startup-review.mjs
-          COLD_ARMS='{"candidate2":"dist","baseline":"tmp/v3-src/dist","candidate":"dist","baseline2":"tmp/v3-src/dist"}' COLD_REPORT=tmp/residual-evidence/cold-seed2.json node bench/bench-cold-startup-review.mjs
+          WARM_ARMS: '{"A":"tmp/v3-src/dist","A2":"tmp/v3-src/dist","B":"dist","B2":"dist"}'
+          WARM_REPORT: tmp/residual-evidence/warm-v3.json
+        run: node bench/bench-cold-startup-warm-guard.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
