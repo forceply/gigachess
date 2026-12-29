@@ -1,0 +1,49 @@
+name: Native SAN direct residual repeat (same source)
+on:
+  workflow_dispatch:
+  push:
+    branches: [bench/native-san-list-repeat]
+permissions:
+  contents: read
+jobs:
+  repeat:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact unchanged runtime
+        shell: bash
+        run: |
+          mkdir -p tmp/v2-src tmp/repeat
+          git rev-parse HEAD > tmp/repeat/commit.txt
+          git rev-parse HEAD:src > tmp/repeat/runtime-tree.txt
+          test "$(cat tmp/repeat/runtime-tree.txt)" = fada29588eda8def9ae68d4e9c18e80aeba3ed0f
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npx --no-install tsc -p tsconfig.build.json
+      - name: Repeat warm same-binary controls and actual public replay
+        env:
+          WARM_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          WARM_REPORT: tmp/repeat/warm-san.json
+        run: node bench/bench-cold-startup-warm-guard.mjs
+      - name: Repeat 20 independent cold blocks and useful result/ready
+        env:
+          COLD_ARMS: '{"baseline":"tmp/v2-src/dist","baseline2":"tmp/v2-src/dist","candidate":"dist","candidate2":"dist"}'
+          COLD_REPORT: tmp/repeat/cold-san.json
+          COLD_CASES: index.js,core.js
+          COLD_BLOCKS: '20'
+        run: node bench/bench-cold-startup-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-san-repeat-${{ matrix.os }}
+          path: tmp/repeat
+
