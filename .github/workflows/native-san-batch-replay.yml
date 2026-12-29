@@ -1,0 +1,111 @@
+name: Native SAN checked batch endpoint and Move2 compile
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/native-san-batch-replay]
+permissions:
+  contents: read
+jobs:
+  node:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact v2 fallback and actual pinned archive peers
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/batch-evidence tmp/v2-src
+          git rev-parse HEAD > tmp/batch-evidence/commit.txt
+          git rev-parse HEAD:src > tmp/batch-evidence/runtime-tree.txt
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/batch-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+      - name: Full correctness and exact SAN batch ownership/variant/cancel
+        shell: bash
+        run: |
+          npm test | tee tmp/batch-evidence/npm-test.txt
+          npm run test:board96 | tee tmp/batch-evidence/board96.txt
+          node tests/native-san-batch.mjs | tee tmp/batch-evidence/san-batch.txt
+      - name: Independent actual 256-game checked endpoints and compile+checked replay
+        env:
+          BATCH_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          BATCH_REPORT: tmp/batch-evidence/batch-native.json
+        run: node bench/bench-native-san-batch.mjs
+      - name: Actual developer workflow native/adapter/reference outputs
+        shell: bash
+        env:
+          WORKFLOW_LANES: real-complete-san-replay,real-convert-owned-moves-replay-twice,real-convert-and-replay-twice
+          CANDIDATE_LABEL: ${{ github.sha }}
+        run: |
+          WORKFLOW_FAMILY=chessjs WORKFLOW_REPORT=tmp/batch-evidence/chessjs.json node bench/bench-developer-workflows.mjs
+          WORKFLOW_FAMILY=chessops WORKFLOW_REPORT=tmp/batch-evidence/chessops.json node bench/bench-developer-workflows.mjs
+      - name: Old individual API, ready replay and cold useful result
+        shell: bash
+        env:
+          WARM_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          WARM_REPORT: tmp/batch-evidence/warm.json
+          COLD_ARMS: '{"baseline":"tmp/v2-src/dist","baseline2":"tmp/v2-src/dist","candidate":"dist","candidate2":"dist"}'
+          COLD_REPORT: tmp/batch-evidence/cold.json
+          COLD_CASES: index.js,core.js
+          COLD_BLOCKS: '12'
+        run: |
+          node bench/bench-cold-startup-warm-guard.mjs
+          node bench/bench-cold-startup-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-batch-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/batch-evidence
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: {browser: [chromium, webkit]}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact runtime and corpus tokenization archive
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/batch-evidence tmp/v2-src tmp/browser-tools
+          git rev-parse HEAD:src > tmp/batch-evidence/runtime-tree.txt
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npx --no-install tsc -p tsconfig.build.json
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/batch-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - name: Real native checked SAN endpoint and conversion output, old guard
+        env:
+          BROWSER: ${{ matrix.browser }}
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          REPLAY_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          REPLAY_REPORT: tmp/batch-evidence/browser.json
+        run: node bench/bench-board96-replay-stages-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-batch-${{ matrix.browser }}
+          path: tmp/batch-evidence
+

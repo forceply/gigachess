@@ -697,6 +697,43 @@ export class Board96 {
     checkCancelled(signal);
     return {completed:ply===words.length,visitedPlies:ply,validatedPlies:validated,board:b};
   }
+  /** Checked endpoint-only SAN replay. Uses the same strict-capture grammar
+   * and legal move admission as parseSan followed by playTrusted. No
+   * intermediate board, input array or hash escapes the call. */
+  static fromSanMoves(tokens:readonly string[],fen=INITIAL_FEN,variant?:Variant,signal?:AbortSignal):Board96{
+    checkCancelled(signal);
+    if(!Array.isArray(tokens))throw Error("SAN: expected token array");
+    const count=tokens.length,b=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant);
+    b.replaySanBatch(tokens,count,undefined,signal);
+    return b;
+  }
+  /** Compile checked SAN into independently owned native moves2 plus the
+   * exact final board in one traversal. No canonical SAN rendering requested. */
+  static compileSanMoves(tokens:readonly string[],fen=INITIAL_FEN,variant?:Variant,signal?:AbortSignal):{board:Board96;words:Uint16Array}{
+    checkCancelled(signal);
+    if(!Array.isArray(tokens))throw Error("SAN: expected token array");
+    const count=tokens.length,b=variant===undefined?Board96.fromFen(fen):Board96.fromFenWithVariant(fen,variant),words=new Uint16Array(count);
+    b.replaySanBatch(tokens,count,words,signal);
+    return {board:b,words};
+  }
+  private replaySanBatch(tokens:readonly string[],count:number,out?:Uint16Array,signal?:AbortSignal):void{
+    // Same endpoint-only policy as checked moves2: checker caches are
+    // necessary for legality at every ply, but intermediate hashes are not
+    // observed. Complete final hash once, when tables are loaded.
+    const deferHash=count>=24;
+    for(let i=0;i<count;i++){
+      if(signal)checkCancelled(signal);
+      const token=tokens[i];
+      if(typeof token!=="string")throw Error("SAN: invalid token at ply "+(i+1));
+      const word=this.resolveSan(token,true);
+      if(word<0)throw Error("SAN: illegal or ambiguous move at ply "+(i+1));
+      if(out)out[i]=word;
+      this.transition(word,-1,true,!deferHash);
+    }
+    if(signal)checkCancelled(signal);
+    if(deferHash&&z.zobristTablesLoaded())this.ensureHash();
+    if(signal)checkCancelled(signal);
+  }
   static fromMoves2Checked(input:Uint16Array|Uint8Array,fen?:string,chess960=false):Board96{return Board96.fromMoves2(input,fen,true,chess960);}
   static fromMoves2Trusted(input:Uint16Array|Uint8Array,fen?:string,chess960=false):Board96{return Board96.fromMoves2(input,fen,false,chess960);}
   static fromMoves2(input:Uint16Array|Uint8Array,fen?:string,checked=true,chess960=false):Board96{
