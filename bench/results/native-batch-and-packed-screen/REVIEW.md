@@ -72,3 +72,39 @@ Previous exact retained-state, cold and real workflow evidence remains linked at
 https://github.com/forceply/gigachess/blob/7ccb9522be02233e63f3e904538c9b21a5b871d4/bench/results/signed-transfer-and-replay-stage/REVIEW.md.
 The constructor/clone gains are genuine but not sufficient to justify a
 confirmed Safari real Move2 regression. No source admission.
+
+### Calibrated exact batch repeat: provisional integration ACCEPT (not release)
+
+[52420561992](https://github.com/forceply/gigachess/actions/runs/52420561992)
+5/5, evidence commit 8d26b2b9b63cd71edd1c962581e6a45aad27fc94, identical
+runtime tree9c1176b. All output digest and raw hashes verified.
+
+| Complete lane | Linux x64 Node22 | Linux x64 Node24 | Linux ARM64 Node24 |
+|---|---:|---:|---:|
+| Endpoint wall | .961 [.849,1.087] | 1.065 [.872,1.300] | 1.142 [.965,1.353] |
+| Endpoint CPU | .930 [.779,1.111] | 1.089 [1.031,1.150] | 1.091 [1.046,1.139] |
+| Compile + checked replay wall | 1.017 [.918,1.128] | 1.065 [.953,1.189] | 1.113 [.996,1.243] |
+| Compile + checked replay CPU | .967 [.843,1.109] | 1.042 [.956,1.135] | 1.088 [1.049,1.128] |
+| Legacy endpoint wall | 1.014 [.988,1.041] | 1.072 [.959,1.197] | 1.019 [.910,1.141] |
+| Canonical + checked replay wall | .967 [.938,.998] | 1.006 [.894,1.131] | .979 [.885,1.083] |
+
+Chromium real endpoint 1.055 [1.050,1.061], WebKit 1.054 [1.021,1.088];
+compile+second checked replay 1.041 [1.031,1.051] and 1.033 [1.000,1.067].
+All samples nonzero, calibrated up to 65,536 repetitions; pure FEN neutral
+inconclusive. Chrome legacy endpoint .972 [.956,.988], canonical checked
+.966 [.958,.973] (B/B null 1.064), other old lanes no material confirmed loss.
+Node22 canonical output old lane ~3.3% slower wall, CPU neutral; peak RSS
+83.59→87.63MiB (+4.8%), while new endpoint peak73.59→73.16MiB and compile
+82.22→81.58MiB. Node24 cold root .971 [.948,.994] (~2.9% adverse), ready
+.984 inconclusive; all other old hot/cold/ready guards lack confirmed ≥5% loss.
+ARM endpoint p95 .106→.090ms and peak79.73→78.99MiB, compile p95 .148→.137 and
+peak88.80→87.06MiB. Retained memory snapshots and absolute timing in raw archive.
+
+Decision: recommend **provisional** integration only after exact v3 disposition,
+with full integrated six-platform and two-browser correctness, raw matched
+developer endpoints and standard old guards. Existing published contracts
+remain unchanged; no claim of speedup on every workload/runtime and no silent
+waiver of smaller observed adverse cells. A separate certified reverse-SAN
+geometry experiment (e4c2322c6b11e2a6c581c094fa58b35fb30931f9,
+[52421035031](https://github.com/forceply/gigachess/actions/runs/52421035031))
+compares against this exact batch source; it is not yet admitted.
