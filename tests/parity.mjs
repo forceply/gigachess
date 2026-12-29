@@ -187,7 +187,7 @@ try {
   const lead = pcParsePgn('{intro} 1. e4 e5 ({lead} 1... c5) *');
   const first = lead.ok ? lead.value.moves[0] : undefined;
   check("lead comment parsed as startingComments", JSON.stringify(first?.startingComments) === '["intro"]' && first?.comments.length === 0);
-  check("lead comments written before the move", lead.ok && pcMakePgn(lead.value).split("\n").pop() === "{intro} 1. e4 e5 ({lead} 1. c5) *");
+  check("lead comments written before the move", lead.ok && pcMakePgn(lead.value).split("\n").pop() === "{intro} 1. e4 e5 ({lead} 1... c5) *");
 }
 
 console.log("== 6. En-passant FEN policy (chessops-compatible + strict option) ==");
