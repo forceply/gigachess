@@ -31,7 +31,7 @@ applications, and native Board96 APIs for new code.
 
 Across five complete matched workflows on six Node 22/24 configurations
 (Linux, Windows, macOS; x64/ARM64), the exact 0.10.0 candidate's native
-source won all 30 comparisons against each external reference and its own
+source won all 30 comparisons with 95% confidence against each external reference and its own
 adapter. Equal-workflow geometric mean:
 
 | Reference | Native vs reference | Native vs compatible adapter |
@@ -50,13 +50,45 @@ and specific primitives remain distinct tradeoffs; see the
 [full qualification](docs/QUALIFICATION-v0.10.0.md) and
 [migration guide](docs/MIGRATION-v0.10.0.md). No universal fastest claim.
 
-## GigaChess 0.9.0: switch imports, keep your API
+## Historical GigaChess 0.9.0: native speed, familiar APIs
 
 Build chess apps with familiar APIs, exceptional throughput and no required
 WebAssembly or native binaries. GigaChess is MIT-licensed and ships **zero
 runtime dependencies**, so it is straightforward to integrate in open-source
 and commercial applications. Pick the native Board96 API for maximum control,
 or one of the two compatibility adapters for supported existing workflows.
+
+### Native Board96: measured competitive performance
+
+On six completed Linux, Windows and macOS Node.js 22/24 configurations
+(x64/ARM64), the **published GigaChess 0.9.0** native API matched all
+**120/120** workload/configuration output checks against chess.js 1.4.0 and
+chessops 0.15.2. Across these 20 standard-chess end-product workloads:
+
+- **120/120 nominal wins against chess.js** (119 conclusive).
+- **104/120 nominal wins against chessops** (100 conclusive).
+
+| Matched logical end product | vs chess.js 1.4.0 | vs chessops 0.15.2 |
+|---|---:|---:|
+| Construct + render FEN | **3.96–5.48×** | **2.59–3.74×** |
+| Complete legal SAN list | **9.83–16.53×** | **3.12–4.44×** |
+| Checked eight-ply SAN replay + FEN | **92.82–107.01×** | **2.89–3.40×** |
+| Checked real-game SAN replay (256 games) | **110.11–142.69×** | **2.58–3.19×** |
+| Exact perft depth 2 | **62.89–74.60×** | **4.57–5.42×** |
+| Mixed move/FEN/status/projection workflow | **166.98–174.21×** | **2.51–2.98×** |
+
+Ranges are minimum–maximum paired geometric point ratios across the six
+configurations, not confidence intervals. A nominal win exceeds 1×; a
+conclusive win is ≥1.05× with paired 95% lower confidence bound >1×.
+The comparison uses complete logical outputs, not packed counts against
+object lists. Reference API overhead is part of these end-product
+measurements (e.g., chess.js history and verbose move objects); they are
+not isolated algorithm benchmarks. Chessops is faster in repeated
+single-origin and all-destination output workloads; cold root import is
+slower than either reference. Browser and nonstandard-variant native
+performance are not established by this matrix.
+
+[Complete native 0.9.0 report, limitations and raw evidence](docs/BENCHMARKS-v0.9.0.md) · [Hosted six-configuration run](https://github.com/forceply/gigachess/actions/runs/52369988091) · [ForcePly benchmarks](https://forceply.com/benchmarks/gigachess)
 
 ### Faster in the vast majority of matched adapter benchmarks
 
@@ -100,7 +132,7 @@ logical-position projections, exact SEE, geometry and conservative reachability.
 It uses a checked 96-byte little-endian interchange format shared with
 [GigaChess Rust](https://github.com/forceply/gigachess-rs); canonical moves2
 store moves in two bytes. JS object overhead is additional. Neither library
-requires the other. The independently qualified 0.8.0 native replay and
+requires the other. The independently qualified earlier 0.8.0 native replay and
 WASM startup comparisons remain available in the [historical report](docs/BENCHMARKS-v0.8.0.md);
 they are not 0.9.0 adapter results.
 
@@ -163,7 +195,9 @@ console.log(board.toFen());    // startpos restored
 
 ## Performance comparisons
 
-The [0.9.0 equivalent adapter benchmark qualification](docs/COMPATIBILITY-ADAPTER-QUALIFICATION.md)
+The [0.9.0 native public-API benchmark report](docs/BENCHMARKS-v0.9.0.md)
+compares the actual released package against pure JS/TS references across
+six Node.js configurations. The [0.9.0 equivalent adapter benchmark qualification](docs/COMPATIBILITY-ADAPTER-QUALIFICATION.md)
 includes corresponding reference versions, platform-specific methodology, exact
 output checks, raw evidence and nonwins. The [0.8.0 native benchmark report](docs/BENCHMARKS-v0.8.0.md)
 retains separate native pure-JS and Rust/WASM comparisons, including unfavorable
