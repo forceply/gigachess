@@ -8,7 +8,7 @@ import {resolve} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 const imp=p=>import(pathToFileURL(resolve(p)).href),sha=x=>createHash("sha256").update(typeof x==="string"?x:JSON.stringify(x)).digest("hex");
 const candidate=process.env.CANDIDATE_DIST??"dist",root=process.env.PEER_ROOT??"tmp/native-pack/node_modules";
-const family=process.env.WORKFLOW_FAMILY??"chessjs",keys=["native","adapter","reference"],blocks=12;
+const family=process.env.WORKFLOW_FAMILY??"chessjs",baseline=process.env.WORKFLOW_BASELINE_DIST,keys=["native","adapter","reference",...(baseline?["baseline-native","baseline-adapter"]:[])],blocks=12;
 const start="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const fens=[start,"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1","8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1","4k3/P7/8/8/8/8/7p/4K3 w - - 0 1","4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1","4k3/8/8/8/4r3/8/4R3/4K3 w - - 0 1"];
 const sq=n=>"abcdefgh"[n&7]+(1+(n>>>3)),idx=s=>"abcdefgh".indexOf(s[0])+8*(Number(s[1])-1);
@@ -30,8 +30,10 @@ function fenFromFields(f){
 }
 const records=fens.map(fieldsFromFen);
 async function api(kind){
+ const useBaseline=kind.startsWith("baseline-"),active=useBaseline?baseline:candidate;
+ if(useBaseline)kind=kind.slice(9);
  if(kind==="native"){
-  const N=await imp(resolve(candidate,"index.js")),B=N.Board96;
+  const N=await imp(resolve(active,"index.js")),B=N.Board96;
   // Ready-state throughput, initialization also separately timed by cold standard suite.
   // All arms may initialize their own public tables before warm measurement.
   await Promise.all([N.ensureMagicTablesLoaded(),N.ensureZobristLoaded()]);
@@ -41,15 +43,15 @@ async function api(kind){
   return {new:f=>B.fromFen(f),fen:p=>p.toFenWithLegalEp(),list,map,move,replayEndpoint:B.fromSanMoves?tokens=>B.fromSanMoves(tokens):undefined,compileEndpoint:B.compileSanMoves?tokens=>B.compileSanMoves(tokens):undefined,compile:(p,s)=>{const w=p.parseSan(s);assert(w!==null);p.playTrusted(w);return w;},replaySan:(p,s)=>{const w=p.parseSan(s);assert(w!==null);p.playTrusted(w);},beforeUndo:p=>p.clone(),undo:(p,b)=>{p.unmakeMove(b);return p;},snapshot:p=>p.clone(),restore:s=>s.clone(),finishSaved:saved=>B.fromMoves2Checked(saved instanceof Uint16Array?saved:Uint16Array.from(saved)),fromFields:f=>B.fromFields({...f,bitboards:Uint32Array.from(f.bitboards),castleRooks:f.castleRooks.map(r=>r===null?undefined:r)}),masks:p=>{const out=new Uint32Array(16);p.readBitboardsInto(out);return Array.from(out);}};
  }
  if(family==="chessjs"){
-  const {Chess:C}=await imp(kind==="adapter"?resolve(candidate,"chessjs.js"):resolve(root,"chess.js/dist/esm/chess.js"));
-  if(kind==="adapter"){const N=await imp(resolve(candidate,"index.js"));await Promise.all([N.ensureMagicTablesLoaded(),N.ensureZobristLoaded()]);}
+  const {Chess:C}=await imp(kind==="adapter"?resolve(active,"chessjs.js"):resolve(root,"chess.js/dist/esm/chess.js"));
+  if(kind==="adapter"){const N=await imp(resolve(active,"index.js"));await Promise.all([N.ensureMagicTablesLoaded(),N.ensureZobristLoaded()]);}
   const fen=p=>p.fen(),piece=(p,i)=>{const q=p.get(sq(i));return q?{role:toRole(q.type),color:q.color==="w"?1:0}:undefined;};
   const map=p=>{const out=new Map();for(let i=0;i<64;i++){const q=piece(p,i);if(q&&q.color===(p.turn()==="w"?1:0))out.set(i,new Set());}for(const m of p.moves({verbose:true}))out.get(idx(m.from)).add(idx(m.to));return [...out].map(([o,d])=>[o,[...d].sort((a,b)=>a-b)]);};
   const move=(p,s)=>{const m=p.move(s,{strict:true});assert(m);return {san:m.san,saved:{from:m.from,to:m.to,...(m.promotion?{promotion:m.promotion}:{})}};};
   return {new:f=>new C(f),fen,list:p=>p.moves().sort(),map,move,compile:(p,s)=>move(p,s).saved,replaySan:(p,s)=>{assert(p.move(s,{strict:true}));},beforeUndo:()=>undefined,undo:p=>{assert(p.undo());return p;},snapshot:p=>fen(p),restore:s=>new C(s),finishSaved:saved=>{const p=new C();for(const m of saved)assert(p.move(m));return p;},fromFields:f=>new C(fenFromFields(f)),masks:p=>Array.from(maskOf(i=>piece(p,i)))};
  }
- const base=kind==="adapter"?resolve(candidate,"chessops"):resolve(root,"chessops/dist"),{Chess:C}=await imp(resolve(base,"chess.js")),F=await imp(resolve(base,"fen.js")),S=await imp(resolve(base,"san.js"));
- if(kind==="adapter"){const N=await imp(resolve(candidate,"index.js"));await Promise.all([N.ensureMagicTablesLoaded(),N.ensureZobristLoaded()]);}
+ const base=kind==="adapter"?resolve(active,"chessops"):resolve(root,"chessops/dist"),{Chess:C}=await imp(resolve(base,"chess.js")),F=await imp(resolve(base,"fen.js")),S=await imp(resolve(base,"san.js"));
+ if(kind==="adapter"){const N=await imp(resolve(active,"index.js"));await Promise.all([N.ensureMagicTablesLoaded(),N.ensureZobristLoaded()]);}
  const fen=p=>F.makeFen(p.toSetup()),piece=(p,i)=>{const q=p.board.get(i);return q?{role:roleName.indexOf(q.role),color:q.color==="white"?1:0}:undefined;};
  const fromFen=f=>C.fromSetup(F.parseFen(f).unwrap()).unwrap();
  const map=p=>{const out=[];for(const [o,ds] of p.allDests())out.push([o,[...new Set([...ds].map(t=>normalizedTo(o,t,piece(p,o).role)))].sort((a,b)=>a-b)]);return out.sort((a,b)=>a[0]-b[0]);};
@@ -91,10 +93,10 @@ if(process.argv[2]==="worker"){
    for(const k of shuffle(keys))await recv(ps[k],{sample:true});
    for(let i=0;i<blocks;i++){const order=shuffle(keys);orders.push(order);for(const k of order)raw[k].push(await recv(ps[k],{sample:true}));assert.equal(new Set(keys.map(k=>raw[k][i].digest)).size,1,lane+" timed digest");}
    const ms=k=>raw[k].map(x=>x.ms);
-   const ratios={native_vs_reference:ci(ms("reference"),ms("native")),adapter_vs_reference:ci(ms("reference"),ms("adapter")),native_vs_adapter:ci(ms("adapter"),ms("native"))};
+   const ratios={native_vs_reference:ci(ms("reference"),ms("native")),adapter_vs_reference:ci(ms("reference"),ms("adapter")),native_vs_adapter:ci(ms("adapter"),ms("native"))};if(baseline){ratios.native_vs_baseline=ci(ms("baseline-native"),ms("native"));ratios.adapter_vs_baseline=ci(ms("baseline-adapter"),ms("adapter"));}
    result.push({name:lane,workflowsPerBlock:l.n,digest:parity[0],orders,raw,ratios});console.log(lane,JSON.stringify(ratios));
   }finally{for(const p of Object.values(ps))if(p.connected)p.send({stop:true});}
  }
- if(process.env.PARITY_ONLY!=="1")writeFileSync(process.env.WORKFLOW_REPORT,JSON.stringify({node:process.version,arch:process.arch,platform:process.platform,family,candidate:process.env.CANDIDATE_LABEL,reference:family==="chessjs"?"1.4.0":"0.15.2",corpusSha256:sha(corpus),realGames:games.length,realPlies:games.reduce((s,g)=>s+g.length,0),blocks,method:"12 randomized paired independent process/lane blocks, actual complete outputs, recorded per-invocation latencies and process memory snapshots (not exact allocation counts); initialization outside warm; tokenization outside; conversion+replay twice timed including input conversion; shared logical masks only; native binary peer N/A",result},null,2)+"\n");
+ if(process.env.PARITY_ONLY!=="1")writeFileSync(process.env.WORKFLOW_REPORT,JSON.stringify({node:process.version,arch:process.arch,platform:process.platform,family,candidate:process.env.CANDIDATE_LABEL,baseline:process.env.WORKFLOW_BASELINE_LABEL,reference:family==="chessjs"?"1.4.0":"0.15.2",corpusSha256:sha(corpus),realGames:games.length,realPlies:games.reduce((s,g)=>s+g.length,0),blocks,method:"12 randomized paired independent process/lane blocks, actual complete outputs, recorded per-invocation latencies and process memory snapshots (not exact allocation counts); initialization outside warm; tokenization outside; conversion+replay twice timed including input conversion; shared logical masks only; native binary peer N/A",result},null,2)+"\n");
 }
 
