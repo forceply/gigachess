@@ -108,3 +108,24 @@ waiver of smaller observed adverse cells. A separate certified reverse-SAN
 geometry experiment (e4c2322c6b11e2a6c581c094fa58b35fb30931f9,
 [52421035031](https://github.com/forceply/gigachess/actions/runs/52421035031))
 compares against this exact batch source; it is not yet admitted.
+
+### Certified reverse geometry initial implementation — HOLD, not admitted
+
+[52421035031](https://github.com/forceply/gigachess/actions/runs/52421035031)
+5/5 passed, actual baseline exact checked-batch tree9c1176b, source e4c2322
+tree71a65ab. Local 1,228,424 non-pawn prior and independent generation
+queries, 208,404 pawn and 853,960 grammar, 104 batch cases passed.
+Actual calibrated browser prepared positions parser +5.0% Chromium/+18.1%
+WebKit (1.181 [1.133,1.231]); complete bulk endpoint1.073 [1.056,1.090]/
+1.056 [1.032,1.080], existing legacy endpoint1.030/1.040 confirmed.
+Native synthetic replay1.029–1.042 across Nodes confirmed. But ARM old
+Chess.js replay .929 [.904,.956] vs exact batch, x64 Node22 bulk endpoint
+.921 wall/.883 CPU inconclusive, ARM bulk .950 inconclusive. No robust
+Node complete bulk gain. Do not select the sixth-argument implementation.
+One bounded alternative restores exact prior public legal() body and uses
+private SAN-only post-geometry gate sharing castling/attacked() rules,
+source 5694b4284d020f71385f42a6d3138cf6609cca00,
+tree9ffb3f0e234e267168d2eb4db3c0b7782354a15e, same complete local tests.
+[52422525564](https://github.com/forceply/gigachess/actions/runs/52422525564)
+pending exact batch comparison. No admission unless material gains and
+old ARM Chess.js and general warm/cold/browser guard repaired.
