@@ -1,0 +1,104 @@
+name: Trusted native endpoint narrower ordinary kernel
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/native-trusted-endpoint-narrow]
+permissions:
+  contents: read
+jobs:
+  node:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact fallback and pinned corpus tokenizer
+        shell: bash
+        run: |
+          git fetch --depth=1 origin 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4
+          mkdir -p tmp/native-pack tmp/end-evidence tmp/v2-src
+          git rev-parse HEAD > tmp/end-evidence/commit.txt
+          git rev-parse HEAD:src > tmp/end-evidence/runtime-tree.txt
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/end-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+      - name: Full correctness and exact special endpoint branches
+        shell: bash
+        run: |
+          npm test | tee tmp/end-evidence/npm-test.txt
+          npm run test:board96 | tee tmp/end-evidence/board96.txt
+          node tests/native-trusted-endpoint-narrow.mjs | tee tmp/end-evidence/narrow.txt
+      - name: 256 actual real-game endpoints, conversion-inclusive and unchanged checked/observable
+        env:
+          BATCH_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          BATCH_REPORT: tmp/end-evidence/trusted-endpoint.json
+        run: node bench/bench-native-trusted-endpoint.mjs
+      - name: Old public warm and cold actual useful guard
+        shell: bash
+        env:
+          WARM_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          WARM_REPORT: tmp/end-evidence/warm.json
+          COLD_ARMS: '{"baseline":"tmp/v2-src/dist","baseline2":"tmp/v2-src/dist","candidate":"dist","candidate2":"dist"}'
+          COLD_REPORT: tmp/end-evidence/cold.json
+          COLD_CASES: index.js,core.js
+          COLD_BLOCKS: '12'
+        run: |
+          node bench/bench-cold-startup-warm-guard.mjs
+          node bench/bench-cold-startup-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trusted-endpoint-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/end-evidence
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: {browser: [chromium, webkit]}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact baseline and pinned corpus tokenizer
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/end-evidence tmp/v2-src tmp/browser-tools
+          git rev-parse HEAD:src > tmp/end-evidence/runtime-tree.txt
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npx --no-install tsc -p tsconfig.build.json
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/end-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/browser-tools --no-audit --no-fund playwright@1.52.0
+          tmp/browser-tools/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - name: Actual browser trusted endpoint and conversion, checked and old guard
+        env:
+          BROWSER: ${{ matrix.browser }}
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          REPLAY_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          STAGE_LANES: real-moves2-trusted,real-moves2-checked,real-san-convert-and-trusted-replay,real-san-convert-and-checked-replay,real-san-replay-endpoint,real-san-history-variation
+          REPLAY_REPORT: tmp/end-evidence/browser.json
+        run: node bench/bench-board96-replay-stages-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trusted-endpoint-${{ matrix.browser }}
+          path: tmp/end-evidence
+

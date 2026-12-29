@@ -1,0 +1,3 @@
+- [x] Implement bounded narrow trusted endpoint reuse and retain special fallback, exact 440 local checks.
+- [ ] Complete hosted real trusted endpoint/actual conversion, checked/observable guard and both browsers; independently review.
+- [ ] Full selected integrated qualification; no publication.

@@ -566,6 +566,20 @@ export class Board96 {
     w[17]=(1-side)<<16;w[18]=ep|(half<<16);
     if(!side)w[19]=(w[19]&0xffff0000)|minClock((w[19]&65535)+1);
   }
+  /** Trusted endpoint-only words: ordinary no-rights moves can reuse the
+   * certified position kernel after deriving role/capture from the live board.
+   * Null, promotion, castling-rights and en-passant take the original transition.
+   * No intermediate cache is observable; checked/observer paths never use this. */
+  private trustedEndpointMove(word:number):void{
+    const w=this.words;
+    if(word>=4096||(w[17]>>>24)!==0){this.transition(word,-1,false);return;}
+    const from=word&63,to=(word>>>6)&63,role=roleAt(w,from),side=byte(w,70);
+    if(role===0&&to===(w[18]&255)&&(from&7)!==(to&7)){
+      this.transition(word,role,false);return;
+    }
+    const opp=O+2*(1-side),victim=((w[opp]&lo[to])|(w[opp+1]&hi[to]))?roleAt(w,to):7;
+    this.positionTransition(word,role|(victim<<3));
+  }
   /** Own and check the exact stream against this exact start once. No
    * external input, observer or returned board can mutate the proof. */
   static admitReplay(input:Uint16Array|Uint8Array,fen=INITIAL_FEN,variant?:Variant):ValidatedReplay{
@@ -706,6 +720,7 @@ export class Board96 {
     // Endpoint-only trusted replay never exposes intermediate caches.
     // Checked replay still maintains checkers for every legality decision.
     const deferHash=checked&&input.byteLength>=48,deferCaches=!checked&&input.byteLength>=48;
+    if(deferCaches)b.hashReady=false;
     // Numeric words and aligned LE views retain their original hot loop.
     if(input instanceof Uint16Array||(nativeLE&&!(input.byteOffset&1))){
       const words=input instanceof Uint16Array?input:new Uint16Array(input.buffer,input.byteOffset,input.byteLength/2);
@@ -715,7 +730,8 @@ export class Board96 {
           if(!legal(w,w,word,role))throw Error("moves2: illegal move at ply "+(i+1));
           b.transition(word,role,true,!deferHash);
         }
-      }else for(let i=0;i<words.length;i++)b.transition(words[i],-1,!deferCaches);
+      }else if(deferCaches){for(let i=0;i<words.length;i++)b.trustedEndpointMove(words[i]);}
+      else for(let i=0;i<words.length;i++)b.transition(words[i],-1);
     }else{
       const view=new DataView(input.buffer,input.byteOffset,input.byteLength);
       if(checked){
@@ -724,7 +740,8 @@ export class Board96 {
           if(!legal(w,w,word,role))throw Error("moves2: illegal move at ply "+(i/2+1));
           b.transition(word,role,true,!deferHash);
         }
-      }else for(let i=0;i<view.byteLength;i+=2)b.transition(view.getUint16(i,true),-1,!deferCaches);
+      }else if(deferCaches){for(let i=0;i<view.byteLength;i+=2)b.trustedEndpointMove(view.getUint16(i,true));}
+      else for(let i=0;i<view.byteLength;i+=2)b.transition(view.getUint16(i,true),-1);
     }
     if(deferCaches)b.refresh();
     else if(deferHash&&z.zobristTablesLoaded())b.ensureHash();
