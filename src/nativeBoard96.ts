@@ -101,7 +101,7 @@ export function castleLegal(w:Uint32Array,m:Uint32Array,side:number,from:number,
   const final={lo:(o.lo&~(lo[from]|lo[to]))|lo[rt]|lo[kt],hi:(o.hi&~(hi[from]|hi[to]))|hi[rt]|hi[kt]};
   return !attacked(w,kt,1-side,final);
 }
-function legal(w:Uint32Array,m:Uint32Array,word:number,knownRole=-1,reverseGeometryKnown=false):boolean{
+function legal(w:Uint32Array,m:Uint32Array,word:number,knownRole=-1):boolean{
   if(!Number.isInteger(word)||word<0||word>65535)return false;
   if(word===65535)return !(w[C]|w[C+1]);
   const side=byte(m,70),enemy=1-side,own=O+2*side,opp=O+2*enemy,from=word&63,to=(word>>>6)&63,promo=word>>>12;
@@ -127,12 +127,25 @@ function legal(w:Uint32Array,m:Uint32Array,word:number,knownRole=-1,reverseGeome
         if(!((w[opp]&w[P]&lo[removed])|(w[opp+1]&w[P+1]&hi[removed])))return false;
       }
     }
-  }else if(!reverseGeometryKnown){
+  }else{
     const at=role===1?a.knightAttacks(from):role===2?a.bishopAttacks(from,o):role===3?a.rookAttacks(from,o):role===4?a.queenAttacks(from,o):a.kingAttacks(from);
     if(!hit(at,to))return false;
   }
   if(role!==5&&!ep&&!(w[C]|w[C+1])){const i=(ks<<6)|from;if(!(a.LINE_RAY_LO[i]|a.LINE_RAY_HI[i]))return true;}
   return !attacked(w,role===5?to:ks,enemy,{lo:(o.lo&~(lo[from]|lo[removed]))|lo[to],hi:(o.hi&~(hi[from]|hi[removed]))|hi[to]},removed);
+}
+
+/** Private SAN-only proof: own origin/role and symmetric non-pawn attack
+ * geometry are certified by the reverse resolver under this exact occupancy.
+ * Lexical parser has excluded non-pawn promotion; no public move passes here.
+ * Reuse castling and attacked() rules; keep the public legal() function exact. */
+function legalSanNonPawnReverse(w:Uint32Array,side:number,role:number,from:number,to:number,o:SquareSet):boolean{
+  if(from===to)return false;
+  if(role===5){const i=castleIndex(w,side,from,to);if(i>=0)return castleLegal(w,w,side,from,to,i);}
+  const enemy=1-side,own=O+2*side,opp=O+2*enemy,ks=byte(w,64+side);
+  if((w[own]&lo[to])|(w[own+1]&hi[to])|(w[opp]&w[K]&lo[to])|(w[opp+1]&w[K+1]&hi[to]))return false;
+  if(role!==5&&!(w[C]|w[C+1])){const i=(ks<<6)|from;if(!(a.LINE_RAY_LO[i]|a.LINE_RAY_HI[i]))return true;}
+  return !attacked(w,role===5?to:ks,enemy,{lo:(o.lo&~(lo[from]|lo[to]))|lo[to],hi:(o.hi&~(hi[from]|hi[to]))|hi[to]},to);
 }
 
 const ownedMoveScratch96=new Uint16Array(256);
@@ -969,7 +982,7 @@ export class Board96 {
         // reverse attack on the destination under this exact occupancy.
         // Pawn directions, EP and all non-geometric legality gates remain
         // checked. No caller-controlled move can assert this proof.
-        if(legal(w,w,word,role,role!==0)){
+        if(role===0?legal(w,w,word,role):legalSanNonPawnReverse(w,side,role,from,to,o)){
           if(unique===-1)unique=word;
           else {if(!all)return -1; if(matches)matches.push(word);else matches=[unique,word];}
         }
