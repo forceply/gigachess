@@ -1,3 +1,3 @@
 - [x] Implement additive direct native legalSanMoves and exact all-origin parity, ownership, reentrant and exception tests.
-- [ ] Qualify exact useful output, baseline duplicate controls, old API, actual adapter/reference, cold/warm guard.
+- [x] Qualify exact useful output, baseline duplicate controls, old API, actual adapter/reference, cold/warm guard.
 - [ ] Independent review and full selected integrated qualification; no publication.
