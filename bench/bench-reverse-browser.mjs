@@ -21,7 +21,7 @@ const browser=await playwright[browserName].launch({headless:true,...(process.en
 const pages={},bundleBytes={};
 try{
   for(const label of order()){
-    const endpoint=resolve(arms[label],"squareSet.js");
+    const endpoint=resolve(arms[label],label==="reference"?"squareSet.js":"chessops/squareSet.js");
     const code=`
 import {SquareSet} from ${JSON.stringify(endpoint)};
 const sets=Array.from({length:64},(_,i)=>new SquareSet((0x9e3779b9*(i+1))|0,(0x811c9dc5*(i+3))|0));
