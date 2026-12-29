@@ -5,6 +5,7 @@ import type { Result, PgnError } from "./types.js";
 import { Err, Ok } from "./types.js";
 import { Board96, type Variant } from "./nativeBoard96.js";
 import { assertStableMoves2 } from "./packedMove.js";
+import { formatPgnComment, pgnStartNumbering } from "./pgnFormat.js";
 
 export type PgnMove = {
   san: string;
@@ -307,37 +308,39 @@ export function makePgn(tree: GameTree): string {
   }
   if (tree.headers.size > 0) out += "\n";
   // movetext
-  out += makeMovetext(tree.moves, tree.headers.get("Result") ?? "*");
+  const { turn, moveNo } = pgnStartNumbering(tree.headers.get("FEN"));
+  out += makeMovetext(tree.moves, tree.headers.get("Result") ?? "*", turn, moveNo);
   return out;
 }
 
-function makeMovetext(moves: PgnMove[], result: string): string {
+function makeMovetext(
+  moves: PgnMove[], result: string, turn: "w" | "b", moveNo: number,
+): string {
   let s = "";
+  const offset = turn === "b" ? 1 : 0;
   for (let idx = 0; idx < moves.length; idx++) {
     const mv = moves[idx];
-    // For simplicity, we omit move numbers and just output SAN with spacing
-    // But we need to handle that variations may need numbers? We'll just output without numbers for tolerance
-    // However to be more PGN compliant, we could add move numbers for white moves: if idx %2==0, emit number
-    // For mainline, white moves are even idx (0,2,4...), black odd
-    // We'll emit numbers for white only, as "1. e4 e5 2. Nf3"
-    // This is more standard and still tolerant when re-parsed
+    const ply = idx + offset;
     if (mv.startingComments && mv.startingComments.length > 0) {
-      for (const c of mv.startingComments) s += `{${c}} `;
+      for (const c of mv.startingComments) s += formatPgnComment(c) + " ";
     }
-    if (idx % 2 === 0) {
-      const num = Math.floor(idx / 2) + 1;
-      s += `${num}. `;
-    }
+    if (ply % 2 === 0) s += (Math.floor(ply / 2) + moveNo) + ". ";
+    else if (idx === 0) s += moveNo + "... ";
     s += mv.san;
     if (mv.nags.length > 0) {
       for (const nag of mv.nags) s += ` $${nag}`;
     }
     if (mv.comments.length > 0) {
-      for (const c of mv.comments) s += ` {${c}}`;
+      for (const c of mv.comments) s += " " + formatPgnComment(c);
     }
     if (mv.variations.length > 0) {
+      // A RAV replaces this move, so its first ply has this move's side
+      // and fullmove number, not the position after the move. The trailing
+      // newline of a final semicolon comment must survive before ')'.
+      const branchTurn = ply % 2 === 0 ? "w" : "b";
+      const branchMoveNo = Math.floor(ply / 2) + moveNo;
       for (const v of mv.variations) {
-        s += ` (${makeMovetext(v.moves, "").trim()})`;
+        s += ` (${makeMovetext(v.moves, "", branchTurn, branchMoveNo)})`;
       }
     }
     if (idx < moves.length - 1) s += " ";

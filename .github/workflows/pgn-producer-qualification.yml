@@ -1,0 +1,57 @@
+name: PGN producer interoperability and paired performance
+on:
+  push:
+    branches: [fix/pgn-producer-context]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pgn:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+        node: [22.x, 24.x]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Fetch exact independent registry artifacts (qualification only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pgnvault-oracle" "$RUNNER_TEMP/published" "$RUNNER_TEMP/candidate-copy" evidence
+          npm pack pgnvault@0.4.2 --pack-destination "$RUNNER_TEMP/pgnvault-oracle" --json > evidence/oracle-pack.json
+          npm pack gigachess@0.10.0 --pack-destination "$RUNNER_TEMP/published" --json > evidence/published-pack.json
+          node --input-type=module - "$RUNNER_TEMP/pgnvault-oracle/pgnvault-0.4.2.tgz" "$RUNNER_TEMP/published/gigachess-0.10.0.tgz" <<'JS'
+          import {createHash} from 'node:crypto';import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';
+          for (const [file,expected] of [[process.argv[2],'sha512-FIeOlh1FLYLsk0aW9Ia+74HLa0Tf52TVOt8+6u743nSfsS32wVtT3UVSpS02TFoUghtyaqEBGBElxRv3oVh03w=='],[process.argv[3],'sha512-G72HuYmtN1mDOTSOQW911IXoriERViwhKcxg2p7D6EbesDg79EfrdKIZHX63+jSvM4aXBfLt3EFrVBSZNMQtYg==']]) assert.equal('sha512-'+createHash('sha512').update(readFileSync(file)).digest('base64'),expected);
+          JS
+          tar -xzf "$RUNNER_TEMP/pgnvault-oracle/pgnvault-0.4.2.tgz" -C "$RUNNER_TEMP/pgnvault-oracle"
+          tar -xzf "$RUNNER_TEMP/published/gigachess-0.10.0.tgz" -C "$RUNNER_TEMP/published"
+          cp -a "$RUNNER_TEMP/published/package" "$RUNNER_TEMP/published/a2"
+          cp -a dist "$RUNNER_TEMP/candidate-copy/dist"
+          printf '{"type":"module"}\n' > "$RUNNER_TEMP/candidate-copy/package.json"
+          git rev-parse HEAD > evidence/commit.txt
+          git rev-parse HEAD:src > evidence/source.txt
+      - name: Exact self-roundtrip, published defect reproduction, and strict PgnVault oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          PGNVAULT_ENTRY="$RUNNER_TEMP/pgnvault-oracle/package/pkg/node.js" PUBLISHED_GIGACHESS_ENTRY="$RUNNER_TEMP/published/package/dist/index.js" node tests/pgn-producer-strict-oracle.mjs | tee evidence/strict-oracle.txt
+      - name: Actual equal-output writer and parser paired measurements
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --expose-gc bench/compact-core/pgn-producer-paired.mjs A1="$RUNNER_TEMP/published/package/dist" A2="$RUNNER_TEMP/published/a2/dist" B1="$PWD/dist" B2="$RUNNER_TEMP/candidate-copy/dist" > evidence/paired.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pgn-producer-${{ matrix.os }}-node-${{ matrix.node }}
+          path: evidence/

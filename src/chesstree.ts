@@ -6,6 +6,7 @@
 // Not part of the third-party baseline; MIT like the rest of gigachess.
 import { Board96, type Variant } from "./nativeBoard96.js";
 import { parsePgn, type GameTree as CoreGameTree, type PgnMove } from "./pgn.js";
+import { formatPgnComment, pgnStartNumbering } from "./pgnFormat.js";
 import { NULL_MOVE_SAN, NULL_MOVE_UCI, nullMove } from "./packedMove.js";
 const isNullMoveSan=(s:string)=>s==="--"||s==="Z0";
 
@@ -614,7 +615,7 @@ function emitFrom(list: TreeNode[], idx: number, state: NumberingState, tokens: 
   const san = node.san;
   // A pass is emitted as `--` — it is a real ply, so dropping it (the old
   // behavior) desynchronized the numbering of every following token.
-  for (const c of node.startingComments ?? []) tokens.push("{" + c.text + "}");
+  for (const c of node.startingComments ?? []) tokens.push(formatPgnComment(c.text));
   if (san !== undefined) {
     if (state.turn === "w") tokens.push(state.moveNo + ".");
     else if (state.needNumber) tokens.push(state.moveNo + "...");
@@ -625,7 +626,7 @@ function emitFrom(list: TreeNode[], idx: number, state: NumberingState, tokens: 
       if (nag !== undefined) tokens.push("$" + nag);
     }
   }
-  for (const c of node.comments ?? []) tokens.push("{" + c.text + "}");
+  for (const c of node.comments ?? []) tokens.push(formatPgnComment(c.text));
   if (san !== undefined) advanceState(state);
   for (let j = idx + 1; j < list.length; j++) {
     const inner: NumberingState = { ...stateBefore, needNumber: true };
@@ -644,15 +645,12 @@ function renderSection(nodes: TreeNode[], state: NumberingState): string {
 }
 
 function numberingFromFen(fen: string): NumberingState {
-  const parts = fen.split(/\s+/);
-  const turn = parts[1] === "b" ? "b" : "w";
-  const moveNo = parseInt(parts[5] ?? "1", 10) || 1;
-  return { turn, moveNo, needNumber: true };
+  return pgnStartNumbering(fen);
 }
 
 function renderMovetext(root: TreeNode, game: Game): string {
   const state = numberingFromFen(root.fen);
-  const intro = (root.comments ?? []).map((c) => "{" + c.text + "}");
+  const intro = (root.comments ?? []).map((c) => formatPgnComment(c.text));
   const body = renderSection(root.children, state);
   const moves = [...intro, body].filter(Boolean).join(" ");
   const result = game.result ?? "*";
@@ -675,7 +673,7 @@ export const pgnExport = {
     return headers.join("\n") + "\n\n" + renderMovetext(root, game);
   },
 
-  /** Renders a node list as a one-line PGN mainline (no result token). */
+  /** Renders a node list as PGN mainline (no result token; line comments terminate at a newline). */
   renderVariationPgn(game: Game, nodeList: TreeNode[]): string {
     if (nodeList.length === 0) return "";
     const root = nodeList[0].san === undefined ? nodeList[0] : { id: "", ply: 0, fen: nodeList[0].fen, uci: "", children: nodeList };
@@ -692,7 +690,7 @@ export const pgnExport = {
       tokens.push(san);
       state.needNumber = false;
       advanceState(state);
-      for (const c of node.comments ?? []) tokens.push(`{${c.text}}`);
+      for (const c of node.comments ?? []) tokens.push(formatPgnComment(c.text));
     }
     return `${headers.join("\n")}\n\n${tokens.join(" ")}`;
   },
