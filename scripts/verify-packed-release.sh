@@ -18,7 +18,7 @@ const lock=JSON.parse(readFileSync('package-lock.json','utf8')).packages['node_m
 assert.equal(lock.version,process.env.VERSION);
 assert.equal(lock.integrity,process.env.INTEGRITY);
 assert.deepEqual(manifest.dependencies??{},{});
-for(const file of ['README.md','LICENSE','CHANGELOG.md','docs/MIGRATION-v0.9.0.md','docs/COMPATIBILITY-ADAPTER-QUALIFICATION.md','THIRD_PARTY_NOTICES.md'])readFileSync('node_modules/gigachess/'+file);
+for(const file of ['README.md','LICENSE','CHANGELOG.md','docs/MIGRATION-v0.9.0.md','docs/MIGRATION-v0.10.0.md','docs/QUALIFICATION-v0.10.0.md','docs/COMPATIBILITY-ADAPTER-QUALIFICATION.md','THIRD_PARTY_NOTICES.md'])readFileSync('node_modules/gigachess/'+file);
 for(const name of ['gigachess','gigachess/fast','gigachess/core']){
   const m=await import(name);
   assert.equal(m.Board.fromFen().legalMoves().length,20);

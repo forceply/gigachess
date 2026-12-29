@@ -22,6 +22,34 @@
 
 ---
 
+## GigaChess 0.10.0: native-first complete workflows
+
+The native API is designed for full chess application work: game replay,
+history navigation, interactive position/move queries and logical position
+processing. Use familiar compatibility adapters when migrating existing
+applications, and native Board96 APIs for new code.
+
+Across five complete matched workflows on six Node 22/24 configurations
+(Linux, Windows, macOS; x64/ARM64), the exact 0.10.0 candidate's native
+source won all 30 comparisons against each external reference and its own
+adapter. Equal-workflow geometric mean:
+
+| Reference | Native vs reference | Native vs compatible adapter |
+|---|---:|---:|
+| chess.js 1.4.0 | **50.44×** | **3.02×** |
+| chessops 0.15.2 | **3.49×** | **2.26×** |
+
+For 256 real chess games, the representative Linux x64 Node24 run replayed
+approximately 13,000 games/s with native Board96. The tested workload
+includes checked SAN replay and the complete final logical position,
+with PGN tokenization and table initialization outside warm timing.
+
+The compatible chessops facade also won 144/144 nominal matched warm
+cells (136 confirmed). Cold import, independent mutable board construction,
+and specific primitives remain distinct tradeoffs; see the
+[full qualification](docs/QUALIFICATION-v0.10.0.md) and
+[migration guide](docs/MIGRATION-v0.10.0.md). No universal fastest claim.
+
 ## GigaChess 0.9.0: switch imports, keep your API
 
 Build chess apps with familiar APIs, exceptional throughput and no required

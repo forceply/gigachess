@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.10.0] - 2026-12-29
+
+### Added
+- Native complete owned SAN move lists via `legalSanMoves(board, from?)` and direct descending square arrays.
+- Native complete origin-indexed destination projections and independently owned results, without a second rules engine.
+
+### Changed
+- Optimized SAN token resolution, Chess.js-compatible game operations and Chessops-compatible square operations; lazy streaming descending iterator retains iterator protocol, reentrancy and mutable source timing.
+- Smaller startup dependency graph and deterministic canonical geometry initialization; no runtime dependency or WebAssembly.
+- Board96 v1, moves2 encoding, explicit variant and Polyglot remain stable. Checked and observable replay semantics unchanged.
+
+### Fixed
+- Infer Chess960 only from active castling geometry when no explicit variant is supplied; a moved inactive king no longer misclassifies otherwise standard FEN.
+
+### Qualification
+- Six Node 22/24 configurations, Chromium and WebKit; all matched output digests and 144/144 official quick gates passed.
+- Original five complete developer workflows × six configurations, exact compiled candidate vs pinned chess.js 1.4.0 and chessops 0.15.2: 30/30 confirmed wins per peer, geometric unique-workflow mean 50.439× and 3.491×. Results vs own adapter 3.015× and 2.260×. Warm native and facade startup/ownership tradeoffs disclosed in the qualification notes.
+- Latest chessops facade 144/144 nominal matched warm cells (136 confirmed); native 117/132 nominal and confirmed. These are bounded measured workloads, not a universal fastest claim.
+- [Migration](docs/MIGRATION-v0.10.0.md) · [Qualification](docs/QUALIFICATION-v0.10.0.md).
+
 ## [0.9.0] - 2026-12-28
 
 ### Changed
