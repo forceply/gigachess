@@ -176,11 +176,8 @@ export class SquareSet implements Iterable<Square> {
       hi = (hi ^ lsb) >>> 0;
     }
   }
-  *reversed(): Iterable<Square> {
-    let hi=this.hi,lo=this.lo;
-    while(hi){const c=Math.clz32(hi);yield 63-c;hi^=0x80000000>>>c;}
-    while(lo){const c=Math.clz32(lo);yield 31-c;lo^=0x80000000>>>c;}
-  }
+  /** Lazy descending traversal; the returned Iterable owns its iteration state. */
+  reversed(): Iterable<Square> { return new DescendingIterator(this); }
 }
 
 // The public adapter stores signed int32 halves, so retain that domain
@@ -197,3 +194,42 @@ function countSignedHalves(lo:number,hi:number): number {
   const both=(lo+hi)|0;
   return Math.imul((both&0x0f0f0f0f)+((both>>>4)&0x0f0f0f0f),0x01010101)>>>24;
 }
+
+// One lazy streaming state object, no materialized square array. Match
+// iterator identity, first-next snapshot, early return and thrown error.
+
+// A single owned mutable record per traversal: the wrapper stays iterable
+// even when shallow-frozen. No materialized square list or per-square extra
+// storage is allocated; only the standard next() result object is returned.
+// The public contract is Iterable<Square>, not a Generator prototype brand.
+type DescendingState={source:SquareSet|undefined;hi:number;lo:number;closed:boolean;running:boolean};
+const descendingState=Symbol();
+class DescendingIterator implements IterableIterator<Square> {
+  declare private readonly [descendingState]:DescendingState;
+  constructor(source:SquareSet){Object.defineProperty(this,descendingState,{value:{source,hi:0,lo:0,closed:false,running:false}});}
+  [Symbol.iterator]():IterableIterator<Square>{return this;}
+  next():IteratorResult<Square>{
+    const s=this[descendingState];if(!s||s.running)throw new TypeError("Generator is already running or invalid receiver");
+    if(s.closed)return {value:undefined,done:true};
+    if(s.source){
+      s.running=true;
+      try{s.hi=s.source.hi;s.lo=s.source.lo;}
+      catch(error){s.closed=true;throw error;}
+      finally{s.source=undefined;s.running=false;}
+    }
+    if(s.hi){const c=Math.clz32(s.hi);s.hi^=0x80000000>>>c;return {value:63-c,done:false};}
+    if(s.lo){const c=Math.clz32(s.lo);s.lo^=0x80000000>>>c;return {value:31-c,done:false};}
+    s.closed=true;return {value:undefined,done:true};
+  }
+  return(value?:unknown):IteratorResult<Square>{
+    const s=this[descendingState];if(!s||s.running)throw new TypeError("Generator is already running or invalid receiver");
+    s.source=undefined;s.hi=s.lo=0;s.closed=true;return {value,done:true};
+  }
+  throw(error?:unknown):IteratorResult<Square>{
+    const s=this[descendingState];if(!s||s.running)throw new TypeError("Generator is already running or invalid receiver");
+    s.source=undefined;s.hi=s.lo=0;s.closed=true;throw error;
+  }
+}
+
+// Shared intrinsic Iterator prototype (works with or without new helpers).
+Object.setPrototypeOf(DescendingIterator.prototype,Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]())));
