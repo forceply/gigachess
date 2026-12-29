@@ -2,7 +2,7 @@ name: Combined native and adapter qualification
 on:
   workflow_dispatch:
   push:
-    branches: [bench/qualify-integrated-native-adapters, bench/qualify-integrated-native-adapters-v2]
+    branches: [bench/qualify-integrated-native-adapters, bench/qualify-integrated-native-adapters-v2, bench/qualify-integrated-native-adapters-v3]
 permissions:
   contents: read
 jobs:
@@ -28,7 +28,7 @@ jobs:
       - name: Frozen source, actual release archives and exact f55 parent
         shell: bash
         run: |
-          mkdir -p tmp/native-pack tmp/combined-evidence tmp/parent-src tmp/candidate-pack tmp/frozen-v1-src
+          mkdir -p tmp/native-pack tmp/combined-evidence tmp/parent-src tmp/candidate-pack tmp/frozen-v1-src tmp/v2-src
           git rev-parse HEAD > tmp/combined-evidence/commit.txt
           git rev-parse HEAD:src > tmp/combined-evidence/runtime-tree.txt
           test "$(cat bench/combined-candidate-runtime-tree.txt)" = "$(cat tmp/combined-evidence/runtime-tree.txt)"
@@ -40,9 +40,12 @@ jobs:
           cp tmp/native-pack/package-lock.json tmp/combined-evidence/registry-lock.json
           git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
           npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
           git archive f6fc07fb9439701516d53bbaa7145505479cadd3 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/frozen-v1-src
           npx --no-install tsc -p tmp/frozen-v1-src/tsconfig.build.json
           npx --no-install esbuild tmp/parent-src/dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/parent-src/dist/fast --entry-names=index --chunk-names=[name]-[hash]
+          npx --no-install esbuild tmp/v2-src/dist/fast.js --bundle --splitting --format=esm --platform=neutral --target=es2022 --minify --outdir=tmp/v2-src/dist/fast --entry-names=index --chunk-names=[name]-[hash]
           node -e 'const p=require("./package-lock.json").packages;for(const k of ["node_modules/chess.js","node_modules/chessops"]){const q=p[k];console.log(k,q.version,q.integrity);if(q.version!==({"node_modules/chess.js":"1.4.0","node_modules/chessops":"0.15.1"})[k])process.exit(1)}' > tmp/combined-evidence/locked-reference.txt
           node -p 'JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpu:require("os").cpus()[0].model},null,2)' > tmp/combined-evidence/environment.json
       - name: Complete correctness and selected invariants
@@ -51,7 +54,7 @@ jobs:
           npm test | tee tmp/combined-evidence/npm-test.txt
           npm run test:board96 | tee tmp/combined-evidence/board96.txt
           node scripts/generate-canonical-start.mjs --check
-          for test in final-shared-boundaries native-destination-projection adapter-square-set-size native-startup-san-fen native-existence-verbose san-token-grammar chessjs-fen-history-ownership adapter-square-set-low-level cold-node-entrypoints cold-readonly-attackers native-square-iteration native-owned-state explicit-variant; do
+          for test in final-shared-boundaries native-destination-projection adapter-square-set-size native-startup-san-fen native-existence-verbose san-token-grammar chessjs-fen-history-ownership adapter-square-set-low-level cold-node-entrypoints cold-readonly-attackers native-square-iteration native-owned-state explicit-variant native-san-list adapter-reversed-streaming; do
             node "tests/$test.mjs"
           done | tee tmp/combined-evidence/targeted-tests.txt
           BASELINE_DIST=tmp/parent-src/dist CANDIDATE_DIST=dist node bench/check-chess960-sp000.mjs > tmp/combined-evidence/sp000.jsonl
@@ -105,6 +108,19 @@ jobs:
         run: |
           COMPAT_REPORT=tmp/combined-evidence/isolated-0151.json node bench/bench-compat-adapters-duplicate-controls.mjs
           CHESSOPS_REFERENCE_DIST=tmp/native-pack/node_modules/chessops/dist COMPAT_PREFIX=chessops/ COMPAT_REPORT=tmp/combined-evidence/isolated-0152.json node bench/bench-compat-adapters-duplicate-controls.mjs
+      - name: Exact v2 randomized residuals and streaming allocation
+        shell: bash
+        env:
+          BASELINE_DIST: tmp/v2-src/dist
+          CANDIDATE_DIST: tmp/candidate-pack/consumer/node_modules/gigachess/dist
+          BLOCKS: '12'
+          MINIMUM_MS: '45'
+          MAXIMUM_ITERATIONS: '200000'
+          ORDER_SEED: '713724'
+        run: |
+          COMPAT_PREFIX=chessops/ COMPAT_LANES=chessops/fen-start,chessops/fen-mixed,chessops/default-dest-count,chessops/default,chessops/dests-hot-e2,chessops/dests-mixed,chessops/all-dests,chessops/fresh-mixed-all-dests,chessops/dests-after-play,chessops/set-size,chessops/set-rbit,chessops/set-minus,chessops/set-reversed COMPAT_REPORT=tmp/combined-evidence/v2-residual-0151.json node bench/bench-compat-adapters-duplicate-controls.mjs
+          CHESSOPS_REFERENCE_DIST=tmp/native-pack/node_modules/chessops/dist COMPAT_PREFIX=chessops/ COMPAT_LANES=chessops/fen-start,chessops/fen-mixed,chessops/default-dest-count,chessops/default,chessops/dests-hot-e2,chessops/dests-mixed,chessops/all-dests,chessops/fresh-mixed-all-dests,chessops/dests-after-play,chessops/set-size,chessops/set-rbit,chessops/set-minus,chessops/set-reversed COMPAT_REPORT=tmp/combined-evidence/v2-residual-0152.json node bench/bench-compat-adapters-duplicate-controls.mjs
+          CHESSOPS_REFERENCE_DIST=tmp/native-pack/node_modules/chessops/dist COMPAT_PREFIX=chessops/ COMPAT_LANES=chessops/set-size,chessops/set-rbit,chessops/set-minus,chessops/set-reversed COMPAT_REPORT=tmp/combined-evidence/v2-reverse-0152.json node bench/bench-compat-adapters-duplicate-controls.mjs
       - name: Raw FEN-predecessor and normalized default/destination residuals
         shell: bash
         env:
@@ -147,11 +163,17 @@ jobs:
           NATIVE_OWNED_ARMS: '{"A":"tmp/frozen-v1-src/dist","A2":"tmp/frozen-v1-src/dist","B":"tmp/candidate-pack/consumer/node_modules/gigachess/dist","B2":"tmp/candidate-pack/consumer/node_modules/gigachess/dist"}'
           NATIVE_OWNED_REPORT: tmp/combined-evidence/native-owned-v1.json
         run: node bench/bench-native-owned-projection.mjs
+      - name: Exact v2 native owned output including complete direct SAN
+        shell: bash
+        env:
+          NATIVE_OWNED_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"tmp/candidate-pack/consumer/node_modules/gigachess/dist","B2":"tmp/candidate-pack/consumer/node_modules/gigachess/dist"}'
+          NATIVE_OWNED_REPORT: tmp/combined-evidence/native-owned-v2.json
+        run: node bench/bench-native-owned-projection.mjs
       - name: Actual package cold/ready, same-binary warm guards
         shell: bash
         env:
-          COLD_ARMS: '{"released":"tmp/native-pack/node_modules/gigachess/dist","baseline":"tmp/parent-src/dist","candidate":"tmp/candidate-pack/consumer/node_modules/gigachess/dist"}'
-          COLD_FAST_ARMS: '{"candidate":"tmp/candidate-pack/consumer/node_modules/gigachess/dist"}'
+          COLD_ARMS: '{"released":"tmp/native-pack/node_modules/gigachess/dist","baseline":"tmp/parent-src/dist","v2":"tmp/v2-src/dist","candidate":"tmp/candidate-pack/consumer/node_modules/gigachess/dist"}'
+          COLD_FAST_ARMS: '{"v2":"tmp/v2-src/dist","candidate":"tmp/candidate-pack/consumer/node_modules/gigachess/dist"}'
           COLD_CHESSOPS152: tmp/native-pack/node_modules/chessops
           COLD_BLOCKS: '20'
           COLD_REPORT: tmp/combined-evidence/cold-package.json
@@ -160,6 +182,7 @@ jobs:
         run: |
           node bench/bench-cold-startup-review.mjs
           node bench/bench-cold-startup-warm-guard.mjs
+          WARM_ARMS='{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"tmp/candidate-pack/consumer/node_modules/gigachess/dist","B2":"tmp/candidate-pack/consumer/node_modules/gigachess/dist"}' WARM_REPORT=tmp/combined-evidence/warm-v2.json node bench/bench-cold-startup-warm-guard.mjs
       - name: All corrected official quick gates
         shell: bash
         env: {BENCH_ALLOW_NODE: '1'}
@@ -187,12 +210,14 @@ jobs:
       - name: Actual candidate package and exact f55 browser baseline
         shell: bash
         run: |
-          mkdir -p tmp/combined-evidence tmp/browser-tools tmp/parent-src tmp/candidate-pack tmp/native-pack
+          mkdir -p tmp/combined-evidence tmp/browser-tools tmp/parent-src tmp/candidate-pack tmp/native-pack tmp/v2-src
           git rev-parse HEAD > tmp/combined-evidence/commit.txt
           git rev-parse HEAD:src > tmp/combined-evidence/runtime-tree.txt
           test "$(cat bench/combined-candidate-runtime-tree.txt)" = "$(cat tmp/combined-evidence/runtime-tree.txt)"
           git archive f55b55dcef45418a159f2e1523ad1e2af5bbb9d9 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/parent-src
           npx --no-install tsc -p tmp/parent-src/tsconfig.build.json
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
           npm pack --ignore-scripts --pack-destination tmp/candidate-pack --json > tmp/combined-evidence/candidate-pack.json
           archive=$(node -p 'require("./tmp/combined-evidence/candidate-pack.json")[0].filename')
           npm install --prefix tmp/candidate-pack/consumer --ignore-scripts --no-audit --no-fund --offline "./tmp/candidate-pack/$archive"
@@ -212,6 +237,15 @@ jobs:
           CANDIDATE_DIST: tmp/candidate-pack/consumer/node_modules/gigachess/dist
           BROWSER_READY_REPORT: tmp/combined-evidence/browser-ready.json
         run: node bench/bench-cold-browser-ready.mjs
+      - name: Browser exact v2 and candidate complete reversed iterable
+        env:
+          PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
+          BROWSER: ${{ matrix.browser }}
+          BASELINE_DIST: tmp/v2-src/dist
+          CANDIDATE_DIST: tmp/candidate-pack/consumer/node_modules/gigachess/dist
+          CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
+          REVERSE_BROWSER_REPORT: tmp/combined-evidence/reverse-browser-v2.json
+        run: node bench/bench-reverse-browser.mjs
       - name: Browser public API parity/warm guard (compiled dist verified identical to package)
         env:
           PLAYWRIGHT_MODULE: tmp/browser-tools/node_modules/playwright/index.mjs
