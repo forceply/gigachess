@@ -1,0 +1,8 @@
+# Signed packed Board96 + unrolled copy/wire — HOLD
+
+Exact 27a6410c5e950bc59998a6fe87367d5866e4c4e3 runtime 4c6bbedf0e6639578ed02d413f592198f846f33a, [5/5 hosted 52416269981](https://github.com/forceply/gigachess/actions/runs/52416269981). Full Node correctness/Board96/960 and independent browser outputs match. Signed int32 bit patterns normalized to original uint32 public masks, hashes and callbacks; exact wire unchanged. No backend dispatch, no COW. Raw and SHA256 both forms archived, independently recomputed.
+
+Node default17.18–41.88x v2, clone17.32–35.26x; vs chessops default2.323–3.175x, clone5.098–5.548x, default+dests6.052–7.418x. Real clone+play1.379–1.437, default+play1.703–1.908, FEN1.512–1.604, SAN replay1.116–1.227, native warm replay1.100–1.175. Binary export Node1.009–1.123, import2.176–2.599, unaligned1.345–1.546; copyInto-mutation .958–1.011 and ARM .974. Retained 30k actual creation3.04–4.41x but isolated later bulk mutation .724–.778, complete create+mutation ~1.25–1.55x (~19–21ms vs25–32ms). Node24 cold core .934 total, root .949, need repeat.
+
+Chromium default18.450, clone18.398, default+dests9.035, clone+play1.410, default+play1.588, SAN2.165, replay1.099, binary-export1.022. WebKit clone/creation1.220/1.386, first mutation1.073/1.124, copyInto1.040 (unsigned prior .891), import1.403 and unaligned1.062. But WebKit replay .905 [.868,.944] and aligned export .545 [.535,.556] remain material real regressions despite improved state. Do not admit until those are actually resolved. Next refinement source 77fe4d1 independent, lazy private transfer scratch and signed key views, exact fallback reference. No release.
+
