@@ -66,6 +66,40 @@ for(const field of fields){
   privateIterator=privateIterator.replace("private "+field,"#"+field);
 }
 privateIterator=iteratorPrefix+privateIterator+protoTail;
+// One private record per iterator, rather than five transpiled WeakMaps.
+// Shallow Object.freeze(iterator) must not freeze its iteration state.
+const stateRecord=`
+type DescendingState={source:SquareSet|undefined;hi:number;lo:number;closed:boolean;running:boolean};
+const descendingState=Symbol();
+class DescendingIterator implements IterableIterator<Square> {
+  private [descendingState]:DescendingState;
+  constructor(source:SquareSet){this[descendingState]={source,hi:0,lo:0,closed:false,running:false};}
+  [Symbol.iterator]():IterableIterator<Square>{return this;}
+  next():IteratorResult<Square>{
+    const s=this[descendingState];if(!s||s.running)throw new TypeError("Generator is already running or invalid receiver");
+    if(s.closed)return {value:undefined,done:true};
+    if(s.source){
+      s.running=true;
+      try{s.hi=s.source.hi;s.lo=s.source.lo;}
+      catch(error){s.closed=true;throw error;}
+      finally{s.source=undefined;s.running=false;}
+    }
+    if(s.hi){const c=Math.clz32(s.hi);s.hi^=0x80000000>>>c;return {value:63-c,done:false};}
+    if(s.lo){const c=Math.clz32(s.lo);s.lo^=0x80000000>>>c;return {value:31-c,done:false};}
+    s.closed=true;return {value:undefined,done:true};
+  }
+  return(value?:unknown):IteratorResult<Square>{
+    const s=this[descendingState];if(!s||s.running)throw new TypeError("Generator is already running or invalid receiver");
+    s.source=undefined;s.hi=s.lo=0;s.closed=true;return {value,done:true};
+  }
+  throw(error?:unknown):IteratorResult<Square>{
+    const s=this[descendingState];if(!s||s.running)throw new TypeError("Generator is already running or invalid receiver");
+    s.source=undefined;s.hi=s.lo=0;s.closed=true;throw error;
+  }
+}
+`;
+const symbolRecord=iteratorPrefix+stateRecord+protoTail;
+const privateRecord=iteratorPrefix+stateRecord.replace("const descendingState=Symbol();","").replace("private [descendingState]","#state").replaceAll("this[descendingState]","this.#state")+protoTail;
 const ownedBoard=replace(replace(base[board],"export class Board implements", "// Internal projection-only constructor; the facade still owns its wrapper.\nexport const ownedBoardSnapshot=Symbol(\"gigachess.chessops.ownedBoardSnapshot\");\nexport class Board implements"),"  static empty(): Board {","  static [ownedBoardSnapshot](b:engine.BoardLike):Board { return new Board(b); }\n  static empty(): Board {");
 const ownedFen=replace(replace(base[fen],'import { Board } from "./board.js";','import { Board, ownedBoardSnapshot } from "./board.js";'), 'const n=Board96.fromFen(fen),board=Board.empty();board._b=nativeBoardProjection(n);','const n=Board96.fromFen(fen),board=Board[ownedBoardSnapshot](nativeBoardProjection(n));');
 const ownedConvert=replace(replace(base[convert],'import { Board } from "./board.js";','import { Board, ownedBoardSnapshot } from "./board.js";'), '  const facade = Board.empty();\n  facade._b = b; // engine boards are already unsigned-normalized\n  return facade;','  return Board[ownedBoardSnapshot](b);');
@@ -135,7 +169,7 @@ const projected=replace(base[bridge],projectionOld,projectionNew);
 const playAfter=replace(base[chess],"      this.invalidate();\n      this.rememberNative(native);","      this._context=undefined;\n      this.rememberNative(native);");
 const fenAll={ [board]:replace(ownedBoard,oldKing,newKing),[fen]:ownedFen,[convert]:ownedConvert,[chess]:replace(directSetup,castlesOld,castlesNew) };
 const variants={
-  original:{}, "reverse-native":{[square]:reverseNative}, "reverse-iterator":{[square]:iterator}, "reverse-iterator-symbol":{[square]:symbolIterator}, "reverse-iterator-private":{[square]:privateIterator},
+  original:{}, "reverse-native":{[square]:reverseNative}, "reverse-iterator":{[square]:iterator}, "reverse-iterator-symbol":{[square]:symbolIterator}, "reverse-iterator-private":{[square]:privateIterator}, "reverse-symbol-record":{[square]:symbolRecord}, "reverse-private-record":{[square]:privateRecord},
   "owned-fen":{[board]:ownedBoard,[fen]:ownedFen,[convert]:ownedConvert},
   "direct-setup":{[chess]:directSetup},"one-pass-castles":{[chess]:castlesOnce},"king-direct":{[board]:kingDirect},
   "projection":{[bridge]:projected}, "play-invalidate":{[chess]:playAfter}, "fen-all":fenAll,
@@ -148,7 +182,7 @@ try{
     assert(variants[name]);
     for(const p of paths)writeFileSync(p,variants[name][p]??base[p]);
     run("node_modules/typescript/bin/tsc",["-p","tsconfig.build.json"]);
-    run("tests/adapter-square-set-low-level.mjs");run("tests/adapter-reversed-streaming.mjs",[],{EXPECT_FREEZENEXT:name==="reverse-iterator-symbol"?"0":"1"});run("tests/compat-adapter-mutation.mjs");run("tests/chessops-board96.mjs");
+    run("tests/adapter-square-set-low-level.mjs");run("tests/adapter-reversed-streaming.mjs",[],{EXPECT_FREEZENEXT:"1"});run("tests/compat-adapter-mutation.mjs");run("tests/chessops-board96.mjs");
     const target=resolve(out,name);rmSync(target,{recursive:true,force:true});cpSync("dist",target,{recursive:true});
     writeFileSync(resolve(out,name+".patch"),git("diff","--",...paths));
   }

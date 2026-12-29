@@ -1,7 +1,7 @@
 name: v2 adapter residual isolation
 on:
   push:
-    branches: [feat/qualify-v2-reverse-private-iterator]
+    branches: [feat/qualify-v2-reverse-state-record]
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,7 +39,7 @@ jobs:
         env:
           BASELINE_DIST: tmp/parent-src/dist
           CHESSOPS_REFERENCE_DIST: tmp/native-pack/node_modules/chessops/dist
-          RESIDUAL_VARIANTS: original,reverse-iterator-symbol,reverse-iterator-private
+          RESIDUAL_VARIANTS: original,reverse-symbol-record,reverse-private-record
           REVERSE_ONLY: "1"
         run: node bench/qualify-v2-adapter-residuals.mjs
       - uses: actions/upload-artifact@v4
