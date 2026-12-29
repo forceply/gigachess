@@ -13,4 +13,4 @@ export * from "./moveEvent.js";
 export * from "./nativeGeometry.js";
 export * from "./reach.js";
 export * from "./see.js";
-export { legalDestinations, legalDestinationsInto } from "./nativeDestinations.js";
+export { legalDestinations, legalDestinationsInto, legalSanMoves } from "./nativeDestinations.js";

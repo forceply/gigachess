@@ -1,0 +1,3 @@
+# Design
+
+Reuse existing native projection module (no new cold module edge or Board96 class shape). Synchronous private packed scratch is lazily allocated, separately guarded from destination/move-list scratch; nested calls use a private fallback, exceptions release borrow via finally. No live state escapes. Render through existing toSan; no grammar, variant, hash or wire changes. Validate full ordered results and optional all origins across deterministic real positions, promotions, EP and Chess960, reentrant and throwing probes. Benchmark actual complete useful output both direct and prior independent array composition, same pinned reference and adapter, warm/cold guard. Select only measured real improvements; preserve original historical lanes.
