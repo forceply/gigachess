@@ -1,0 +1,4 @@
+- [x] Reuse private reverse geometry for certified non-pawn SAN candidates only.
+- [x] Verify independent legal generation and exact prior parser candidate ordering, strict/tolerant grammar, variants, null and complete real games.
+- [ ] Confirm exact 3 Node and 2 actual browser duplicate-controls complete-workflow gains and no material legacy or cold guard losses.
+- [ ] Independent candidate selection and full integrated qualification or reject.
