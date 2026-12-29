@@ -1,4 +1,4 @@
-// MIT GigaChess. Native unique destination projections over existing
+// MIT GigaChess. Native legal destination and SAN-list projections over existing
 // caller-owned packed generation; no additional legality implementation.
 import type { Board96 } from "./nativeBoard96.js";
 import type { SquareSet } from "./squareSet.js";
@@ -22,4 +22,23 @@ export function legalDestinationsInto(board:Board96,out:Uint32Array):void {
   const words=scratch??=new Uint16Array(256),n=board.legalMovesInto(words);
   out.fill(0);
   for(let i=0;i<n;i++){const w=words[i],from=w&63,to=(w>>>6)&63;out[(from<<1)+(to>>>5)]|=1<<(to&31);}
+}
+
+/** Complete native SAN list, in the same order as legalMoves()/legalMovesFromInto.
+ * The returned array is independently owned. An optional origin uses the same
+ * move generator including all legal promotion variants and castling. */
+let sanWords:Uint16Array|undefined,sanBusy=false;
+export function legalSanMoves(board:Board96,from?:number):string[] {
+  if(from!==undefined&&(!Number.isInteger(from)||from<0||from>=64))return [];
+  // No packed-array intermediate in the usual synchronous path. A separate
+  // scratch borrow handles nested calls even through replaced public methods.
+  const borrowed=!sanBusy;
+  const words=borrowed?(sanWords??=new Uint16Array(256)):new Uint16Array(256);
+  if(borrowed)sanBusy=true;
+  try{
+    const n=from===undefined?board.legalMovesInto(words):board.legalMovesFromInto(from,words);
+    const result:string[]=[];
+    for(let i=0;i<n;i++)result.push(board.toSan(words[i]));
+    return result;
+  }finally{if(borrowed)sanBusy=false;}
 }

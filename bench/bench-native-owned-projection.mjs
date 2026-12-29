@@ -12,7 +12,7 @@ const sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex'),imp=p=
 const start='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const fens=[start,'r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1','8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1','4k3/P7/8/8/8/8/7p/4K3 w - - 0 1','4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1','4k3/8/8/8/4r3/8/4R3/4K3 w - - 0 1'];
 const san=['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','Nf6'];
-const names=['default','default-dest-count','clone','clone-play','default-play','fen-mixed','set-reversed-legacy','set-reversed-direct','set-size','san-replay','moves-san','perft-d2','all-dests'];
+const names=['default','default-dest-count','clone','clone-play','default-play','fen-mixed','set-reversed-legacy','set-reversed-direct','set-size','san-replay','moves-san','moves-san-standard','moves-san-native-direct','square-san-native-direct','perft-d2','all-dests'];
 const masks=Array.from({length:64},(_,i)=>({lo:(0x9e3779b9*(i+1))>>>0,hi:(0x811c9dc5*(i+3))>>>0}));
 async function library(kind){
  if(kind==='reference'){
@@ -25,11 +25,15 @@ async function library(kind){
    'set-reversed-legacy':i=>[...sets[i&63].reversed()],'set-reversed-direct':i=>[...sets[i&63].reversed()],'set-size':i=>sets[i&63].size(),
    'san-replay':()=>{const p=C.default();for(const s of san){const m=San.parseSan(p,s);assert(m);step(p,m)}return fen(p)},
    'moves-san':i=>chesses[i%chesses.length].moves().sort(),
+   'moves-san-standard':i=>chesses[i%chesses.length].moves().sort(),
+   'moves-san-native-direct':i=>chesses[i%chesses.length].moves().sort(),
+   'square-san-native-direct':i=>chesses[i%chesses.length].moves({square:['e2','g1','d4','e7'][i%4]}).sort(),
    'perft-d2':i=>D.perft(states[i%states.length],2),
    'all-dests':i=>[...states[i%states.length].allDests()].map(([o,s])=>[o,[...s]]).sort((a,b)=>a[0]-b[0])
   };
  }
  const N=await imp(resolve(arms[kind],'index.js')),B=N.Board,states=fens.map(f=>B.fromFen(f)),fen=p=>p.toFenWithLegalEp(),obs=p=>[p.turn?'white':'black',N.size(p.occupiedMask())],step=(p,w)=>{assert(p.isLegal(w));p.playTrusted(w)};
+ const sanScratch=new Uint16Array(256);
  const squares=m=>{let a=[];N.forEachSquare(m,o=>a.push(o));return a};
  return {
   'default':()=>obs(B.fromFen()),'default-dest-count':()=>N.size(N.legalDestinations(B.fromFen(),12)),
@@ -41,6 +45,9 @@ async function library(kind){
   'set-size':i=>N.size(masks[i&63]),
   'san-replay':()=>{const p=B.fromFen();for(const s of san){const w=p.parseSan(s);assert(w!==null);step(p,w)}return fen(p)},
   'moves-san':i=>{const p=states[i%states.length],out=[];for(const w of p.legalMoves())out.push(p.toSan(w));return out.sort()},
+  'moves-san-standard':i=>{const p=states[i%states.length];return Array.from(p.legalMoves(),w=>p.toSan(w)).sort()},
+  'moves-san-native-direct':i=>{const p=states[i%states.length];return (N.legalSanMoves?N.legalSanMoves(p):Array.from(p.legalMoves(),w=>p.toSan(w))).sort()},
+  'square-san-native-direct':i=>{const p=states[i%states.length],from=[12,6,27,52][i%4];if(N.legalSanMoves)return N.legalSanMoves(p,from).sort();const out=[],n=p.legalMovesFromInto(from,sanScratch);for(let j=0;j<n;j++)out.push(p.toSan(sanScratch[j]));return out.sort()},
   'perft-d2':i=>states[i%states.length].perft(2),
   'all-dests':i=>{const p=states[i%states.length],a=[],out=new Uint32Array(128);N.legalDestinationsInto(p,out);N.forEachSquare(p.colorMask(p.turn),o=>a.push([o,squares({lo:out[o*2],hi:out[o*2+1]})]));return a}
  };

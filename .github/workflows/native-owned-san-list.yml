@@ -1,0 +1,73 @@
+name: Native owned SAN list bounded qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/native-owned-san-list]
+permissions:
+  contents: read
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, node: '22'}
+          - {os: ubuntu-latest, node: '24'}
+          - {os: ubuntu-24.04-arm, node: '24'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '${{ matrix.node }}', cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - name: Exact baseline and archive peers
+        shell: bash
+        run: |
+          mkdir -p tmp/native-pack tmp/san-evidence tmp/v2-src
+          git rev-parse HEAD > tmp/san-evidence/commit.txt
+          git rev-parse HEAD:src > tmp/san-evidence/runtime-tree.txt
+          git archive 1c1de0a900d13a159f0bd9b4f3c0411bec8480c4 src tsconfig.json tsconfig.build.json package.json | tar -x -C tmp/v2-src
+          npx --no-install tsc -p tmp/v2-src/tsconfig.build.json
+          npm pack gigachess@0.9.0 chess.js@1.4.0 chessops@0.15.2 --pack-destination tmp/native-pack --json > tmp/san-evidence/pack.json
+          node bench/verify-native-090-pack.mjs
+          npm install --prefix tmp/native-pack --ignore-scripts --no-audit --no-fund --save-exact ./tmp/native-pack/gigachess-0.9.0.tgz ./tmp/native-pack/chess.js-1.4.0.tgz ./tmp/native-pack/chessops-0.15.2.tgz @badrap/result@0.3.1
+          node bench/verify-native-090-pack.mjs
+      - name: Full correctness and exact independent SAN results
+        shell: bash
+        run: |
+          npm test | tee tmp/san-evidence/npm-test.txt
+          npm run test:board96 | tee tmp/san-evidence/board96.txt
+          node tests/native-san-list.mjs | tee tmp/san-evidence/san-list.txt
+      - name: Independent benchmark native list old and direct, reference and duplicate controls
+        env:
+          NATIVE_OWNED_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          NATIVE_OWNED_REPORT: tmp/san-evidence/native-san-direct.json
+        run: node bench/bench-native-owned-projection.mjs
+      - name: Standard equivalent workflows native/adapter/reference old and selected
+        shell: bash
+        env:
+          COMPAT_LANES: chessjs/moves-san,chessjs/square-san
+        run: |
+          CANDIDATE_DIST=tmp/v2-src/dist CANDIDATE_LABEL=v2 COMPAT_REPORT=tmp/san-evidence/matched-v2.json node bench/bench-native-adapter-identical.mjs
+          CANDIDATE_DIST=dist CANDIDATE_LABEL=${{ github.sha }} COMPAT_REPORT=tmp/san-evidence/matched-direct.json node bench/bench-native-adapter-identical.mjs
+      - name: Warm prior public and real useful work guard
+        env:
+          WARM_ARMS: '{"A":"tmp/v2-src/dist","A2":"tmp/v2-src/dist","B":"dist","B2":"dist"}'
+          WARM_REPORT: tmp/san-evidence/warm-san.json
+        run: node bench/bench-cold-startup-warm-guard.mjs
+      - name: Cold actual first useful and ready comparison
+        env:
+          COLD_ARMS: '{"baseline":"tmp/v2-src/dist","baseline2":"tmp/v2-src/dist","candidate":"dist","candidate2":"dist"}'
+          COLD_REPORT: tmp/san-evidence/cold-san.json
+          COLD_CASES: index.js,core.js
+          COLD_BLOCKS: '12'
+        run: node bench/bench-cold-startup-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-san-list-${{ matrix.os }}-node-${{ matrix.node }}
+          path: tmp/san-evidence
+          if-no-files-found: error
+
