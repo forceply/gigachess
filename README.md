@@ -22,6 +22,22 @@
 
 ---
 
+## GigaChess 0.10.1: lossless PGN writer correction
+
+The patch corrects black-first and nested variation move numbering from the
+replaced move's context, including FEN setup side and fullmove. It also
+preserves parsed semicolon comments containing a literal closing brace
+instead of producing invalid brace-delimited PGN. The core and ChessTree
+writers share the formatting rules. Unrepresentable manually constructed
+multiline or untrimmed comments containing a closing brace are rejected.
+
+Install the patch with `npm install gigachess@0.10.1`. The Board96 rules engine,
+moves2 wire contract and compatibility adapters are unchanged. The new
+writer is verified against PgnVault's independent strict parser and the
+existing self-roundtrip tests. Annotation-only writing can incur up to
+5.5% measured overhead; ordinary mainline processing remains close to
+0.10.0. See [patch qualification](docs/QUALIFICATION-v0.10.1.md).
+
 ## GigaChess 0.10.0: native-first complete workflows
 
 The native API is designed for full chess application work: game replay,

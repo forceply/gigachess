@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.10.1] - 2026-12-29
+
+### Fixed
+- PGN RAV export inherits the replaced move's side and fullmove number, including nested alternatives and nonstandard setup numbering.
+- Core and ChessTree PGN writers serialize a literal closing brace in a legal semicolon comment with its required newline; a malformed manually constructed multiline or untrimmed comment containing a closing brace fails explicitly rather than silently changing content.
+- Maintain existing ordinary legal mainline formatting, native Board96/moves2, all adapters and zero runtime dependencies.
+
+### Qualification
+- Exact runtime source tree qualified with six hosted Linux/Windows Node22/24 jobs plus both equivalent actual Apple Silicon macOS Node22.24.0 and 24.24.0 CI lanes (hosted macOS canceled before any steps); both local official quick runs 24/24 gates.
+- Four hosted strict PgnVault interoperability/paired timing configurations; mainline parse 0.986–1.002x, mainline write 0.977–1.000x, annotation-only write 0.945–0.963x, ChessTree annotation write 0.958–0.997x vs 0.10.0. Equal-output workloads only; invalid old outputs not speed-ranked. Full receipt and limitations: [qualification](docs/QUALIFICATION-v0.10.1.md).
+
 ## [0.10.0] - 2026-12-29
 
 ### Added
