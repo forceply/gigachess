@@ -1,0 +1,2402 @@
+[
+  {
+    "config": "macos-15-node-24",
+    "family": "chessjs",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 4.1348954999999705,
+        "ops_s": 23217.031724260185,
+        "p95_ms": 0.09673424999999725
+      },
+      "baseline-adapter": {
+        "batch_ms": 10.446124999999995,
+        "ops_s": 9190.010649882137,
+        "p95_ms": 0.3271515000000136
+      },
+      "reference": {
+        "batch_ms": 142.4525410000001,
+        "ops_s": 673.9086528474064,
+        "p95_ms": 5.046640499999967
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 36.17378662715031,
+        "low": 34.23744589718104,
+        "high": 38.21963948117806
+      },
+      "adapter_vs_ref": {
+        "ratio": 13.921198683311811,
+        "low": 12.787203659194692,
+        "high": 15.155758674484707
+      },
+      "native_vs_adapter": {
+        "ratio": 2.5984678079850996,
+        "low": 2.4020130229708267,
+        "high": 2.810990150579586
+      }
+    }
+  },
+  {
+    "config": "macos-15-node-24",
+    "family": "chessjs",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 15.13708300000053,
+        "ops_s": 16912.109156036935,
+        "p95_ms": 0.14842175000001134
+      },
+      "baseline-adapter": {
+        "batch_ms": 63.86866650000002,
+        "ops_s": 4008.225222613657,
+        "p95_ms": 0.5593803750000461
+      },
+      "reference": {
+        "batch_ms": 1431.7643540000001,
+        "ops_s": 178.80037262053528,
+        "p95_ms": 10.730463999999643
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 102.30764630659208,
+        "low": 78.8088273170413,
+        "high": 132.81322472528953
+      },
+      "adapter_vs_ref": {
+        "ratio": 21.87746207563301,
+        "low": 20.6064635532194,
+        "high": 23.22685528424813
+      },
+      "native_vs_adapter": {
+        "ratio": 4.676394636311207,
+        "low": 3.7176883706718766,
+        "high": 5.882329182574287
+      }
+    }
+  },
+  {
+    "config": "macos-15-node-24",
+    "family": "chessjs",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 29.416666500000247,
+        "ops_s": 8702.54962437698,
+        "p95_ms": 0.29249987500088537
+      },
+      "baseline-adapter": {
+        "batch_ms": 118.23145849999855,
+        "ops_s": 2165.244371065617,
+        "p95_ms": 1.03472949999923
+      },
+      "reference": {
+        "batch_ms": 3189.978437500001,
+        "ops_s": 80.25132615022572,
+        "p95_ms": 23.362557125001786
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 108.16544337524485,
+        "low": 103.10266186466049,
+        "high": 113.47682910380334
+      },
+      "adapter_vs_ref": {
+        "ratio": 28.311292323660656,
+        "low": 24.756922244788097,
+        "high": 32.37596600702284
+      },
+      "native_vs_adapter": {
+        "ratio": 3.8205759786121636,
+        "low": 3.3657102309342326,
+        "high": 4.336915481965482
+      }
+    }
+  },
+  {
+    "config": "macos-15-node-24",
+    "family": "chessjs",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 16.652500000000146,
+        "ops_s": 3843.2667767602125,
+        "p95_ms": 0.5428271750001147
+      },
+      "baseline-adapter": {
+        "batch_ms": 27.02052100000037,
+        "ops_s": 2368.5701693168357,
+        "p95_ms": 0.8555205250003721
+      },
+      "reference": {
+        "batch_ms": 463.63908349999974,
+        "ops_s": 138.03840590155949,
+        "p95_ms": 12.539339775000197
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 28.08971973419797,
+        "low": 25.42476943908107,
+        "high": 31.034002358855176
+      },
+      "adapter_vs_ref": {
+        "ratio": 18.315888095897165,
+        "low": 16.35672009465066,
+        "high": 20.50972045741254
+      },
+      "native_vs_adapter": {
+        "ratio": 1.5336258655396675,
+        "low": 1.4167746491955773,
+        "high": 1.6601146108788212
+      }
+    }
+  },
+  {
+    "config": "macos-15-node-24",
+    "family": "chessjs",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 3.305270999999948,
+        "ops_s": 29044.517075907395,
+        "p95_ms": 0.08131737500005443
+      },
+      "baseline-adapter": {
+        "batch_ms": 12.231145500000252,
+        "ops_s": 7848.815141639679,
+        "p95_ms": 0.41173925000009604
+      },
+      "reference": {
+        "batch_ms": 141.8142295,
+        "ops_s": 676.9419425573228,
+        "p95_ms": 5.143713375000075
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 41.548248058523065,
+        "low": 38.7517862130803,
+        "high": 44.54651218502758
+      },
+      "adapter_vs_ref": {
+        "ratio": 12.150080430032608,
+        "low": 11.126604975777049,
+        "high": 13.26769978602136
+      },
+      "native_vs_adapter": {
+        "ratio": 3.4195862568797466,
+        "low": 3.106078902526941,
+        "high": 3.764736999671054
+      }
+    }
+  },
+  {
+    "config": "macos-15-node-24",
+    "family": "chessops",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 3.407499999999999,
+        "ops_s": 28173.147468818792,
+        "p95_ms": 0.08005212499999104
+      },
+      "baseline-adapter": {
+        "batch_ms": 9.725833499999965,
+        "ops_s": 9870.619315043832,
+        "p95_ms": 0.20870800000001566
+      },
+      "reference": {
+        "batch_ms": 16.299396000000115,
+        "ops_s": 5889.788799535843,
+        "p95_ms": 0.41181237499998247
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 4.484658819993929,
+        "low": 3.731925637007114,
+        "high": 5.389219048822919
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.5767272844968938,
+        "low": 1.337558709717494,
+        "high": 1.8586615388284766
+      },
+      "native_vs_adapter": {
+        "ratio": 2.8442831325931586,
+        "low": 2.3409228025093975,
+        "high": 3.455879249705191
+      }
+    }
+  },
+  {
+    "config": "macos-15-node-24",
+    "family": "chessops",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 15.199062499999854,
+        "ops_s": 16843.144108395005,
+        "p95_ms": 0.13625499999997714
+      },
+      "baseline-adapter": {
+        "batch_ms": 29.896854500000018,
+        "ops_s": 8562.773719221861,
+        "p95_ms": 0.29319300000001647
+      },
+      "reference": {
+        "batch_ms": 42.567499500000054,
+        "ops_s": 6013.977870605241,
+        "p95_ms": 0.3710731249999526
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 2.968126977303799,
+        "low": 2.289520151705113,
+        "high": 3.847870806831524
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.3536303102153284,
+        "low": 1.1729568053351094,
+        "high": 1.5621334122445891
+      },
+      "native_vs_adapter": {
+        "ratio": 2.1927161019552264,
+        "low": 1.8190722072537355,
+        "high": 2.6431077802196734
+      }
+    }
+  },
+  {
+    "config": "macos-15-node-24",
+    "family": "chessops",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 26.79460449999999,
+        "ops_s": 9554.162294129032,
+        "p95_ms": 0.24331774999993172
+      },
+      "baseline-adapter": {
+        "batch_ms": 65.417959,
+        "ops_s": 3913.298487346571,
+        "p95_ms": 0.6382188749998363
+      },
+      "reference": {
+        "batch_ms": 94.04787550000015,
+        "ops_s": 2722.017893960822,
+        "p95_ms": 0.952312874999933
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.4794583654178814,
+        "low": 2.7421374429988266,
+        "high": 4.415034172552836
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.5157938078761406,
+        "low": 1.288314550821125,
+        "high": 1.7834393522383365
+      },
+      "native_vs_adapter": {
+        "ratio": 2.295469441383413,
+        "low": 1.8098567827878849,
+        "high": 2.911379511592342
+      }
+    }
+  },
+  {
+    "config": "macos-15-node-24",
+    "family": "chessops",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 14.291499999999985,
+        "ops_s": 4478.186334534518,
+        "p95_ms": 0.3412852749999501
+      },
+      "baseline-adapter": {
+        "batch_ms": 31.0272080000002,
+        "ops_s": 2062.7057387825416,
+        "p95_ms": 0.7513798999998014
+      },
+      "reference": {
+        "batch_ms": 43.50006200000007,
+        "ops_s": 1471.2622708445772,
+        "p95_ms": 1.1738450249999457
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 2.98422721947628,
+        "low": 2.7084690643147633,
+        "high": 3.2880612205612287
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.3632231891916018,
+        "low": 1.2537549112217754,
+        "high": 1.4822493989186019
+      },
+      "native_vs_adapter": {
+        "ratio": 2.189096578709127,
+        "low": 2.127343317730266,
+        "high": 2.252642434804037
+      }
+    }
+  },
+  {
+    "config": "macos-15-node-24",
+    "family": "chessops",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 3.3225624999999894,
+        "ops_s": 28893.36167491215,
+        "p95_ms": 0.07957287499996823
+      },
+      "baseline-adapter": {
+        "batch_ms": 7.445082999999954,
+        "ops_s": 12894.416355062876,
+        "p95_ms": 0.17315075000002622
+      },
+      "reference": {
+        "batch_ms": 12.314374999999984,
+        "ops_s": 7795.767142059595,
+        "p95_ms": 0.32321362500000816
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.3212637277242143,
+        "low": 2.8145968364101437,
+        "high": 3.9191377629649033
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.6177774107365388,
+        "low": 1.4421984001670554,
+        "high": 1.814732113408432
+      },
+      "native_vs_adapter": {
+        "ratio": 2.052979418356519,
+        "low": 1.7497724366808003,
+        "high": 2.40872721723204
+      }
+    }
+  },
+  {
+    "config": "ubuntu-24.04-arm-node-24",
+    "family": "chessjs",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 3.3455149999999776,
+        "ops_s": 28695.13363413425,
+        "p95_ms": 0.07572737500004223
+      },
+      "baseline-adapter": {
+        "batch_ms": 8.43069250000002,
+        "ops_s": 11386.964949795021,
+        "p95_ms": 0.24843325000003347
+      },
+      "reference": {
+        "batch_ms": 120.44146450000005,
+        "ops_s": 797.0676909196828,
+        "p95_ms": 4.295823250000126
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 35.97029366067931,
+        "low": 35.23796009938752,
+        "high": 36.71784695783213
+      },
+      "adapter_vs_ref": {
+        "ratio": 14.643848379075493,
+        "low": 13.850763528341911,
+        "high": 15.482344703275936
+      },
+      "native_vs_adapter": {
+        "ratio": 2.45634157972279,
+        "low": 2.3410451512186503,
+        "high": 2.577316355104985
+      }
+    }
+  },
+  {
+    "config": "ubuntu-24.04-arm-node-24",
+    "family": "chessjs",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 11.112210500000401,
+        "ops_s": 23037.720532741056,
+        "p95_ms": 0.10846787500031496
+      },
+      "baseline-adapter": {
+        "batch_ms": 61.606768999999986,
+        "ops_s": 4155.38753541839,
+        "p95_ms": 0.4577420000006214
+      },
+      "reference": {
+        "batch_ms": 1230.532966499999,
+        "ops_s": 208.03993632786612,
+        "p95_ms": 9.294705249999993
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 109.0143141251238,
+        "low": 96.2767207253862,
+        "high": 123.43711537567532
+      },
+      "adapter_vs_ref": {
+        "ratio": 20.41227404417542,
+        "low": 19.508460844237266,
+        "high": 21.357960270740566
+      },
+      "native_vs_adapter": {
+        "ratio": 5.34062563971067,
+        "low": 4.676384377220073,
+        "high": 6.099216814271025
+      }
+    }
+  },
+  {
+    "config": "ubuntu-24.04-arm-node-24",
+    "family": "chessjs",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 21.88935350000156,
+        "ops_s": 11695.183231427174,
+        "p95_ms": 0.2081297499989887
+      },
+      "baseline-adapter": {
+        "batch_ms": 96.30054999999993,
+        "ops_s": 2658.3441112226274,
+        "p95_ms": 0.8454688750002788
+      },
+      "reference": {
+        "batch_ms": 2640.375848499999,
+        "ops_s": 96.95589366393953,
+        "p95_ms": 19.15508537500091
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 121.04704668652617,
+        "low": 119.62654528165197,
+        "high": 122.4844157877507
+      },
+      "adapter_vs_ref": {
+        "ratio": 27.081730199356862,
+        "low": 26.10445125830627,
+        "high": 28.095595779182982
+      },
+      "native_vs_adapter": {
+        "ratio": 4.469693989101214,
+        "low": 4.283439057636171,
+        "high": 4.664047763348483
+      }
+    }
+  },
+  {
+    "config": "ubuntu-24.04-arm-node-24",
+    "family": "chessjs",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 13.128387000000089,
+        "ops_s": 4874.932465046892,
+        "p95_ms": 0.29961705000021077
+      },
+      "baseline-adapter": {
+        "batch_ms": 20.498686500000076,
+        "ops_s": 3122.1512656432774,
+        "p95_ms": 0.5508692999998401
+      },
+      "reference": {
+        "batch_ms": 378.5915200000002,
+        "ops_s": 169.04763212868573,
+        "p95_ms": 10.128100975000343
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 28.665522598053943,
+        "low": 27.47151068120289,
+        "high": 29.911430621898408
+      },
+      "adapter_vs_ref": {
+        "ratio": 17.869867178991946,
+        "low": 16.700638035727405,
+        "high": 19.120955277976293
+      },
+      "native_vs_adapter": {
+        "ratio": 1.604126226061351,
+        "low": 1.4690507328212636,
+        "high": 1.7516215687092342
+      }
+    }
+  },
+  {
+    "config": "ubuntu-24.04-arm-node-24",
+    "family": "chessjs",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 2.8773444999999924,
+        "ops_s": 33364.09665231266,
+        "p95_ms": 0.06353362500000515
+      },
+      "baseline-adapter": {
+        "batch_ms": 8.541962500000011,
+        "ops_s": 11238.635149709435,
+        "p95_ms": 0.2580713750000996
+      },
+      "reference": {
+        "batch_ms": 110.85099400000001,
+        "ops_s": 866.027416948557,
+        "p95_ms": 4.133993749999945
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 38.050905106143034,
+        "low": 36.01464539388409,
+        "high": 40.20229447108691
+      },
+      "adapter_vs_ref": {
+        "ratio": 13.241131314047148,
+        "low": 12.534254354830216,
+        "high": 13.987873032772429
+      },
+      "native_vs_adapter": {
+        "ratio": 2.8736898837168003,
+        "low": 2.724526298037936,
+        "high": 3.0310199441728027
+      }
+    }
+  },
+  {
+    "config": "ubuntu-24.04-arm-node-24",
+    "family": "chessops",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 3.309631999999965,
+        "ops_s": 29006.24601164148,
+        "p95_ms": 0.07307899999997147
+      },
+      "baseline-adapter": {
+        "batch_ms": 7.411208999999985,
+        "ops_s": 12953.352145378734,
+        "p95_ms": 0.1484733750000231
+      },
+      "reference": {
+        "batch_ms": 12.271529499999929,
+        "ops_s": 7822.9857166541915,
+        "p95_ms": 0.3202863749999665
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.7575385816753886,
+        "low": 3.5547304637634047,
+        "high": 3.971917515746372
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.6576447924442834,
+        "low": 1.5690039366370485,
+        "high": 1.7512934121804475
+      },
+      "native_vs_adapter": {
+        "ratio": 2.266793584972268,
+        "low": 2.1934486036901473,
+        "high": 2.3425910906810947
+      }
+    }
+  },
+  {
+    "config": "ubuntu-24.04-arm-node-24",
+    "family": "chessops",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 11.35253350000005,
+        "ops_s": 22550.03255440725,
+        "p95_ms": 0.10287662500005013
+      },
+      "baseline-adapter": {
+        "batch_ms": 24.773683000000005,
+        "ops_s": 10333.546287808718,
+        "p95_ms": 0.21153012500002433
+      },
+      "reference": {
+        "batch_ms": 34.55496549999998,
+        "ops_s": 7408.486632695383,
+        "p95_ms": 0.29707349999992516
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.006148304392718,
+        "low": 2.47993299070425,
+        "high": 3.6440208916438954
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.3716421261025022,
+        "low": 1.2235130315957679,
+        "high": 1.5377050129537015
+      },
+      "native_vs_adapter": {
+        "ratio": 2.1916418628338845,
+        "low": 1.928767767333296,
+        "high": 2.4903433872534007
+      }
+    }
+  },
+  {
+    "config": "ubuntu-24.04-arm-node-24",
+    "family": "chessops",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 21.006562500000086,
+        "ops_s": 12186.667856770899,
+        "p95_ms": 0.1742565000000127
+      },
+      "baseline-adapter": {
+        "batch_ms": 51.364610000000084,
+        "ops_s": 4983.976321439987,
+        "p95_ms": 0.48502387499979704
+      },
+      "reference": {
+        "batch_ms": 75.07171649999998,
+        "ops_s": 3410.0725537559815,
+        "p95_ms": 0.6455177500001241
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.6529004607889686,
+        "low": 3.4695284175084904,
+        "high": 3.845964111172929
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.4767940723575628,
+        "low": 1.3641105128536353,
+        "high": 1.5987859572961451
+      },
+      "native_vs_adapter": {
+        "ratio": 2.4735340757140607,
+        "low": 2.289062607937573,
+        "high": 2.672871769650379
+      }
+    }
+  },
+  {
+    "config": "ubuntu-24.04-arm-node-24",
+    "family": "chessops",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 11.521038499999975,
+        "ops_s": 5555.054780868942,
+        "p95_ms": 0.27735817499990956
+      },
+      "baseline-adapter": {
+        "batch_ms": 24.963679500000012,
+        "ops_s": 2563.724630417562,
+        "p95_ms": 0.5781064500000581
+      },
+      "reference": {
+        "batch_ms": 33.28111799999999,
+        "ops_s": 1923.0123218817353,
+        "p95_ms": 0.8864419750000421
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 2.831375016862433,
+        "low": 2.6233685107631137,
+        "high": 3.0558743284529113
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.2780351135629664,
+        "low": 1.1622298344910416,
+        "high": 1.4053793002269501
+      },
+      "native_vs_adapter": {
+        "ratio": 2.215412539776777,
+        "low": 2.1091067973759934,
+        "high": 2.327076432310803
+      }
+    }
+  },
+  {
+    "config": "ubuntu-24.04-arm-node-24",
+    "family": "chessops",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 2.83117900000002,
+        "ops_s": 33908.1350914228,
+        "p95_ms": 0.0647845000000018
+      },
+      "baseline-adapter": {
+        "batch_ms": 6.541626500000007,
+        "ops_s": 14675.249343569203,
+        "p95_ms": 0.1320163750000063
+      },
+      "reference": {
+        "batch_ms": 11.364147000000003,
+        "ops_s": 8447.620397729806,
+        "p95_ms": 0.3030756249999911
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 4.015934793019808,
+        "low": 3.7980721716490518,
+        "high": 4.246294312723576
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.8028575310374602,
+        "low": 1.6893910982260456,
+        "high": 1.923944834699009
+      },
+      "native_vs_adapter": {
+        "ratio": 2.2275386290279,
+        "low": 2.1565560260755863,
+        "high": 2.300857609918446
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-22",
+    "family": "chessjs",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 6.9255055000000425,
+        "ops_s": 13861.804022825398,
+        "p95_ms": 0.15148287500016977
+      },
+      "baseline-adapter": {
+        "batch_ms": 15.196217500000103,
+        "ops_s": 6317.361540791276,
+        "p95_ms": 0.42817787499978976
+      },
+      "reference": {
+        "batch_ms": 156.4026785000001,
+        "ops_s": 613.8002297703613,
+        "p95_ms": 4.757964125000171
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 21.30550754563176,
+        "low": 18.09261227943674,
+        "high": 25.088950382962796
+      },
+      "adapter_vs_ref": {
+        "ratio": 10.085005172780747,
+        "low": 9.152793227246969,
+        "high": 11.112162900418385
+      },
+      "native_vs_adapter": {
+        "ratio": 2.1125926244574424,
+        "low": 1.7622085923910467,
+        "high": 2.532644328363144
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-22",
+    "family": "chessjs",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 16.42062649999889,
+        "ops_s": 15590.148159086215,
+        "p95_ms": 0.1718742499988366
+      },
+      "baseline-adapter": {
+        "batch_ms": 58.44400100000075,
+        "ops_s": 4380.261371907045,
+        "p95_ms": 0.4982198750005864
+      },
+      "reference": {
+        "batch_ms": 1399.7976274999983,
+        "ops_s": 182.88357900506608,
+        "p95_ms": 11.101162625000029
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 86.00926649708055,
+        "low": 83.39473649287038,
+        "high": 88.70576530928015
+      },
+      "adapter_vs_ref": {
+        "ratio": 23.80946950706738,
+        "low": 22.97206494157049,
+        "high": 24.67740012270816
+      },
+      "native_vs_adapter": {
+        "ratio": 3.6123974316836565,
+        "low": 3.4732945680226313,
+        "high": 3.757071261555507
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-22",
+    "family": "chessjs",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 25.72479800000292,
+        "ops_s": 9951.487276983513,
+        "p95_ms": 0.29630224999937127
+      },
+      "baseline-adapter": {
+        "batch_ms": 112.31648849999692,
+        "ops_s": 2279.273536939387,
+        "p95_ms": 1.0035313749995112
+      },
+      "reference": {
+        "batch_ms": 2991.5865614999993,
+        "ops_s": 85.57332196051853,
+        "p95_ms": 21.531634999999824
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 115.25562414081301,
+        "low": 111.6506446651819,
+        "high": 118.9770013054919
+      },
+      "adapter_vs_ref": {
+        "ratio": 26.355476929746136,
+        "low": 25.560045501574738,
+        "high": 27.17566227147703
+      },
+      "native_vs_adapter": {
+        "ratio": 4.373118515291585,
+        "low": 4.209230035617633,
+        "high": 4.543388075006913
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-22",
+    "family": "chessjs",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 18.379903000000468,
+        "ops_s": 3482.06407835767,
+        "p95_ms": 0.44676759999970267
+      },
+      "baseline-adapter": {
+        "batch_ms": 30.55172850000008,
+        "ops_s": 2094.80782732145,
+        "p95_ms": 0.8505229000001235
+      },
+      "reference": {
+        "batch_ms": 457.25706300000036,
+        "ops_s": 139.96503319184367,
+        "p95_ms": 12.715758299999809
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 23.837891409168673,
+        "low": 22.187055888109636,
+        "high": 25.611557914714062
+      },
+      "adapter_vs_ref": {
+        "ratio": 14.881527781355109,
+        "low": 14.271227901698923,
+        "high": 15.517926742721286
+      },
+      "native_vs_adapter": {
+        "ratio": 1.6018443643289693,
+        "low": 1.4787057528479046,
+        "high": 1.7352372928763478
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-22",
+    "family": "chessjs",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 4.889754999999923,
+        "ops_s": 19632.88549221822,
+        "p95_ms": 0.1165636249999693
+      },
+      "baseline-adapter": {
+        "batch_ms": 16.00035550000007,
+        "ops_s": 5999.866690461946,
+        "p95_ms": 0.5461876250000444
+      },
+      "reference": {
+        "batch_ms": 144.83295249999992,
+        "ops_s": 662.8325829372294,
+        "p95_ms": 5.129516624999951
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 27.8969815705508,
+        "low": 24.76508387253925,
+        "high": 31.424952354415552
+      },
+      "adapter_vs_ref": {
+        "ratio": 8.904512281352531,
+        "low": 8.354194258782998,
+        "high": 9.491081546900576
+      },
+      "native_vs_adapter": {
+        "ratio": 3.132903935566636,
+        "low": 2.7509105732491403,
+        "high": 3.5679411628042037
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-22",
+    "family": "chessops",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 9.532363499999974,
+        "ops_s": 10070.954595888024,
+        "p95_ms": 0.151325625000041
+      },
+      "baseline-adapter": {
+        "batch_ms": 15.549265499999933,
+        "ops_s": 6173.925064177495,
+        "p95_ms": 0.29299174999997035
+      },
+      "reference": {
+        "batch_ms": 30.98919399999994,
+        "ops_s": 3097.8540455101925,
+        "p95_ms": 0.9604872500000852
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.455529896474222,
+        "low": 2.712834321249073,
+        "high": 4.401554039588117
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.8599187698030355,
+        "low": 1.486736800223095,
+        "high": 2.326772183043122
+      },
+      "native_vs_adapter": {
+        "ratio": 1.8578929104738056,
+        "low": 1.4131342864428296,
+        "high": 2.4426313195454936
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-22",
+    "family": "chessops",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 16.72354600000017,
+        "ops_s": 15307.758294801677,
+        "p95_ms": 0.1768950000000018
+      },
+      "baseline-adapter": {
+        "batch_ms": 37.168850500000076,
+        "ops_s": 6887.487682730449,
+        "p95_ms": 0.38993212500008667
+      },
+      "reference": {
+        "batch_ms": 49.571805500000096,
+        "ops_s": 5164.22586221919,
+        "p95_ms": 0.4449393749999331
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.2402983635952163,
+        "low": 2.5415584260461848,
+        "high": 4.131139924826202
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.3236584531098734,
+        "low": 1.2468485563620115,
+        "high": 1.4052000874920403
+      },
+      "native_vs_adapter": {
+        "ratio": 2.447986756691115,
+        "low": 1.9060381903458818,
+        "high": 3.1440289031394593
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-22",
+    "family": "chessops",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 25.970351499999992,
+        "ops_s": 9857.394498491869,
+        "p95_ms": 0.28686087500017265
+      },
+      "baseline-adapter": {
+        "batch_ms": 60.19303599999989,
+        "ops_s": 4252.98368402618,
+        "p95_ms": 0.7058236249999936
+      },
+      "reference": {
+        "batch_ms": 93.58971450000013,
+        "ops_s": 2735.3433159580763,
+        "p95_ms": 0.9292909999999495
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.7421841580743656,
+        "low": 3.593070013593433,
+        "high": 3.8974866117171456
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.6586132748532882,
+        "low": 1.4832438083301742,
+        "high": 1.8547173297265296
+      },
+      "native_vs_adapter": {
+        "ratio": 2.256212593261307,
+        "low": 2.051006391589038,
+        "high": 2.4819499767852977
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-22",
+    "family": "chessops",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 19.696275000000014,
+        "ops_s": 3249.3453711425104,
+        "p95_ms": 0.47007769999999305
+      },
+      "baseline-adapter": {
+        "batch_ms": 42.373006499999974,
+        "ops_s": 1510.3955391978154,
+        "p95_ms": 1.0502720750000742
+      },
+      "reference": {
+        "batch_ms": 57.81540249999989,
+        "ops_s": 1106.9714510765557,
+        "p95_ms": 1.6281825249999282
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 2.7180810478129542,
+        "low": 2.309066797667968,
+        "high": 3.199545630269947
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.272844492877805,
+        "low": 1.081668509488554,
+        "high": 1.4978092537938494
+      },
+      "native_vs_adapter": {
+        "ratio": 2.1354384318131263,
+        "low": 1.9688655737635365,
+        "high": 2.316103931538486
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-22",
+    "family": "chessops",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 4.895392999999984,
+        "ops_s": 19610.274394721793,
+        "p95_ms": 0.1153866249999993
+      },
+      "baseline-adapter": {
+        "batch_ms": 11.825311499999998,
+        "ops_s": 8118.179381574854,
+        "p95_ms": 0.25469374999997285
+      },
+      "reference": {
+        "batch_ms": 22.631114000000025,
+        "ops_s": 4241.9476124772245,
+        "p95_ms": 0.5359514999999959
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 4.268841541587927,
+        "low": 3.3101283349647606,
+        "high": 5.50522706769337
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.7764597012636603,
+        "low": 1.3640690929924566,
+        "high": 2.313525822427841
+      },
+      "native_vs_adapter": {
+        "ratio": 2.4030049983972868,
+        "low": 2.042468521302338,
+        "high": 2.827183362728349
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-24",
+    "family": "chessjs",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 5.335031499999957,
+        "ops_s": 17994.270511804996,
+        "p95_ms": 0.15209975000001918
+      },
+      "baseline-adapter": {
+        "batch_ms": 13.926921999999877,
+        "ops_s": 6893.123979584351,
+        "p95_ms": 0.4060220000001209
+      },
+      "reference": {
+        "batch_ms": 175.00878749999993,
+        "ops_s": 548.5438838321193,
+        "p95_ms": 6.135455000000007
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 32.77261215524233,
+        "low": 30.219002283061485,
+        "high": 35.542010865129264
+      },
+      "adapter_vs_ref": {
+        "ratio": 13.032117009589081,
+        "low": 12.192985075227352,
+        "high": 13.928998740159146
+      },
+      "native_vs_adapter": {
+        "ratio": 2.5147573591557015,
+        "low": 2.2567416161916274,
+        "high": 2.8022723248662618
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-24",
+    "family": "chessjs",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 19.80533099999957,
+        "ops_s": 12925.812752132522,
+        "p95_ms": 0.20164250000016182
+      },
+      "baseline-adapter": {
+        "batch_ms": 88.24078499999928,
+        "ops_s": 2901.1527945949492,
+        "p95_ms": 0.749159249998911
+      },
+      "reference": {
+        "batch_ms": 1641.8764550000005,
+        "ops_s": 155.91916140852382,
+        "p95_ms": 12.622538125000347
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 84.56327306992036,
+        "low": 77.93262005040543,
+        "high": 91.75807444524273
+      },
+      "adapter_vs_ref": {
+        "ratio": 18.743228661418502,
+        "low": 18.0473576671584,
+        "high": 19.465931087159223
+      },
+      "native_vs_adapter": {
+        "ratio": 4.511670566340972,
+        "low": 4.208024480012404,
+        "high": 4.837227396340496
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-24",
+    "family": "chessjs",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 36.46261400000003,
+        "ops_s": 7020.889944972124,
+        "p95_ms": 0.35558650000029957
+      },
+      "baseline-adapter": {
+        "batch_ms": 146.42353800000092,
+        "ops_s": 1748.3527819140554,
+        "p95_ms": 1.3331625000000713
+      },
+      "reference": {
+        "batch_ms": 3513.6711705000002,
+        "ops_s": 72.85826919414626,
+        "p95_ms": 25.57491225000149
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 98.41058867318999,
+        "low": 94.5857445324725,
+        "high": 102.39010128718631
+      },
+      "adapter_vs_ref": {
+        "ratio": 23.48682339591903,
+        "low": 22.636623918946167,
+        "high": 24.36895515896216
+      },
+      "native_vs_adapter": {
+        "ratio": 4.190034003929599,
+        "low": 3.9419720202252515,
+        "high": 4.4537061308423755
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-24",
+    "family": "chessjs",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 20.253587000000152,
+        "ops_s": 3159.9340896997414,
+        "p95_ms": 0.6787675250001368
+      },
+      "baseline-adapter": {
+        "batch_ms": 33.93787799999973,
+        "ops_s": 1885.7985169255578,
+        "p95_ms": 0.920620875000236
+      },
+      "reference": {
+        "batch_ms": 543.236461,
+        "ops_s": 117.81241612941,
+        "p95_ms": 15.49195349999972
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 27.011773181212874,
+        "low": 25.92289436480027,
+        "high": 28.146389833074977
+      },
+      "adapter_vs_ref": {
+        "ratio": 15.731425246536428,
+        "low": 14.43413097407053,
+        "high": 17.1453162460513
+      },
+      "native_vs_adapter": {
+        "ratio": 1.7170582294925898,
+        "low": 1.5529107788437628,
+        "high": 1.8985565710757764
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-24",
+    "family": "chessjs",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 4.103881000000001,
+        "ops_s": 23392.49115654181,
+        "p95_ms": 0.09584912500000087
+      },
+      "baseline-adapter": {
+        "batch_ms": 14.010900499999934,
+        "ops_s": 6851.8079905,
+        "p95_ms": 0.4329828749999365
+      },
+      "reference": {
+        "batch_ms": 167.48029900000017,
+        "ops_s": 573.2017471499731,
+        "p95_ms": 6.305039625000106
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 38.59126406279059,
+        "low": 36.284939845661285,
+        "high": 41.044181643920005
+      },
+      "adapter_vs_ref": {
+        "ratio": 11.643222170430178,
+        "low": 10.53251220162304,
+        "high": 12.871062469702771
+      },
+      "native_vs_adapter": {
+        "ratio": 3.3144831815370894,
+        "low": 2.947677576034059,
+        "high": 3.7269336544850415
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-24",
+    "family": "chessops",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 5.26423250000002,
+        "ops_s": 18236.27660822345,
+        "p95_ms": 0.1251270000000062
+      },
+      "baseline-adapter": {
+        "batch_ms": 11.238512000000014,
+        "ops_s": 8542.056101377111,
+        "p95_ms": 0.23801650000001473
+      },
+      "reference": {
+        "batch_ms": 19.336942499999964,
+        "ops_s": 4964.590446498984,
+        "p95_ms": 0.5201004999999839
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.8038539180770883,
+        "low": 3.511547381793642,
+        "high": 4.120492494303103
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.6893776902820743,
+        "low": 1.5043029921414943,
+        "high": 1.8972221655691224
+      },
+      "native_vs_adapter": {
+        "ratio": 2.2516302541215407,
+        "low": 2.0394936257435465,
+        "high": 2.485832138566798
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-24",
+    "family": "chessops",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 19.344153000000006,
+        "ops_s": 13233.973077032628,
+        "p95_ms": 0.17506499999998937
+      },
+      "baseline-adapter": {
+        "batch_ms": 41.14691649999986,
+        "ops_s": 6221.608367664704,
+        "p95_ms": 0.43326337499993883
+      },
+      "reference": {
+        "batch_ms": 58.54038549999996,
+        "ops_s": 4373.049439518983,
+        "p95_ms": 0.49972775000011893
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 2.9757504449619097,
+        "low": 2.492412187473588,
+        "high": 3.552819535707249
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.348688026130086,
+        "low": 1.2057838409205208,
+        "high": 1.5085285853872743
+      },
+      "native_vs_adapter": {
+        "ratio": 2.206403843815907,
+        "low": 1.9578817150030152,
+        "high": 2.4864719276455935
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-24",
+    "family": "chessops",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 34.98940149999976,
+        "ops_s": 7316.501255387343,
+        "p95_ms": 0.3047288749997392
+      },
+      "baseline-adapter": {
+        "batch_ms": 81.87675200000012,
+        "ops_s": 3126.6506517014695,
+        "p95_ms": 0.7503320000000713
+      },
+      "reference": {
+        "batch_ms": 119.3445730000002,
+        "ops_s": 2145.0493605603633,
+        "p95_ms": 1.0873222499997155
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.3953178220038507,
+        "low": 3.1815561363919334,
+        "high": 3.6234416801743414
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.5122916114124867,
+        "low": 1.3668670166835712,
+        "high": 1.673188313152501
+      },
+      "native_vs_adapter": {
+        "ratio": 2.2451475604183306,
+        "low": 2.0415678184041273,
+        "high": 2.469027735749007
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-24",
+    "family": "chessops",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 16.415768999999955,
+        "ops_s": 3898.6903385397404,
+        "p95_ms": 0.4363819500001056
+      },
+      "baseline-adapter": {
+        "batch_ms": 38.675580500000024,
+        "ops_s": 1654.790934553651,
+        "p95_ms": 1.1925027250000022
+      },
+      "reference": {
+        "batch_ms": 57.788152999999966,
+        "ops_s": 1107.4934338185205,
+        "p95_ms": 1.6976310249997704
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.308829254303556,
+        "low": 3.099512636925876,
+        "high": 3.5322814637702846
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.4465943345930854,
+        "low": 1.3839099268203627,
+        "high": 1.5121180420208404
+      },
+      "native_vs_adapter": {
+        "ratio": 2.2873235261454976,
+        "low": 2.1093231067489815,
+        "high": 2.480344948822146
+      }
+    }
+  },
+  {
+    "config": "ubuntu-latest-node-24",
+    "family": "chessops",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 4.012720999999999,
+        "ops_s": 23923.915966248343,
+        "p95_ms": 0.10455650000001526
+      },
+      "baseline-adapter": {
+        "batch_ms": 9.348506499999985,
+        "ops_s": 10269.019976613394,
+        "p95_ms": 0.2132206250000337
+      },
+      "reference": {
+        "batch_ms": 18.278169500000047,
+        "ops_s": 5252.167072857036,
+        "p95_ms": 0.49974587500002343
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 4.374831431106582,
+        "low": 3.9744202061209872,
+        "high": 4.815582917257199
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.914427555386968,
+        "low": 1.737205378856057,
+        "high": 2.1097291715953195
+      },
+      "native_vs_adapter": {
+        "ratio": 2.2851903791273447,
+        "low": 2.095795402928552,
+        "high": 2.491700793674374
+      }
+    }
+  },
+  {
+    "config": "windows-11-arm-node-24",
+    "family": "chessjs",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 5.162199999999984,
+        "ops_s": 18596.7223276898,
+        "p95_ms": 0.1213499999999641
+      },
+      "baseline-adapter": {
+        "batch_ms": 13.02049999999997,
+        "ops_s": 7372.988748511979,
+        "p95_ms": 0.3744500000000528
+      },
+      "reference": {
+        "batch_ms": 191.8506,
+        "ops_s": 500.38936547501027,
+        "p95_ms": 6.70394999999985
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 36.849905348624915,
+        "low": 35.63973844934253,
+        "high": 38.101164129830075
+      },
+      "adapter_vs_ref": {
+        "ratio": 14.987042693127588,
+        "low": 14.058813906197896,
+        "high": 15.976557495124675
+      },
+      "native_vs_adapter": {
+        "ratio": 2.4587843047596505,
+        "low": 2.2930947718360852,
+        "high": 2.636445877241985
+      }
+    }
+  },
+  {
+    "config": "windows-11-arm-node-24",
+    "family": "chessjs",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 18.614549999999326,
+        "ops_s": 13752.682713254377,
+        "p95_ms": 0.1768875000002481
+      },
+      "baseline-adapter": {
+        "batch_ms": 84.07404999999926,
+        "ops_s": 3044.9347926025002,
+        "p95_ms": 0.6843750000005571
+      },
+      "reference": {
+        "batch_ms": 1838.7788000000019,
+        "ops_s": 139.22283637379317,
+        "p95_ms": 13.897074999999859
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 105.0922310060653,
+        "low": 90.18512166445244,
+        "high": 122.46340431767105
+      },
+      "adapter_vs_ref": {
+        "ratio": 21.71640205188056,
+        "low": 20.846410840828245,
+        "high": 22.622700937816937
+      },
+      "native_vs_adapter": {
+        "ratio": 4.839302143835779,
+        "low": 4.099591339945035,
+        "high": 5.712482854363613
+      }
+    }
+  },
+  {
+    "config": "windows-11-arm-node-24",
+    "family": "chessjs",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 34.71085000000039,
+        "ops_s": 7375.215530590496,
+        "p95_ms": 0.3283124999993561
+      },
+      "baseline-adapter": {
+        "batch_ms": 139.14090000000033,
+        "ops_s": 1839.8616079096757,
+        "p95_ms": 1.1772000000000844
+      },
+      "reference": {
+        "batch_ms": 3931.3827,
+        "ops_s": 65.11703884742637,
+        "p95_ms": 28.582025000001067
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 113.08749434185876,
+        "low": 108.320038276488,
+        "high": 118.06477896431723
+      },
+      "adapter_vs_ref": {
+        "ratio": 28.518887342573333,
+        "low": 27.232647229995898,
+        "high": 29.865878568078962
+      },
+      "native_vs_adapter": {
+        "ratio": 3.965354362652163,
+        "low": 3.732233470080601,
+        "high": 4.213036335335412
+      }
+    }
+  },
+  {
+    "config": "windows-11-arm-node-24",
+    "family": "chessjs",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 19.381700000000365,
+        "ops_s": 3302.083924526682,
+        "p95_ms": 0.5968025000005346
+      },
+      "baseline-adapter": {
+        "batch_ms": 34.37635,
+        "ops_s": 1861.7450660119528,
+        "p95_ms": 0.8689024999998536
+      },
+      "reference": {
+        "batch_ms": 569.4163499999995,
+        "ops_s": 112.39578912688414,
+        "p95_ms": 15.412847499999959
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 29.66505286757573,
+        "low": 28.118027215815534,
+        "high": 31.297194318848984
+      },
+      "adapter_vs_ref": {
+        "ratio": 16.859280190751157,
+        "low": 15.780694141778156,
+        "high": 18.01158592876872
+      },
+      "native_vs_adapter": {
+        "ratio": 1.7595681744378207,
+        "low": 1.6036981711652454,
+        "high": 1.9305878226729138
+      }
+    }
+  },
+  {
+    "config": "windows-11-arm-node-24",
+    "family": "chessjs",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 4.28774999999996,
+        "ops_s": 22389.3650516007,
+        "p95_ms": 0.10376249999995935
+      },
+      "baseline-adapter": {
+        "batch_ms": 13.183399999999892,
+        "ops_s": 7281.8847945143725,
+        "p95_ms": 0.37904999999989286
+      },
+      "reference": {
+        "batch_ms": 175.4770500000002,
+        "ops_s": 547.0800882508562,
+        "p95_ms": 6.594500000000039
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 40.766702576831264,
+        "low": 39.47398229763184,
+        "high": 42.101757721250344
+      },
+      "adapter_vs_ref": {
+        "ratio": 13.519537342295928,
+        "low": 12.806239896395885,
+        "high": 14.272564892461057
+      },
+      "native_vs_adapter": {
+        "ratio": 3.0153918395781525,
+        "low": 2.891107790372581,
+        "high": 3.145018659101168
+      }
+    }
+  },
+  {
+    "config": "windows-11-arm-node-24",
+    "family": "chessops",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 5.177849999999978,
+        "ops_s": 18540.513919870296,
+        "p95_ms": 0.12808749999999947
+      },
+      "baseline-adapter": {
+        "batch_ms": 11.04079999999999,
+        "ops_s": 8695.022099847845,
+        "p95_ms": 0.24751249999991387
+      },
+      "reference": {
+        "batch_ms": 19.757849999999962,
+        "ops_s": 4858.828263196663,
+        "p95_ms": 0.4840624999999932
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.777585392134394,
+        "low": 3.647309702833532,
+        "high": 3.9125143071291495
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.6842441661081844,
+        "low": 1.6098585059460264,
+        "high": 1.7620669149444859
+      },
+      "native_vs_adapter": {
+        "ratio": 2.2428965278017463,
+        "low": 2.1668076616779945,
+        "high": 2.3216573041510293
+      }
+    }
+  },
+  {
+    "config": "windows-11-arm-node-24",
+    "family": "chessops",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 16.139499999999998,
+        "ops_s": 15861.705752966327,
+        "p95_ms": 0.14398749999998017
+      },
+      "baseline-adapter": {
+        "batch_ms": 35.52234999999996,
+        "ops_s": 7206.730410572507,
+        "p95_ms": 0.3096125000001848
+      },
+      "reference": {
+        "batch_ms": 57.1798500000001,
+        "ops_s": 4477.101636328174,
+        "p95_ms": 0.4812125000000549
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.370634280546041,
+        "low": 2.824180357287135,
+        "high": 4.022822205344386
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.5213936224428743,
+        "low": 1.4060830692916684,
+        "high": 1.646160603851008
+      },
+      "native_vs_adapter": {
+        "ratio": 2.215491264603748,
+        "low": 1.9460749469170877,
+        "high": 2.522205812942227
+      }
+    }
+  },
+  {
+    "config": "windows-11-arm-node-24",
+    "family": "chessops",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 30.019900000000007,
+        "ops_s": 8527.67664116136,
+        "p95_ms": 0.26219999999995025
+      },
+      "baseline-adapter": {
+        "batch_ms": 75.19820000000004,
+        "ops_s": 3404.336805934183,
+        "p95_ms": 0.6959875000002285
+      },
+      "reference": {
+        "batch_ms": 121.4402500000001,
+        "ops_s": 2108.0325509870063,
+        "p95_ms": 1.0327500000000498
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.970260476754393,
+        "low": 3.8370158920789077,
+        "high": 4.108132125754004
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.616470031542898,
+        "low": 1.4951292634477973,
+        "high": 1.7476584980021894
+      },
+      "native_vs_adapter": {
+        "ratio": 2.456129961756752,
+        "low": 2.26517915365616,
+        "high": 2.663177603105794
+      }
+    }
+  },
+  {
+    "config": "windows-11-arm-node-24",
+    "family": "chessops",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 16.319049999999947,
+        "ops_s": 3921.7969183255277,
+        "p95_ms": 0.38942999999999856
+      },
+      "baseline-adapter": {
+        "batch_ms": 39.17595000000006,
+        "ops_s": 1633.655342116781,
+        "p95_ms": 0.8957125000002744
+      },
+      "reference": {
+        "batch_ms": 54.403549999999996,
+        "ops_s": 1176.393819888592,
+        "p95_ms": 1.377407499999856
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.2345511023265434,
+        "low": 2.9346240583888665,
+        "high": 3.565131555319478
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.3408890668237974,
+        "low": 1.235635289437083,
+        "high": 1.4551085622900102
+      },
+      "native_vs_adapter": {
+        "ratio": 2.4122436242905,
+        "low": 2.298661947451516,
+        "high": 2.5314376084667405
+      }
+    }
+  },
+  {
+    "config": "windows-11-arm-node-24",
+    "family": "chessops",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 4.340199999999982,
+        "ops_s": 22118.796368831023,
+        "p95_ms": 0.10279999999997358
+      },
+      "baseline-adapter": {
+        "batch_ms": 9.684900000000084,
+        "ops_s": 9912.337762909185,
+        "p95_ms": 0.227274999999878
+      },
+      "reference": {
+        "batch_ms": 18.033050000000003,
+        "ops_s": 5323.5586880755045,
+        "p95_ms": 0.4526999999999788
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 4.115274847910391,
+        "low": 3.9662334443862144,
+        "high": 4.269916864781192
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.7578235374019933,
+        "low": 1.674354837188668,
+        "high": 1.8454532575858524
+      },
+      "native_vs_adapter": {
+        "ratio": 2.341119435681601,
+        "low": 2.261807418654389,
+        "high": 2.423212589596527
+      }
+    }
+  },
+  {
+    "config": "windows-latest-node-24",
+    "family": "chessjs",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 3.411250000000109,
+        "ops_s": 28142.17662147217,
+        "p95_ms": 0.0827875000001086
+      },
+      "baseline-adapter": {
+        "batch_ms": 9.192800000000148,
+        "ops_s": 10442.955356365685,
+        "p95_ms": 0.28062500000010004
+      },
+      "reference": {
+        "batch_ms": 118.57990000000007,
+        "ops_s": 809.5807130888114,
+        "p95_ms": 4.051187499999955
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 35.05339573712134,
+        "low": 32.42634688765513,
+        "high": 37.893277246442594
+      },
+      "adapter_vs_ref": {
+        "ratio": 12.687466954524247,
+        "low": 11.051929330572195,
+        "high": 14.565042257088944
+      },
+      "native_vs_adapter": {
+        "ratio": 2.7628364166593222,
+        "low": 2.3832281403647815,
+        "high": 3.202909925379852
+      }
+    }
+  },
+  {
+    "config": "windows-latest-node-24",
+    "family": "chessjs",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 14.748799999999846,
+        "ops_s": 17357.344326318253,
+        "p95_ms": 0.1576874999999518
+      },
+      "baseline-adapter": {
+        "batch_ms": 64.24434999999994,
+        "ops_s": 3984.786210771846,
+        "p95_ms": 0.5526500000001704
+      },
+      "reference": {
+        "batch_ms": 1120.1480500000002,
+        "ops_s": 228.54121827913724,
+        "p95_ms": 8.624325000000567
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 80.44483263389314,
+        "low": 70.99596152698935,
+        "high": 91.15125647020028
+      },
+      "adapter_vs_ref": {
+        "ratio": 17.369158079502384,
+        "low": 16.76803582397958,
+        "high": 17.99183014383273
+      },
+      "native_vs_adapter": {
+        "ratio": 4.631475645836129,
+        "low": 4.091831190220444,
+        "high": 5.242290226742601
+      }
+    }
+  },
+  {
+    "config": "windows-latest-node-24",
+    "family": "chessjs",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 24.89949999999908,
+        "ops_s": 10281.330950421072,
+        "p95_ms": 0.25157499999841093
+      },
+      "baseline-adapter": {
+        "batch_ms": 116.58284999999887,
+        "ops_s": 2195.8632852087803,
+        "p95_ms": 0.8742250000002514
+      },
+      "reference": {
+        "batch_ms": 2339.7951999999996,
+        "ops_s": 109.41128522701476,
+        "p95_ms": 17.028024999998706
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 88.49605332955446,
+        "low": 82.07472030714543,
+        "high": 95.41977634038346
+      },
+      "adapter_vs_ref": {
+        "ratio": 19.504060350462733,
+        "low": 18.11556476393077,
+        "high": 20.998979336924098
+      },
+      "native_vs_adapter": {
+        "ratio": 4.537314371438297,
+        "low": 4.009132099185266,
+        "high": 5.135081906990351
+      }
+    }
+  },
+  {
+    "config": "windows-latest-node-24",
+    "family": "chessjs",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 13.5291500000003,
+        "ops_s": 4730.526308008898,
+        "p95_ms": 0.4148399999999923
+      },
+      "baseline-adapter": {
+        "batch_ms": 22.513099999999895,
+        "ops_s": 2842.789309335467,
+        "p95_ms": 0.657882499999755
+      },
+      "reference": {
+        "batch_ms": 355.1370499999998,
+        "ops_s": 180.21211811045913,
+        "p95_ms": 10.273100000000017
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 26.056191512874868,
+        "low": 25.01132299318347,
+        "high": 27.14471027144966
+      },
+      "adapter_vs_ref": {
+        "ratio": 15.078540799212032,
+        "low": 13.7322892185393,
+        "high": 16.5567728013295
+      },
+      "native_vs_adapter": {
+        "ratio": 1.7280313698681307,
+        "low": 1.6139655821863603,
+        "high": 1.850158670176358
+      }
+    }
+  },
+  {
+    "config": "windows-latest-node-24",
+    "family": "chessjs",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 2.9431499999998323,
+        "ops_s": 32618.113246013785,
+        "p95_ms": 0.075649999999996
+      },
+      "baseline-adapter": {
+        "batch_ms": 9.327200000000005,
+        "ops_s": 10292.477914057805,
+        "p95_ms": 0.2975374999999332
+      },
+      "reference": {
+        "batch_ms": 109.63585,
+        "ops_s": 875.6259927751734,
+        "p95_ms": 4.17706249999992
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 36.3892585595909,
+        "low": 33.59645100653837,
+        "high": 39.414226766364536
+      },
+      "adapter_vs_ref": {
+        "ratio": 11.396173229969827,
+        "low": 10.502336644737762,
+        "high": 12.366082775736789
+      },
+      "native_vs_adapter": {
+        "ratio": 3.1931120934432515,
+        "low": 2.904054583447872,
+        "high": 3.510941185268036
+      }
+    }
+  },
+  {
+    "config": "windows-latest-node-24",
+    "family": "chessops",
+    "name": "interactive-import-dests-play-restore",
+    "digest": "4003f1a8d4440a43629c593392a71030128d025866d867c9ca6d376cf594aa24",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 3.4358500000000163,
+        "ops_s": 27940.68425571534,
+        "p95_ms": 0.07947499999999152
+      },
+      "baseline-adapter": {
+        "batch_ms": 7.516350000000045,
+        "ops_s": 12772.156698397417,
+        "p95_ms": 0.16547499999995807
+      },
+      "reference": {
+        "batch_ms": 13.582249999999988,
+        "ops_s": 7068.048371956052,
+        "p95_ms": 0.39301249999999754
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 4.051581580186071,
+        "low": 3.7006202439701092,
+        "high": 4.435827569081322
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.7598420377298845,
+        "low": 1.6025273017847037,
+        "high": 1.932599834219457
+      },
+      "native_vs_adapter": {
+        "ratio": 2.302241617896812,
+        "low": 2.04819400422723,
+        "high": 2.5878000112474226
+      }
+    }
+  },
+  {
+    "config": "windows-latest-node-24",
+    "family": "chessops",
+    "name": "real-complete-san-replay",
+    "digest": "f5b1063183b85d46397709e17be2287b31d408f97d8daf5e351360f0d43b666f",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 14.793949999999995,
+        "ops_s": 17304.37104356849,
+        "p95_ms": 0.14902499999988095
+      },
+      "baseline-adapter": {
+        "batch_ms": 28.889299999999935,
+        "ops_s": 8861.412356824172,
+        "p95_ms": 0.33356250000002774
+      },
+      "reference": {
+        "batch_ms": 40.66210000000001,
+        "ops_s": 6295.788953349678,
+        "p95_ms": 0.3699625000000708
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 2.7752062154722026,
+        "low": 2.324039713908402,
+        "high": 3.3139578004212615
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.3655675038527526,
+        "low": 1.2502716418064455,
+        "high": 1.4914955640234568
+      },
+      "native_vs_adapter": {
+        "ratio": 2.0322731814006683,
+        "low": 1.7800605410457218,
+        "high": 2.3202212445055874
+      }
+    }
+  },
+  {
+    "config": "windows-latest-node-24",
+    "family": "chessops",
+    "name": "real-convert-and-replay-twice",
+    "digest": "9a4a627b132c644090a013da871e79fe4f1b77001b576812097e016cd44b092c",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 24.694200000000023,
+        "ops_s": 10366.80678053955,
+        "p95_ms": 0.23020000000008167
+      },
+      "baseline-adapter": {
+        "batch_ms": 59.73305000000005,
+        "ops_s": 4285.734614254584,
+        "p95_ms": 0.5512874999998871
+      },
+      "reference": {
+        "batch_ms": 82.11254999999994,
+        "ops_s": 3117.6720245565407,
+        "p95_ms": 0.7388499999999567
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.453011751462735,
+        "low": 3.147183283438976,
+        "high": 3.7885591914783503
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.479242468387053,
+        "low": 1.3042253370985033,
+        "high": 1.6777455689887106
+      },
+      "native_vs_adapter": {
+        "ratio": 2.3343108552229808,
+        "low": 2.1012018433494024,
+        "high": 2.5932811671847302
+      }
+    }
+  },
+  {
+    "config": "windows-latest-node-24",
+    "family": "chessops",
+    "name": "real-history-navigation-branch",
+    "digest": "047c17b7834009322bf16b8fa87aaa8e8fa28e1ca5f252c7b84056bf124a7e0a",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 12.522100000000023,
+        "ops_s": 5110.9638159733495,
+        "p95_ms": 0.3378875000000163
+      },
+      "baseline-adapter": {
+        "batch_ms": 28.02949999999987,
+        "ops_s": 2283.308656950723,
+        "p95_ms": 0.770872499999955
+      },
+      "reference": {
+        "batch_ms": 39.61559999999997,
+        "ops_s": 1615.5251971445603,
+        "p95_ms": 1.2327850000000034
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.188617537776133,
+        "low": 2.9993259073754093,
+        "high": 3.3898556262965482
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.4234421672549087,
+        "low": 1.3554023461232045,
+        "high": 1.4948975183013096
+      },
+      "native_vs_adapter": {
+        "ratio": 2.2400752282934997,
+        "low": 2.153653108113302,
+        "high": 2.3299653084846685
+      }
+    }
+  },
+  {
+    "config": "windows-latest-node-24",
+    "family": "chessops",
+    "name": "logical-mask-admission-and-processing",
+    "digest": "cb0c05e934206f7ef64cb5264f1a88c6d8e0cd5c578678183de32dd27f40a175",
+    "metrics": {
+      "baseline-native": {
+        "batch_ms": 3.0974999999999824,
+        "ops_s": 30992.736077482015,
+        "p95_ms": 0.08247500000001651
+      },
+      "baseline-adapter": {
+        "batch_ms": 6.231999999999971,
+        "ops_s": 15404.36456996156,
+        "p95_ms": 0.1421374999999898
+      },
+      "reference": {
+        "batch_ms": 12.18255000000002,
+        "ops_s": 7880.123619439267,
+        "p95_ms": 0.3701624999999993
+      }
+    },
+    "ratios": {
+      "native_vs_ref": {
+        "ratio": 3.994912305890804,
+        "low": 3.624196602587345,
+        "high": 4.403548174059951
+      },
+      "adapter_vs_ref": {
+        "ratio": 1.9242226454628868,
+        "low": 1.7202088621191922,
+        "high": 2.152432109174681
+      },
+      "native_vs_adapter": {
+        "ratio": 2.0761174988301816,
+        "low": 1.9081590906667047,
+        "high": 2.2588598036880123
+      }
+    }
+  }
+]
